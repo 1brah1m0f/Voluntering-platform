@@ -87,6 +87,29 @@ header { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-
 .md p { margin: 6px 0; }
 .empty { color: var(--faint); font-size: 13px; padding: 20px 0; text-align: center; }
 .branches pre { white-space: pre-wrap; font-size: 12px; margin: 6px 0 12px; color: var(--muted); }
+.composer { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; margin-bottom: 16px; }
+.composer textarea { width: 100%; min-height: 96px; resize: vertical; background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; outline: none; }
+.composer textarea:focus { border-color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; user-select: none; font-size: 13px; }
+.chip input { accent-color: var(--c); margin: 0; }
+.chip.off { opacity: .4; cursor: not-allowed; }
+.chip .sw { width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
+.controls select { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font: inherit; font-size: 13px; }
+.controls .sp { flex: 1; }
+.btn { border: 0; border-radius: 10px; padding: 8px 18px; font: inherit; font-weight: 650; cursor: pointer; }
+.btn.go { background: var(--text); color: var(--bg); }
+.btn.stop { background: var(--err); color: #fff; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.formerr { color: var(--err); font-size: 13px; margin-top: 8px; min-height: 18px; }
+.hint { color: var(--faint); font-size: 12px; }
+.history { max-height: 190px; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+.history button { text-align: left; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.history button.on { border-color: var(--muted); }
+.history .tk { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history .m { color: var(--faint); font-family: var(--mono); font-size: 11px; }
+.welcome { text-align: center; color: var(--muted); padding: 50px 16px; }
+@media (max-width: 900px) { .composer { grid-template-columns: 1fr; } }
 footer { color: var(--faint); font-size: 12px; margin-top: 20px; font-family: var(--mono); overflow-wrap: anywhere; }
 @media (max-width: 900px) { .kpis { grid-template-columns: repeat(3, 1fr); } .grid2 { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .kpis { grid-template-columns: repeat(2, 1fr); } .stats { grid-template-columns: repeat(2, 1fr); } .answers { grid-template-columns: 1fr; } }
@@ -102,6 +125,30 @@ footer { color: var(--faint); font-size: 12px; margin-top: 20px; font-family: va
     <span class="clock" id="clock">00:00</span>
   </header>
 
+  <section class="composer" id="composer" style="display:none">
+    <form class="panel" id="form">
+      <h2>New task</h2>
+      <textarea id="taskInput" placeholder="What should the council work on? e.g. Add pagination to the jobs list and keep the existing filters working"></textarea>
+      <div class="controls">
+        <span id="agentChips" style="display:contents"></span>
+        <label class="hint">Rounds <select id="rounds"></select></label>
+        <label class="chip" style="--c:var(--text)"><input type="checkbox" id="apply">implement after debate</label>
+        <span class="sp"></span>
+        <span class="hint">Ctrl+Enter</span>
+        <button type="button" class="btn stop" id="stopBtn" style="display:none">Stop</button>
+        <button type="submit" class="btn go" id="goBtn">Start council</button>
+      </div>
+      <div class="formerr" id="formErr"></div>
+    </form>
+    <div class="panel">
+      <h2>Runs</h2>
+      <div class="history" id="history"><div class="empty">No runs yet</div></div>
+    </div>
+  </section>
+
+  <div class="welcome panel" id="welcome" style="display:none">Write a task above and press <b>Start council</b>. Agents run in parallel; tokens, cost and answers show up here live.</div>
+
+  <div id="runView">
   <section class="kpis" id="kpis"></section>
   <section class="agents" id="agents"></section>
 
@@ -127,6 +174,7 @@ footer { color: var(--faint); font-size: 12px; margin-top: 20px; font-family: va
     <h2>Branches</h2>
     <div id="branchList"></div>
   </section>
+  </div>
 
   <footer id="footer"></footer>
 </div>
@@ -139,7 +187,10 @@ const fmtN = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).t
 const fmtDur = s => { s = Math.max(0, Math.floor(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 const fmtCost = c => '$' + (c || 0).toFixed(3);
 const label = c => c.phase === 'apply' ? 'implement' : 'round ' + c.round;
-let state = null, tab = null, userPickedTab = false;
+let state = null, tab = null, userPickedTab = false, lastRunId = null;
+let server = null, viewing = null, formBuilt = false;  // viewing: run id picked in history, null = follow latest
+const store = { get(k) { try { return JSON.parse(localStorage.getItem('council.' + k)); } catch { return null; } },
+                set(k, v) { try { localStorage.setItem('council.' + k, JSON.stringify(v)); } catch {} } };
 
 function md(src) {
   const blocks = [];
@@ -162,6 +213,14 @@ function md(src) {
 
 function render(s) {
   state = s;
+  $('runView').style.display = s ? '' : 'none';
+  $('welcome').style.display = s ? 'none' : '';
+  if (!s) {
+    $('task').textContent = ''; $('steps').innerHTML = ''; $('clock').textContent = '';
+    $('phase').className = 'pill idle'; $('phase').lastElementChild.textContent = 'idle';
+    return;
+  }
+  if (s.id !== lastRunId) { lastRunId = s.id; userPickedTab = false; }
   const now = s.finished || Date.now() / 1000;
   const calls = s.calls || [];
   const sum = k => calls.reduce((a, c) => a + (c.tokens?.[k] || 0), 0);
@@ -243,19 +302,97 @@ function render(s) {
 
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; userPickedTab = true; render(state); } });
 
+function buildForm(sv) {
+  formBuilt = true;
+  const saved = store.get('form') || {};
+  const picked = saved.agents || sv.defaults.agents;
+  $('agentChips').innerHTML = sv.agents.map(a => {
+    const ok = sv.available.includes(a);
+    return `<label class="chip ${ok ? '' : 'off'}" style="--c:${COLORS[a]}" title="${ok ? '' : 'CLI not installed'}">
+      <input type="checkbox" name="agent" value="${a}" ${ok && picked.includes(a) ? 'checked' : ''} ${ok ? '' : 'disabled'}><span class="sw"></span>${a}</label>`;
+  }).join('');
+  $('rounds').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<option ${n === (saved.rounds || sv.defaults.rounds) ? 'selected' : ''}>${n}</option>`).join('');
+  $('apply').checked = saved.apply ?? sv.defaults.apply;
+  $('taskInput').value = store.get('draft') || '';
+  $('taskInput').focus();
+}
+
+function renderServer(sv) {
+  server = sv;
+  $('composer').style.display = sv.interactive ? '' : 'none';
+  if (!sv.interactive) return;
+  if (!formBuilt) buildForm(sv);
+  $('goBtn').disabled = sv.busy;
+  $('goBtn').textContent = sv.busy ? 'Running…' : 'Start council';
+  $('stopBtn').style.display = sv.busy ? '' : 'none';
+  const shownId = state?.id;
+  $('history').innerHTML = sv.runs.length ? sv.runs.map(r => {
+    const cls = { done: 'done', error: 'error', cancelled: 'cancelled' }[r.phase] || (r.finished ? 'idle' : 'running');
+    return `<button data-run="${r.id}" class="${r.id === shownId ? 'on' : ''}" title="${esc(r.task)}">
+      <span class="pill ${cls}" style="padding:1px 7px"><span class="dot"></span>#${r.id}</span>
+      <span class="tk">${esc(r.task)}</span>
+      <span class="m">${fmtN(r.tokens)}${r.cost ? ' · ' + fmtCost(r.cost) : ''}</span></button>`;
+  }).join('') : '<div class="empty">No runs yet</div>';
+}
+
+async function post(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Council-Token': window.__COUNCIL_TOKEN__ || '' }, body: JSON.stringify(body || {}) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'HTTP ' + r.status);
+  return data;
+}
+
+async function startCouncil(e) {
+  e?.preventDefault();
+  $('formErr').textContent = '';
+  const opts = {
+    task: $('taskInput').value.trim(),
+    agents: [...document.querySelectorAll('input[name=agent]:checked')].map(i => i.value),
+    rounds: +$('rounds').value, apply: $('apply').checked,
+  };
+  store.set('form', { agents: opts.agents, rounds: opts.rounds, apply: opts.apply });
+  $('goBtn').disabled = true;
+  try {
+    await post('/api/start', opts);
+    viewing = null;
+    $('taskInput').value = '';
+    store.set('draft', '');
+    poll();
+  } catch (err) {
+    $('formErr').textContent = err.message;
+    $('goBtn').disabled = false;
+  }
+}
+
+let pollTimer = null;
+async function poll() {
+  clearTimeout(pollTimer);
+  try {
+    const r = await fetch('/api/state' + (viewing ? '?run=' + viewing : ''), { cache: 'no-store' });
+    const data = await r.json();
+    render(data.run);
+    renderServer(data.server);
+  } catch (e) {
+    $('phase').className = 'pill cancelled';
+    $('phase').lastElementChild.textContent = 'disconnected';
+  }
+  pollTimer = setTimeout(poll, server?.busy ? 800 : 2500);
+}
+
 if (window.__COUNCIL_STATE__) {
   render(window.__COUNCIL_STATE__);
 } else {
-  const poll = async () => {
-    try {
-      const r = await fetch('/api/state', { cache: 'no-store' });
-      render(await r.json());
-    } catch (e) {
-      $('phase').className = 'pill cancelled';
-      $('phase').lastElementChild.textContent = 'disconnected';
-    }
-    setTimeout(poll, state && ['done', 'error', 'cancelled'].includes(state.phase) ? 4000 : 800);
-  };
+  $('form').addEventListener('submit', startCouncil);
+  $('taskInput').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) startCouncil(e); });
+  $('taskInput').addEventListener('input', () => store.set('draft', $('taskInput').value));
+  $('stopBtn').addEventListener('click', async () => { $('stopBtn').disabled = true; try { await post('/api/cancel'); } catch (err) { $('formErr').textContent = err.message; } $('stopBtn').disabled = false; poll(); });
+  $('history').addEventListener('click', e => {
+    const b = e.target.closest('button[data-run]');
+    if (!b) return;
+    const id = +b.dataset.run;
+    viewing = server?.runs[0]?.id === id ? null : id;
+    poll();
+  });
   poll();
   setInterval(() => { if (state && !state.finished) $('clock').textContent = fmtDur(Date.now() / 1000 - state.started); }, 1000);
 }

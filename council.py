@@ -5,14 +5,16 @@ on, every agent sees what the others said in the previous round. With --apply ea
 agent then implements the task on its own branch. Progress is shown live in the
 terminal and in a browser dashboard (council_ui.html), with token and cost stats.
 
+    python council.py                      # dashboard: type tasks in the browser
     python council.py --task "Add pagination to the jobs list"
     python council.py --task "..." --rounds 3 --apply --agents claude,codex
     python council.py --demo --task "UI preview without spending tokens"
 """
-import argparse, json, os, random, re, shutil, subprocess, sys, threading, time, webbrowser
+import argparse, json, os, random, re, secrets, shutil, subprocess, sys, threading, time, webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 HERE = Path(__file__).resolve().parent
 UI_FILE = HERE / 'council_ui.html'
@@ -184,7 +186,7 @@ class Council:
         self.procs = {}
         self.cancelled = False
         self.state = {
-            'task': args.task, 'repo': '', 'base': '', 'output': '', 'demo': args.demo,
+            'id': None, 'task': args.task, 'repo': '', 'base': '', 'output': '', 'demo': args.demo,
             'started': time.time(), 'finished': None, 'phase': 'setup', 'round': 0,
             'rounds': args.rounds, 'apply': args.apply, 'ui_url': None,
             'agents': {a: {'status': 'idle', 'enabled': True, 'note': '', 'model': ''} for a in agents},
@@ -215,7 +217,9 @@ class Council:
             self.state['calls'].append(call)
             self.state['agents'][agent]['status'] = 'running'
         parser = PARSERS[agent](call)
-        if self.args.demo:
+        if self.cancelled:
+            pass
+        elif self.args.demo:
             demo_call(self, call, parser)
         else:
             self._exec(agent, phase, prompt, cwd, call, parser)
@@ -315,6 +319,7 @@ class Terminal:
 
     def __init__(self):
         self.council = None
+        self.url = None
         self.lines = 0
         self.lock = threading.Lock()
         self.tty = sys.stdout.isatty()
@@ -337,7 +342,12 @@ class Terminal:
             self.lines = 0
 
     def _draw(self):
-        if not (self.tty and self.council): return
+        if not self.tty: return
+        if not self.council:
+            if self.url:
+                sys.stdout.write(self.c(213, '◆ AI COUNCIL') + '  waiting for a task → ' + self.c(75, self.url) + '\n')
+                self.lines = 1
+            return
         s = self.council.snapshot()
         width = min(shutil.get_terminal_size((100, 20)).columns, 140) - 1
         self.frame += 1
@@ -364,7 +374,8 @@ class Terminal:
             rows.append(self.c(AGENTS[name]['color'], head[:3]) + self.c(col, head[3:]) + self.c(245, act))
         rows.append(self.c(240, '─' * width))
         rows.append(f" total  in {self.c(255, fmt_n(tin))}  out {self.c(255, fmt_n(tout))}  cost {self.c(255, f'${cost:.3f}')}"
-                    + (f"   dashboard {self.c(75, s['ui_url'])}" if s['ui_url'] else ''))
+                    + (f"   dashboard {self.c(75, self.url)}" if self.url else '')
+                    + (self.c(42, '   ready for the next task') if s['finished'] and self.url else ''))
         sys.stdout.write('\n'.join(rows) + '\n')
         sys.stdout.flush()
         self.lines = len(rows)
@@ -384,20 +395,109 @@ TERM = Terminal()
 
 # ---------------------------------------------------------------- web dashboard
 
-def start_ui(council, port):
+class App:
+    """Holds every council run of this process and starts new ones from the dashboard."""
+
+    def __init__(self, args, repo, interactive):
+        self.args, self.repo, self.interactive = args, repo, interactive
+        self.runs = []
+        self.lock = threading.Lock()
+        self.token = secrets.token_urlsafe(24)
+        self.url = None
+        self.available = [a for a in AGENTS if args.demo or shutil.which(AGENTS[a]['exe'])]
+
+    def busy(self):
+        return any(r.state['finished'] is None for r in self.runs)
+
+    def add(self, council):
+        council.state['id'] = len(self.runs) + 1
+        council.state['ui_url'] = self.url
+        self.runs.append(council)
+        TERM.council = council
+
+    def start(self, opts):
+        with self.lock:
+            if not self.interactive: raise ValueError('Started with --task; restart without it to queue tasks here')
+            if self.busy(): raise ValueError('A council is already running — stop it first')
+            task = str(opts.get('task') or '').strip()
+            if not task: raise ValueError('Write a task first')
+            agents = [a for a in AGENTS if a in (opts.get('agents') or []) and a in self.available]
+            if not agents: raise ValueError('Pick at least one installed agent')
+            try:
+                rounds = int(opts.get('rounds') or 2)
+            except (TypeError, ValueError):
+                raise ValueError('Rounds must be a number')
+            if not 1 <= rounds <= 6: raise ValueError('Rounds must be 1..6')
+            run_args = argparse.Namespace(**{**vars(self.args), 'task': task, 'rounds': rounds,
+                                             'apply': bool(opts.get('apply')), 'demo': self.args.demo or bool(opts.get('demo'))})
+            council = Council(run_args, agents)
+            self.add(council)
+        threading.Thread(target=execute, args=(council, self.repo), daemon=True).start()
+        return council
+
+    def cancel(self):
+        for r in self.runs:
+            if r.state['finished'] is None: r.cancel()
+
+    def state(self, run_id=None):
+        run = next((r for r in self.runs if r.state['id'] == run_id), self.runs[-1] if self.runs else None)
+        runs = []
+        for r in reversed(self.runs):
+            with r.lock:
+                s = r.state
+                runs.append({'id': s['id'], 'task': s['task'], 'phase': s['phase'], 'started': s['started'],
+                             'finished': s['finished'], 'demo': s['demo'], 'cost': sum(c['cost'] for c in s['calls']),
+                             'tokens': sum(c['tokens']['in'] + c['tokens']['out'] for c in s['calls'])})
+        return {'server': {'interactive': self.interactive, 'busy': self.busy(), 'available': self.available,
+                           'agents': list(AGENTS), 'repo': str(self.repo), 'demo': self.args.demo,
+                           'defaults': {'rounds': self.args.rounds, 'apply': self.args.apply,
+                                        'agents': [a for a in self.args.agents.split(',') if a in self.available]},
+                           'runs': runs},
+                'run': run.snapshot() if run else None}
+
+
+def start_ui(app, port):
     class Handler(BaseHTTPRequestHandler):
-        def do_GET(self):
-            if self.path.startswith('/api/state'):
-                body, ctype = json.dumps(council.snapshot(), ensure_ascii=False).encode(), 'application/json'
-            elif self.path in ('/', '/index.html'):
-                body, ctype = UI_FILE.read_bytes(), 'text/html; charset=utf-8'
-            else:
-                self.send_error(404); return
-            self.send_response(200)
+        def _local(self):
+            # Blocks DNS rebinding: only answer requests addressed to the loopback host.
+            p = self.server.server_address[1]
+            return self.headers.get('Host') in (f'127.0.0.1:{p}', f'localhost:{p}')
+
+        def _send(self, code, body, ctype='application/json'):
+            if isinstance(body, (dict, list)): body = json.dumps(body, ensure_ascii=False)
+            if isinstance(body, str): body = body.encode('utf-8')
+            self.send_response(code)
             self.send_header('Content-Type', ctype)
             self.send_header('Cache-Control', 'no-store')
             self.end_headers()
             self.wfile.write(body)
+
+        def do_GET(self):
+            if not self._local(): return self._send(403, {'error': 'forbidden'})
+            url = urlparse(self.path)
+            if url.path == '/api/state':
+                run = parse_qs(url.query).get('run', [''])[0]
+                return self._send(200, app.state(int(run) if run.isdigit() else None))
+            if url.path in ('/', '/index.html'):
+                html = UI_FILE.read_text(encoding='utf-8').replace(
+                    '</head>', f'<script>window.__COUNCIL_TOKEN__={json.dumps(app.token)};</script>\n</head>', 1)
+                return self._send(200, html, 'text/html; charset=utf-8')
+            self._send(404, {'error': 'not found'})
+
+        def do_POST(self):
+            # The token only exists in the served page, so other websites cannot start agents.
+            if not self._local() or self.headers.get('X-Council-Token') != app.token:
+                return self._send(403, {'error': 'forbidden'})
+            try:
+                body = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')
+                if self.path == '/api/start':
+                    return self._send(200, {'id': app.start(body).state['id']})
+                if self.path == '/api/cancel':
+                    app.cancel()
+                    return self._send(200, {'ok': True})
+                self._send(404, {'error': 'not found'})
+            except ValueError as exc:
+                self._send(400, {'error': str(exc)})
 
         def log_message(self, *a): pass
 
@@ -474,55 +574,25 @@ def run_round(council, phase, rnd, make_prompt, worktrees):
     return [c for c in calls.values() if c['status'] == 'done']
 
 
-def main():
-    if hasattr(sys.stdout, 'reconfigure'): sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-    ap = argparse.ArgumentParser(description='Parallel coding council: Claude, Codex, Gemini')
-    ap.add_argument('--task', required=True)
-    ap.add_argument('--repo', default='.')
-    ap.add_argument('--rounds', type=int, default=2)
-    ap.add_argument('--agents', default=','.join(AGENTS), help='comma separated subset of: ' + ', '.join(AGENTS))
-    ap.add_argument('--timeout', type=int, default=900, help='seconds per agent call')
-    ap.add_argument('--apply', action='store_true', help='after the debate, each agent implements the task on its own branch')
-    ap.add_argument('--port', type=int, default=8765)
-    ap.add_argument('--no-ui', action='store_true', help='do not start the browser dashboard')
-    ap.add_argument('--no-browser', action='store_true', help='start the dashboard but do not open it')
-    ap.add_argument('--demo', action='store_true', help='simulate agents (no CLI calls, no tokens) to preview the UI')
-    args = ap.parse_args()
-    if not 1 <= args.rounds <= 6: ap.error('rounds must be 1..6')
-    agents = [a.strip() for a in args.agents.split(',') if a.strip()]
-    unknown = [a for a in agents if a not in AGENTS]
-    if unknown: ap.error('unknown agents: ' + ', '.join(unknown))
-
-    council = Council(args, agents)
-    TERM.council = council
-    if not args.demo:
-        for a in agents:
-            if not shutil.which(AGENTS[a]['exe']):
-                council.state['agents'][a].update(enabled=False, status='skipped', note='CLI not installed')
-                council.log(f'{a}: `{AGENTS[a]["exe"]}` not found on PATH, skipping', 'warn')
-    if not council.enabled(): sys.exit('No agent CLIs available.')
-
-    repo = Path(git(Path(args.repo), 'rev-parse', '--show-toplevel')).resolve()
-    if git(repo, 'status', '--porcelain'):
-        council.log('Uncommitted changes are NOT visible to the agents (worktrees start from HEAD).', 'warn')
-    stamp = time.strftime('%Y%m%d-%H%M%S')
-    output = repo.parent / f'{repo.name}-council-{stamp}'
-    output.mkdir()
-    base = git(repo, 'rev-parse', 'HEAD')
-    council.state.update(repo=str(repo), base=base, output=str(output))
-
-    if not args.no_ui:
-        url = start_ui(council, args.port)
-        council.state['ui_url'] = url
-        if url and not args.no_browser: webbrowser.open(url)
-    stop = threading.Event()
-    threading.Thread(target=TERM.loop, args=(stop,), daemon=True).start()
-    council.log(f"Council started: {', '.join(council.enabled())} · {args.rounds} round(s){' + apply' if args.apply else ''}")
-    council.log(f'Output: {output}')
-
-    worktrees = {}
+def execute(council, repo):
+    """Runs one council from worktree setup to reports. Returns a process exit code."""
+    args = council.args
+    output = None
     code = 0
+    worktrees = {}
     try:
+        if git(repo, 'status', '--porcelain'):
+            council.log('Uncommitted changes are NOT visible to the agents (worktrees start from HEAD).', 'warn')
+        stamp = time.strftime('%Y%m%d-%H%M%S')
+        output = repo.parent / f'{repo.name}-council-{stamp}'
+        output.mkdir()
+        base = git(repo, 'rev-parse', 'HEAD')
+        with council.lock:
+            council.state.update(repo=str(repo), base=base, output=str(output))
+        council.log(f"Council #{council.state['id']} started: {', '.join(council.enabled())} · "
+                    f"{args.rounds} round(s){' + apply' if args.apply else ''} — {args.task[:80]}")
+        council.log(f'Output: {output}')
+
         for a in council.enabled():
             branch = f'council/{stamp}/{a}'
             git(repo, 'worktree', 'add', '-q', '-b', branch, str(output / a), base)
@@ -530,7 +600,7 @@ def main():
 
         previous = []
         for rnd in range(1, args.rounds + 1):
-            if not council.enabled(): break
+            if council.cancelled or not council.enabled(): break
             council.log(f'Round {rnd}/{args.rounds}: {len(council.enabled())} agents in parallel')
             done = run_round(council, 'discuss', rnd,
                              lambda a: discuss_prompt(a, args.task, rnd, args.rounds, previous), worktrees)
@@ -543,7 +613,7 @@ def main():
                     git(path, 'reset', '-q', '--hard', base)
                     git(path, 'clean', '-qfd')
 
-        if args.apply and council.enabled() and previous:
+        if args.apply and previous and council.enabled() and not council.cancelled:
             council.log('Implementation: every agent works on its own branch in parallel')
             run_round(council, 'apply', 0, lambda a: apply_prompt(args.task, previous), worktrees)
             for a, (path, branch) in worktrees.items():
@@ -553,28 +623,88 @@ def main():
         for a, (path, branch) in worktrees.items():
             council.state['branches'][a] = {'branch': branch, 'path': str(path),
                                             'diffstat': git(path, 'diff', '--stat', base, 'HEAD', check=False)}
-        council.state['phase'] = 'done'
+        council.state['phase'] = 'cancelled' if council.cancelled else 'done'
+        if council.cancelled: code = 130
     except KeyboardInterrupt:
         council.cancel()
         council.state['phase'] = 'cancelled'
         council.log('Cancelled by user, agent processes killed', 'warn')
         code = 130
-    except RuntimeError as exc:
+    except (RuntimeError, OSError) as exc:
         council.state['phase'] = 'error'
         council.log(f'ERROR: {exc}', 'error')
         code = 1
     finally:
         council.state['finished'] = time.time()
-        write_reports(council, output)
+        if output: write_reports(council, output)
+    if output:
+        council.log(f"Council #{council.state['id']} {council.state['phase']}. Report: {output / 'report.html'}",
+                    'ok' if code == 0 else 'warn')
+    return code
+
+
+def main():
+    if hasattr(sys.stdout, 'reconfigure'): sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    ap = argparse.ArgumentParser(description='Parallel coding council: Claude, Codex, Gemini. '
+                                             'Without --task it starts the dashboard where you type tasks.')
+    ap.add_argument('--task', help='run a single task from the terminal and exit')
+    ap.add_argument('--repo', default='.')
+    ap.add_argument('--rounds', type=int, default=2)
+    ap.add_argument('--agents', default=','.join(AGENTS), help='comma separated subset of: ' + ', '.join(AGENTS))
+    ap.add_argument('--timeout', type=int, default=900, help='seconds per agent call')
+    ap.add_argument('--apply', action='store_true', help='after the debate, each agent implements the task on its own branch')
+    ap.add_argument('--port', type=int, default=8765)
+    ap.add_argument('--no-ui', action='store_true', help='with --task: do not start the browser dashboard')
+    ap.add_argument('--no-browser', action='store_true', help='start the dashboard but do not open it')
+    ap.add_argument('--demo', action='store_true', help='simulate agents (no CLI calls, no tokens) to preview the UI')
+    args = ap.parse_args()
+    if not 1 <= args.rounds <= 6: ap.error('rounds must be 1..6')
+    agents = [a.strip() for a in args.agents.split(',') if a.strip()]
+    unknown = [a for a in agents if a not in AGENTS]
+    if unknown: ap.error('unknown agents: ' + ', '.join(unknown))
+
+    repo = Path(git(Path(args.repo), 'rev-parse', '--show-toplevel')).resolve()
+    interactive = args.task is None
+    app = App(args, repo, interactive)
+    if interactive or not args.no_ui:
+        app.url = start_ui(app, args.port)
+        if interactive and not app.url: sys.exit(f'Could not open a port near {args.port}')
+        TERM.url = app.url
+        if app.url and not args.no_browser: webbrowser.open(app.url)
+    stop = threading.Event()
+    threading.Thread(target=TERM.loop, args=(stop,), daemon=True).start()
+
+    if interactive:
+        TERM.log(f"Dashboard: {app.url} — type tasks there. Agents found: {', '.join(app.available) or 'none'}. Ctrl+C to quit.", 'ok')
+        try:
+            while not stop.wait(0.5):
+                pass
+        except KeyboardInterrupt:
+            if app.busy():
+                app.cancel()
+                TERM.log('Stopping the running council…', 'warn')
+                for _ in range(40):
+                    if not app.busy(): break
+                    stop.wait(0.25)
         stop.set()
         TERM.refresh()
+        return
 
-    s = council.snapshot()
-    print(f"\nReport: {output / 'report.html'}\nMarkdown: {output / 'REPORT.md'}")
-    print(f'Worktrees kept in {output}  (remove with: git worktree remove <path>)')
-    if s['ui_url'] and code == 0 and sys.stdin.isatty():
+    council = Council(args, agents)
+    app.add(council)
+    if not args.demo:
+        for a in agents:
+            if a not in app.available:
+                council.state['agents'][a].update(enabled=False, status='skipped', note='CLI not installed')
+                council.log(f'{a}: `{AGENTS[a]["exe"]}` not found on PATH, skipping', 'warn')
+    if not council.enabled(): sys.exit('No agent CLIs available.')
+    code = execute(council, repo)
+    stop.set()
+    TERM.refresh()
+    print(f"Worktrees kept in {council.state['output']}  (remove with: git worktree remove <path>)")
+    if app.url and code == 0 and sys.stdin.isatty():
         try:
-            input(f"Dashboard still live at {s['ui_url']} — press Enter to exit. ")
+            input(f'Dashboard still live at {app.url} — press Enter to exit. ')
         except (KeyboardInterrupt, EOFError):
             pass
     sys.exit(code)
