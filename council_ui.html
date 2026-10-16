@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Council</title>
+<style>
+:root {
+  --bg: #0b0d12; --panel: #12151d; --panel-2: #181c26; --line: #252a37;
+  --text: #e7e9ee; --muted: #8a91a3; --faint: #5b6273;
+  --claude: #d97757; --codex: #10a37f; --gemini: #4f8df7;
+  --ok: #3ccf8e; --warn: #f5b942; --err: #f2626b; --run: #f5b942;
+  --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg: #f5f6f8; --panel: #fff; --panel-2: #f0f2f5; --line: #e2e5eb; --text: #151821; --muted: #5d6475; --faint: #9aa1b0; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 1400px; margin: 0 auto; padding: 20px 16px 60px; }
+header { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+.logo { font-weight: 700; font-size: 18px; letter-spacing: .3px; display: flex; align-items: center; gap: 10px; }
+.logo i { width: 26px; height: 26px; border-radius: 8px; background: conic-gradient(var(--claude) 0 33%, var(--codex) 0 66%, var(--gemini) 0); display: inline-block; }
+.task { flex: 1 1 300px; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task b { color: var(--text); font-weight: 500; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; background: var(--panel-2); border: 1px solid var(--line); white-space: nowrap; }
+.pill.running { color: var(--run); } .pill.done { color: var(--ok); } .pill.failed, .pill.error { color: var(--err); }
+.pill.cancelled, .pill.idle, .pill.skipped { color: var(--muted); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.running .dot { animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+.clock { font-family: var(--mono); color: var(--muted); }
+.steps { display: flex; gap: 6px; align-items: center; }
+.steps span { height: 6px; width: 34px; border-radius: 3px; background: var(--line); }
+.steps span.on { background: var(--muted); } .steps span.cur { background: var(--run); animation: pulse 1.2s infinite; }
+
+.kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 16px; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.kpi small { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .6px; }
+.kpi div { font-size: 22px; font-weight: 650; font-family: var(--mono); margin-top: 2px; }
+
+.agents { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; position: relative; overflow: hidden; min-width: 0; }
+.card::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--c); }
+.card h3 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.card h3 .sw { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+.card .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.model { color: var(--faint); font-size: 12px; font-family: var(--mono); margin: 2px 0 10px; min-height: 18px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+.stats div { background: var(--panel-2); border-radius: 8px; padding: 6px 8px; }
+.stats small { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .5px; }
+.stats b { font-family: var(--mono); font-size: 14px; font-weight: 600; }
+.feed { font-family: var(--mono); font-size: 12px; background: var(--panel-2); border-radius: 8px; padding: 8px 10px; height: 132px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+.feed div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.feed div:last-child { color: var(--text); }
+.feed .err { color: var(--err) !important; white-space: normal; }
+.note { color: var(--faint); font-size: 12px; margin-top: 8px; min-height: 18px; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; min-width: 0; }
+.panel h2 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); font-weight: 600; }
+.bars .row { display: grid; grid-template-columns: 110px 1fr 80px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 12px; }
+.bars .lbl { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bars .track { height: 14px; background: var(--panel-2); border-radius: 4px; display: flex; overflow: hidden; }
+.bars .track span { height: 100%; transition: width .4s; }
+.bars .val { font-family: var(--mono); text-align: right; }
+.legend { display: flex; gap: 14px; font-size: 11px; color: var(--muted); margin-top: 10px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.log { font-family: var(--mono); font-size: 12px; max-height: 260px; overflow: auto; }
+.log div { padding: 2px 0; border-bottom: 1px dashed var(--line); }
+.log .t { color: var(--faint); margin-right: 8px; }
+.log .error { color: var(--err); } .log .warn { color: var(--warn); } .log .ok { color: var(--ok); }
+
+.tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.tabs button { background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); padding: 6px 12px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; }
+.tabs button.on { color: var(--text); border-color: var(--muted); }
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.answer { border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 10px; padding: 12px 14px; background: var(--panel-2); min-width: 0; }
+.answer header { margin: 0 0 8px; font-weight: 600; justify-content: space-between; }
+.answer .meta { font-size: 11px; color: var(--faint); font-family: var(--mono); font-weight: 400; }
+.md { max-height: 560px; overflow: auto; font-size: 13.5px; overflow-wrap: anywhere; }
+.md h1, .md h2, .md h3, .md h4 { font-size: 14px; margin: 14px 0 6px; }
+.md pre { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow: auto; font-size: 12px; }
+.md code { font-family: var(--mono); font-size: 12px; background: var(--bg); padding: 1px 4px; border-radius: 4px; }
+.md pre code { background: none; padding: 0; }
+.md ul, .md ol { padding-left: 20px; margin: 6px 0; }
+.md p { margin: 6px 0; }
+.empty { color: var(--faint); font-size: 13px; padding: 20px 0; text-align: center; }
+.branches pre { white-space: pre-wrap; font-size: 12px; margin: 6px 0 12px; color: var(--muted); }
+footer { color: var(--faint); font-size: 12px; margin-top: 20px; font-family: var(--mono); overflow-wrap: anywhere; }
+@media (max-width: 900px) { .kpis { grid-template-columns: repeat(3, 1fr); } .grid2 { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .kpis { grid-template-columns: repeat(2, 1fr); } .stats { grid-template-columns: repeat(2, 1fr); } .answers { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><i></i>AI Council</div>
+    <div class="task" id="task"></div>
+    <div class="steps" id="steps"></div>
+    <span class="pill" id="phase"><span class="dot"></span><span></span></span>
+    <span class="clock" id="clock">00:00</span>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+  <section class="agents" id="agents"></section>
+
+  <section class="grid2">
+    <div class="panel">
+      <h2>Tokens per call</h2>
+      <div class="bars" id="bars"></div>
+      <div class="legend"><span><i style="background:var(--faint)"></i>input (new)</span><span><i style="background:var(--line);outline:1px solid var(--faint)"></i>input (cached)</span><span><i style="background:var(--text)"></i>output</span></div>
+    </div>
+    <div class="panel">
+      <h2>Event log</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Discussion</h2>
+    <div class="tabs" id="tabs"></div>
+    <div class="answers" id="answers"></div>
+  </section>
+
+  <section class="panel branches" id="branches" style="margin-top:16px;display:none">
+    <h2>Branches</h2>
+    <div id="branchList"></div>
+  </section>
+
+  <footer id="footer"></footer>
+</div>
+
+<script>
+const COLORS = { claude: 'var(--claude)', codex: 'var(--codex)', gemini: 'var(--gemini)' };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtN = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(Math.round(n || 0));
+const fmtDur = s => { s = Math.max(0, Math.floor(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+const fmtCost = c => '$' + (c || 0).toFixed(3);
+const label = c => c.phase === 'apply' ? 'implement' : 'round ' + c.round;
+let state = null, tab = null, userPickedTab = false;
+
+function md(src) {
+  const blocks = [];
+  let s = esc(src).replace(/```[\w-]*\n?([\s\S]*?)```/g, (_, code) => { blocks.push(code); return `\u0000${blocks.length - 1}\u0000`; });
+  const inline = t => t.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|\W)\*([^*\n]+)\*/g, '$1<i>$2</i>');
+  const out = []; let list = null;
+  const close = () => { if (list) { out.push(`</${list}>`); list = null; } };
+  for (const line of s.split('\n')) {
+    let m;
+    if ((m = line.match(/^\u0000(\d+)\u0000$/))) { close(); out.push(`<pre><code>${blocks[m[1]]}</code></pre>`); }
+    else if ((m = line.match(/^(#{1,4})\s+(.*)/))) { close(); out.push(`<h${m[1].length + 1}>${inline(m[2])}</h${m[1].length + 1}>`); }
+    else if ((m = line.match(/^\s*[-*]\s+(.*)/))) { if (list !== 'ul') { close(); out.push('<ul>'); list = 'ul'; } out.push(`<li>${inline(m[1])}</li>`); }
+    else if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== 'ol') { close(); out.push('<ol>'); list = 'ol'; } out.push(`<li>${inline(m[1])}</li>`); }
+    else if (!line.trim()) { close(); }
+    else { close(); out.push(`<p>${inline(line)}</p>`); }
+  }
+  close();
+  return out.join('').replace(/\u0000(\d+)\u0000/g, (_, i) => `<pre><code>${blocks[i]}</code></pre>`);
+}
+
+function render(s) {
+  state = s;
+  const now = s.finished || Date.now() / 1000;
+  const calls = s.calls || [];
+  const sum = k => calls.reduce((a, c) => a + (c.tokens?.[k] || 0), 0);
+  const cost = calls.reduce((a, c) => a + (c.cost || 0), 0);
+
+  $('task').innerHTML = `<b>${esc(s.task)}</b>`;
+  $('task').title = s.task;
+  const phaseCls = { discuss: 'running', apply: 'running', setup: 'running', done: 'done', error: 'error', cancelled: 'cancelled' }[s.phase] || 'idle';
+  const phaseTxt = s.phase === 'discuss' ? `round ${s.round}/${s.rounds}` : s.phase === 'apply' ? 'implementing' : s.phase;
+  $('phase').className = 'pill ' + phaseCls;
+  $('phase').lastElementChild.textContent = phaseTxt + (s.demo ? ' · demo' : '');
+  $('clock').textContent = fmtDur(now - s.started);
+
+  const totalSteps = s.rounds + (s.apply ? 1 : 0);
+  const cur = s.phase === 'apply' ? s.rounds + 1 : s.phase === 'discuss' ? s.round : s.phase === 'done' ? totalSteps + 1 : 0;
+  $('steps').innerHTML = Array.from({ length: totalSteps }, (_, i) => `<span class="${i + 1 < cur ? 'on' : i + 1 === cur ? 'cur' : ''}" title="${i < s.rounds ? 'Round ' + (i + 1) : 'Implement'}"></span>`).join('');
+
+  const doneCalls = calls.filter(c => c.status !== 'running').length;
+  $('kpis').innerHTML = [
+    ['Total tokens', fmtN(sum('in') + sum('out'))], ['Input', fmtN(sum('in'))], ['Cached', fmtN(sum('cached'))],
+    ['Output', fmtN(sum('out'))], ['Cost (Claude)', fmtCost(cost)], ['Calls', `${doneCalls}/${calls.length}`],
+  ].map(([k, v]) => `<div class="kpi"><small>${k}</small><div>${v}</div></div>`).join('');
+
+  $('agents').innerHTML = Object.entries(s.agents).map(([name, ag]) => {
+    const mine = calls.filter(c => c.agent === name);
+    const last = mine[mine.length - 1];
+    const tIn = mine.reduce((a, c) => a + c.tokens.in, 0), tOut = mine.reduce((a, c) => a + c.tokens.out, 0);
+    const aCost = mine.reduce((a, c) => a + (c.cost || 0), 0);
+    const dur = mine.reduce((a, c) => a + ((c.ended || now) - c.started), 0);
+    const status = !ag.enabled && ag.status !== 'failed' ? 'skipped' : ag.status;
+    let feed = (last?.activity || []).slice(-7).map(a => `<div>${esc(a.text)}</div>`).join('');
+    if (last?.status === 'failed' && last.error) feed += `<div class="err">✗ ${esc(last.error)}</div>`;
+    if (!feed) feed = `<div>${status === 'running' ? 'starting…' : 'waiting'}</div>`;
+    return `<div class="card" style="--c:${COLORS[name]}">
+      <div class="top"><h3><span class="sw"></span>${name}</h3><span class="pill ${status}"><span class="dot"></span>${status}${last && status === 'running' ? ' · ' + label(last) : ''}</span></div>
+      <div class="model">${esc(ag.model || last?.model || '')}</div>
+      <div class="stats">
+        <div><small>in</small><b>${fmtN(tIn)}</b></div><div><small>out</small><b>${fmtN(tOut)}</b></div>
+        <div><small>time</small><b>${fmtDur(dur)}</b></div><div><small>cost</small><b>${aCost ? fmtCost(aCost) : '—'}</b></div>
+      </div>
+      <div class="feed">${feed}</div>
+      <div class="note">${esc(ag.note || '')}</div>
+    </div>`;
+  }).join('');
+
+  const max = Math.max(1, ...calls.map(c => c.tokens.in + c.tokens.out));
+  $('bars').innerHTML = calls.length ? calls.map(c => {
+    const fresh = c.tokens.in - c.tokens.cached, pct = v => (100 * Math.max(0, v) / max).toFixed(2) + '%';
+    return `<div class="row"><span class="lbl" style="color:${COLORS[c.agent]}">${c.agent} · ${label(c)}</span>
+      <span class="track" title="in ${c.tokens.in} (cached ${c.tokens.cached}) · out ${c.tokens.out}">
+        <span style="width:${pct(fresh)};background:${COLORS[c.agent]};opacity:.55"></span>
+        <span style="width:${pct(c.tokens.cached)};background:${COLORS[c.agent]};opacity:.22"></span>
+        <span style="width:${pct(c.tokens.out)};background:${COLORS[c.agent]}"></span></span>
+      <span class="val">${fmtN(c.tokens.in + c.tokens.out)}</span></div>`;
+  }).join('') : '<div class="empty">No calls yet</div>';
+
+  const logEl = $('log'), atBottom = logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 10;
+  logEl.innerHTML = (s.log || []).map(l => `<div class="${l.level}"><span class="t">${new Date(l.t * 1000).toLocaleTimeString()}</span>${esc(l.msg)}</div>`).join('');
+  if (atBottom) logEl.scrollTop = logEl.scrollHeight;
+
+  const groups = [...new Set(calls.map(label))];
+  if (!userPickedTab || !groups.includes(tab)) tab = groups[groups.length - 1] || null;
+  $('tabs').innerHTML = groups.map(g => `<button class="${g === tab ? 'on' : ''}" data-tab="${g}">${g}</button>`).join('');
+  const shown = calls.filter(c => label(c) === tab);
+  const scrolls = [...document.querySelectorAll('.answer .md')].map(e => e.scrollTop);
+  $('answers').innerHTML = shown.length ? shown.map(c => `<div class="answer" style="--c:${COLORS[c.agent]}">
+      <header style="display:flex"><span style="color:${COLORS[c.agent]}">${c.agent}</span>
+      <span class="meta">${c.status} · ${fmtDur((c.ended || now) - c.started)} · ${fmtN(c.tokens.in)}→${fmtN(c.tokens.out)}${c.cost ? ' · ' + fmtCost(c.cost) : ''}</span></header>
+      <div class="md">${c.text ? md(c.text) : c.error ? `<p style="color:var(--err)">${esc(c.error)}</p>` : '<div class="empty">thinking…</div>'}</div></div>`).join('')
+    : '<div class="empty">Answers appear here when each agent finishes.</div>';
+  document.querySelectorAll('.answer .md').forEach((e, i) => { e.scrollTop = scrolls[i] || 0; });
+
+  const br = Object.entries(s.branches || {});
+  $('branches').style.display = br.length ? '' : 'none';
+  $('branchList').innerHTML = br.map(([a, b]) => `<div><b style="color:${COLORS[a]}">${a}</b> <code>${esc(b.branch)}</code><pre>${esc(b.diffstat || '(no committed changes)')}</pre></div>`).join('');
+  $('footer').textContent = `repo ${s.repo} · base ${String(s.base).slice(0, 10)} · output ${s.output}`;
+  document.title = `${phaseTxt} · AI Council`;
+}
+
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; userPickedTab = true; render(state); } });
+
+if (window.__COUNCIL_STATE__) {
+  render(window.__COUNCIL_STATE__);
+} else {
+  const poll = async () => {
+    try {
+      const r = await fetch('/api/state', { cache: 'no-store' });
+      render(await r.json());
+    } catch (e) {
+      $('phase').className = 'pill cancelled';
+      $('phase').lastElementChild.textContent = 'disconnected';
+    }
+    setTimeout(poll, state && ['done', 'error', 'cancelled'].includes(state.phase) ? 4000 : 800);
+  };
+  poll();
+  setInterval(() => { if (state && !state.finished) $('clock').textContent = fmtDur(Date.now() / 1000 - state.started); }, 1000);
+}
+</script>
+</body>
+</html>
