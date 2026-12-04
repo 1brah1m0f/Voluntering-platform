@@ -1,3 +1,4 @@
+import type { SocialProfile, SocialProfileInput, CommunityQuery } from '../types';
 import type { Hackathon, HackathonInput, HackathonEntry, HackathonStage } from '../hackathons/types';
 import type { AcceptanceRequest, AccountType, AiRequest, Note, NoteColor, Opportunity, OpportunityInput, Peer, Plan, Profile, SavedItem, SavedLetter, SavedScholarship, SavedSearch, Scholarship, ShortlistItem, ShortlistStatus, SignUpResult, University, Status, UserRow } from '../types';
 
@@ -56,6 +57,12 @@ export interface DiscussionQuestion {
 }
 
 export interface Backend {
+  listCommunity(query?: CommunityQuery): Promise<SocialProfile[]>;
+  getSocialProfile(id: string): Promise<SocialProfile | null>;
+  publishSocialProfile(input: SocialProfileInput): Promise<void>;
+  deleteSocialProfile(): Promise<void>;
+  setFollowing(id: string, following: boolean): Promise<void>;
+
   /** Admin-only hackathon preview. Enforced by database RLS as well. */
   listHackathons(): Promise<Hackathon[]>;
   getHackathon(id: string): Promise<Hackathon | null>;
@@ -115,7 +122,7 @@ export interface Backend {
   /** Also resets a plan the new type doesn't have (premium ↔ student) to basic. */
   setAccountType(userId: string, type: AccountType): Promise<void>;
 
-  /** Premium AI assistant; `result` shape depends on the action (see AiQuestions/AiDraft/AiReview). */
+  /** Free AI assistant; `result` shape depends on the action (see AiQuestions/AiDraft/AiReview). */
   ai(request: AiRequest): Promise<{ result: unknown; remaining: number }>;
   /**
    * Whether the AI assistant is deployed with an API key (false until it's set up),
