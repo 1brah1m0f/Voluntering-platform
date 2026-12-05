@@ -96,6 +96,20 @@ from (values
     '2027-05-07', '2027-06-21', '2027-06-24', 'none',
     'https://www.salto-youth.net/tools/european-training-calendar/training/youth-digital-leaders-empowering-youth-workers-for-a-safer-digital-world.15595/',
     'Rəqəmsal savadlılıq və onlayn təhlükəsizlik üzrə 4 günlük təlim kursu. İştirak haqqı 320 avrodur; yaşayış, yemək və yol xərcləri qarşılanmır.'
+  ),
+  (
+    'Soulo - Moving Through Culture (Study Visit)',
+    'SALTO-Youth', 'training', 'Misir', 'Qahirə', false, array['culture_arts', 'inclusion'],
+    '2026-12-18', '2027-02-01', '2027-02-07', 'none',
+    'https://www.salto-youth.net/tools/european-training-calendar/training/soulo-moving-through-culture.15489/',
+    'Rəqs, musiqi və mədəni irsdən mədəniyyətlərarası dialoq və inklüziya aləti kimi istifadəni öyrədən tədris səfəri (10 nəfər). Şərq Tərəfdaşlığı ölkələrinə açıqdır. İştirak haqqı 150 avrodur (6 gecə yaşayış və yemək daxil); yol xərcini iştirakçı özü ödəyir.'
+  ),
+  (
+    'EaP Civil Society Fellowship 2027',
+    'Eastern Partnership', 'other', '', '', true, array['human_rights', 'digital', 'entrepreneurship'],
+    '2026-12-11', null, null, 'unknown',
+    'https://euneighbourseast.eu/opportunities/civil-society-fellowship-programme-opens-applications-for-2027/',
+    'Şərq Tərəfdaşlığı ölkələrindən (Azərbaycan daxil) 18 yaşdan yuxarı vətəndaş fəallar üçün təqaüd proqramı: orta hesabla 5000 avro maliyyə dəstəyi, mentorluq və beynəlxalq tədbirlər. İki istiqamət var: icma fəallığı və vətəndaş texnologiyaları (civic tech). Konsept qeydi 11 dekabr 2026-ya qədər, seçilənlər tam müraciəti 2 fevral 2027-yə qədər təqdim edir.'
   )
 ) as v(title, program, kind, country, city, is_online, interests, deadline, start_date, end_date, costs, url, description)
 where not exists (select 1 from public.opportunities o where o.url = v.url);
