@@ -11,7 +11,7 @@ from .normalize import normalize_hackathon
 from .model import HackathonDraft
 from .store import HackathonStore
 
-CATALOG = json.loads(Path(__file__).with_name('catalog.json').read_text())
+CATALOG = json.loads(Path(__file__).with_name('catalog.json').read_text(encoding='utf-8'))
 OUTPUT = Path(__file__).parents[1] / 'output' / 'hackathons'
 
 
@@ -41,14 +41,14 @@ def main(argv=None):
         parser.error('Configure Supabase or pass --dry-run')
     OUTPUT.mkdir(parents=True, exist_ok=True)
     def save(name, value):
-        (OUTPUT / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
+        (OUTPUT / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     drafts, review, statuses = [], [], []
     seen = set()
     today = datetime.now(timezone.utc).date()
     excluded = expired = duplicates = inserted = 0
     if args.import_reviewed:
         # Validate the complete input before performing any database mutation.
-        data = json.loads(args.import_reviewed.read_text())
+        data = json.loads(args.import_reviewed.read_text(encoding='utf-8'))
         if not isinstance(data, list):
             parser.error('Reviewed input must be a JSON array')
         drafts = [HackathonDraft.model_validate(item) for item in data]
