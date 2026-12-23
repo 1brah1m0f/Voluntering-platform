@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import { Bookmark, CalendarClock, Check, Loader2, RefreshCw, X } from 'lucide-react';
+import { Bookmark, Check, Loader2, RefreshCw, X } from 'lucide-react';
 import { programLogo } from '../lib/programs';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
-import { useData } from './DataContext';
+import { rememberSave, useData } from './DataContext';
+import { STATUSES } from './taxonomy';
 import { useAppText } from './text';
 import { daysUntil } from './util';
 import type { Profile, Status } from './types';
@@ -38,7 +39,7 @@ export function Field({ label, htmlFor, error, hint, children }: { label: string
     <div>
       <label htmlFor={htmlFor} className="mb-1 block text-sm font-semibold text-slate-800">
         {label}
-        {hint && <span className="ml-1 font-normal text-slate-500">— {hint}</span>}
+        {hint && <span className="ml-1 font-normal text-slate-500">({hint})</span>}
       </label>
       {children}
       {error && <p className="mt-1 text-xs font-medium text-rose-700">{error}</p>}
@@ -53,8 +54,8 @@ export function Chip({ on, onClick, children, title }: { on: boolean; onClick: (
       aria-pressed={on}
       onClick={onClick}
       title={title}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold transition ${
-        on ? 'border-brand-700 bg-brand-700 text-white' : 'border-line bg-white text-slate-700 hover:border-brand-300 hover:text-brand-700'
+      className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3.5 text-[0.9375rem] font-medium transition-colors ${
+        on ? 'border-brand-700 bg-brand-50 text-brand-900' : 'border-slate-300 bg-white text-slate-700 hover:border-brand-600 hover:text-brand-700'
       }`}
     >
       {on && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -68,7 +69,7 @@ export function ProgramBadge({ program, size = 'md' }: { program: string; size?:
   const box = size === 'lg' ? 'h-16 w-24' : 'h-12 w-16';
   if (logo) {
     return (
-      <span className={`flex shrink-0 items-center justify-center rounded-xl bg-white p-1.5 ring-1 ring-line ${box}`}>
+      <span className={`flex shrink-0 items-center justify-center logo-inset rounded-lg border border-line bg-white p-1.5 ${box}`}>
         <img src={logo} alt="" className="max-h-full max-w-full object-contain" />
       </span>
     );
@@ -83,10 +84,9 @@ export function ProgramBadge({ program, size = 'md' }: { program: string; size?:
 export function DeadlineChip({ deadline }: { deadline: string }) {
   const { tx } = useAppText();
   const d = daysUntil(deadline);
-  const tone = d < 0 ? 'bg-slate-100 text-slate-500' : d <= 3 ? 'bg-coral-100 text-coral-800' : d <= 7 ? 'bg-amber-100 text-amber-800' : 'bg-brand-50 text-brand-700';
+  const tone = d < 0 ? 'bg-slate-100 text-slate-500' : d <= 3 ? 'bg-coral-700 text-white' : d <= 7 ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700';
   return (
-    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone}`}>
-      <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+    <span className={`inline-flex items-center whitespace-nowrap rounded px-2 py-0.5 text-sm font-semibold ${tone}`}>
       {tx.daysLeft(d)}
     </span>
   );
@@ -104,18 +104,38 @@ export function statusClass(s: Status) {
 }
 
 /** Bookmark toggle that adds/removes an opportunity from the tracker. */
-export function SaveButton({ id, withLabel = false, className = '' }: { id: string; withLabel?: boolean; className?: string }) {
-  const { tx } = useAppText();
-  const { saved, save, unsave } = useData();
+export function SaveButton({ id, withLabel = false, compactOnPhones = false, className = '' }: { id: string; withLabel?: boolean; compactOnPhones?: boolean; className?: string }) {
+  const { tx, lang } = useAppText();
+  const { opportunities, saved, save, unsave } = useData();
   const { userId } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [busy, setBusy] = useState(false);
-  const on = saved.has(id);
+  const item = saved.get(id);
+  const on = !!item;
+  const base = `inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-[0.9375rem] font-semibold transition-colors ${className}`;
+
+  // Already applied (or answered): show where it stands. Removing it here would delete the notes.
+  if (item && item.status !== 'saved') {
+    return (
+      <Link to={`/o/${id}`} className={`${base} ${statusClass(item.status)}`}>
+        <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+        {STATUSES[item.status][lang]}
+      </Link>
+    );
+  }
 
   const toggle = async () => {
     // Guests sign up first, then come back to this page.
-    if (!userId) return navigate('/register', { state: { from: location.pathname + location.search } });
+    if (!userId) {
+      rememberSave(id);
+      return navigate('/register', { state: { from: location.pathname + location.search } });
+    }
+    // Notes and ticked steps go with it, so ask first.
+    if (item && (item.note?.trim() || item.checklist?.length)) {
+      const title = opportunities?.find((o) => o.id === id)?.title ?? '';
+      if (!confirm(tx.tracker.confirmRemove(title))) return;
+    }
     setBusy(true);
     try {
       if (on) await unsave(id);
@@ -135,12 +155,10 @@ export function SaveButton({ id, withLabel = false, className = '' }: { id: stri
       disabled={busy}
       aria-pressed={on}
       aria-label={on ? tx.card.saved : tx.card.save}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold transition disabled:opacity-60 ${
-        on ? 'border-coral-200 bg-coral-50 text-coral-800' : 'border-line bg-white text-slate-700 hover:border-coral-200 hover:text-coral-700'
-      } ${className}`}
+      className={`${base} border disabled:opacity-60 ${on ? 'border-brand-200 bg-brand-50 text-brand-800' : 'border-slate-300 bg-white text-ink hover:border-brand-600 hover:text-brand-700'}`}
     >
-      <Bookmark className={`h-4 w-4 ${on ? 'fill-coral-700 text-coral-700' : ''}`} aria-hidden="true" />
-      {withLabel && (on ? tx.card.saved : tx.card.save)}
+      <Bookmark className={`h-4 w-4 ${on ? 'fill-current' : ''}`} aria-hidden="true" />
+      {withLabel && <span className={compactOnPhones ? 'max-sm:sr-only' : ''}>{on ? tx.card.saved : tx.card.save}</span>}
     </button>
   );
 }
@@ -201,8 +219,8 @@ export function useDismissed(key: string): [boolean, () => void] {
 }
 
 const noticeTones = {
-  brand: { box: 'border-brand-100 bg-brand-50/70', icon: 'bg-white text-brand-700', text: 'text-brand-950' },
-  violet: { box: 'border-coral-100 bg-coral-50/70', icon: 'bg-white text-coral-700', text: 'text-coral-900' },
+  brand: { box: 'border-brand-100 bg-brand-50', icon: 'bg-white text-brand-700', text: 'text-brand-950' },
+  violet: { box: 'border-brand-100 bg-brand-50', icon: 'bg-white text-brand-700', text: 'text-brand-950' },
   amber: { box: 'border-amber-200 bg-amber-50/70', icon: 'bg-white text-amber-600', text: 'text-amber-950' },
 };
 
@@ -224,7 +242,7 @@ export function Notice({
   const t = noticeTones[tone];
   return (
     <div className={`flex items-center gap-3 rounded-2xl border px-3 py-2.5 sm:px-4 ${t.box}`}>
-      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-xs ${t.icon}`}>{icon}</span>
+      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${t.icon}`}>{icon}</span>
       <div className={`min-w-0 flex-1 text-sm font-medium sm:flex sm:items-center sm:gap-3 ${t.text}`}>
         <p className="flex-1">{children}</p>
         {action && <div className="mt-2 shrink-0 sm:mt-0">{action}</div>}

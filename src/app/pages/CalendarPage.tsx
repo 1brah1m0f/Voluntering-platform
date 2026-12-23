@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAuth } from '../AuthContext';
+import { BrowseHeader } from '../BrowseHeader';
 import { useData } from '../DataContext';
 import { useAppText } from '../text';
 import type { Opportunity } from '../types';
@@ -59,8 +60,8 @@ export default function CalendarPage() {
         key={o.id}
         to={`/o/${o.id}`}
         title={o.title}
-        className={`flex items-center gap-1 truncate rounded-lg px-2 py-1 text-xs font-bold transition ${
-          mine ? 'bg-coral-50 text-coral-800 hover:bg-coral-100' : 'bg-brand-50 text-brand-900 hover:bg-brand-100'
+        className={`flex items-center gap-1 truncate rounded px-2 py-1.5 text-sm font-medium transition-colors lg:py-1 lg:text-xs ${
+          mine ? 'bg-brand-700 text-white hover:bg-brand-800' : 'bg-brand-50 text-brand-900 hover:bg-brand-100'
         }`}
       >
         {mine && <Bookmark className="h-3 w-3 shrink-0 fill-current" aria-hidden="true" />}
@@ -71,25 +72,21 @@ export default function CalendarPage() {
 
   return (
     <div>
-      <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-[2.75rem] sm:leading-[1.1]">{tx.calendar.title}</h1>
-          <p className="mt-2 text-slate-600 sm:text-lg">{tx.calendar.sub}</p>
-        </div>
-
+      <BrowseHeader sub={tx.calendar.sub} />
+      <div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-full bg-white p-1 ring-1 ring-line">
-            <button type="button" onClick={() => shift(-1)} aria-label={tx.calendar.prev} className="rounded-full p-1.5 text-slate-600 hover:bg-slate-100">
+          <div className="flex items-center gap-1 rounded-lg border border-line bg-white p-0.5">
+            <button type="button" onClick={() => shift(-1)} aria-label={tx.calendar.prev} className="flex h-10 w-10 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100">
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
             <p className="min-w-38 text-center font-display text-lg font-bold text-ink" aria-live="polite">
               {tx.calendar.months[month.m]} {month.y}
             </p>
-            <button type="button" onClick={() => shift(1)} aria-label={tx.calendar.next} className="rounded-full p-1.5 text-slate-600 hover:bg-slate-100">
+            <button type="button" onClick={() => shift(1)} aria-label={tx.calendar.next} className="flex h-10 w-10 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100">
               <ChevronRight className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
-          <button type="button" onClick={() => setMonth({ y: now.getFullYear(), m: now.getMonth() })} className="btn-secondary px-4! py-1.5! text-sm">
+          <button type="button" onClick={() => setMonth({ y: now.getFullYear(), m: now.getMonth() })} className="btn-secondary px-4! py-1.5!">
             {tx.calendar.today}
           </button>
           {userId && (
@@ -113,10 +110,10 @@ export default function CalendarPage() {
 
       <div className="mt-6 items-start gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem]">
         {/* Month grid (tablets and up) */}
-        <div className="hidden overflow-hidden rounded-3xl border border-line bg-white shadow-xs sm:block">
+        <div className="hidden overflow-hidden rounded-3xl border border-line bg-white sm:block">
           <div className="grid grid-cols-7 border-b border-line bg-paper/60">
             {tx.calendar.weekdays.map((d) => (
-              <p key={d} className="px-2 py-2 text-center text-xs font-bold uppercase tracking-wide text-slate-500">
+              <p key={d} className="px-2 py-2 text-center text-sm font-medium text-slate-600">
                 {d}
               </p>
             ))}
@@ -130,7 +127,7 @@ export default function CalendarPage() {
                   {d && (
                     <>
                       <p
-                        className={`mb-1.5 flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${key === today ? 'bg-brand-900 text-white' : key < today ? 'font-medium text-slate-500' : 'text-ink'}`}
+                        className={`mb-1.5 flex h-7 w-7 items-center justify-center rounded-md text-sm font-semibold ${key === today ? 'bg-brand-700 text-white' : key < today ? 'font-medium text-slate-500' : 'text-ink'}`}
                       >
                         {d}
                       </p>
@@ -158,10 +155,10 @@ export default function CalendarPage() {
               {agenda.map(([day, items]) => (
                 <li key={day} className="flex gap-3 rounded-2xl border border-line bg-white p-3">
                   <span
-                    className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl text-center leading-none ${day === today ? 'bg-brand-900 text-white' : 'bg-paper text-ink'}`}
+                    className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl text-center leading-none ${day === today ? 'bg-brand-700 text-white' : 'bg-paper text-ink'}`}
                   >
                     <span className="font-display text-lg font-extrabold">{Number(day.slice(8))}</span>
-                    <span className="mt-0.5 text-[10px] font-bold uppercase">{tx.calendar.months[month.m].slice(0, 3)}</span>
+                    <span className="mt-0.5 text-xs font-medium">{tx.calendar.months[month.m].slice(0, 3)}</span>
                   </span>
                   <div className="min-w-0 flex-1 space-y-1">{items.map(pill)}</div>
                 </li>
@@ -171,7 +168,7 @@ export default function CalendarPage() {
           {userId && (
             <div className="mt-4 hidden space-y-1.5 px-1 text-xs text-slate-600 lg:block">
               <p className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-sm bg-coral-100 ring-1 ring-coral-200" aria-hidden="true" />
+                <span className="h-3 w-3 rounded-sm bg-brand-700" aria-hidden="true" />
                 {tx.card.saved}
               </p>
             </div>

@@ -1,27 +1,29 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, ClipboardCheck, ExternalLink, FileText, Globe2, MapPin, PenLine, Wallet, Shapes, Building2, Users, BookOpen } from 'lucide-react';
+import { ArrowLeft, BookOpen, Building2, ExternalLink, Users } from 'lucide-react';
 import { ProgramQuestions } from '../ProgramQuestions';
-import { AiTools } from '../AiTools';
+import { AiTools, useAiInfo } from '../AiTools';
 import { GUIDES } from '../../content/guides';
 import { programPageByName } from '../../content/programs';
 import { ShareCard } from '../ShareTools';
 import { useAuth } from '../AuthContext';
 import { useData } from '../DataContext';
+import { DateTile, DaysLeft, OpportunityRow, RowList } from '../OpportunityRow';
 import { COSTS, INTERESTS, KINDS, STATUSES, STATUS_ORDER, type InterestId } from '../taxonomy';
 import { useAppText } from '../text';
 import type { Opportunity, Peer, Status } from '../types';
 import { prepItems, tripItems, type PrepItem, type TripItem } from '../checklist';
 import { ageFit, ageRange } from '../personal';
-import { Avatar, DeadlineChip, ErrorState, ProgramBadge, SaveButton, Spinner, inputClass, statusClass } from '../ui';
+import { Avatar, ErrorState, ProgramBadge, SaveButton, Spinner, inputClass } from '../ui';
 import { backend } from '../backend';
 import { daysUntil, formatDate, formatRange } from '../util';
 
 export default function DetailPage() {
   const { id = '' } = useParams();
   const { tx, lang } = useAppText();
-  const { opportunities, saved, save, setStatus, error, reload } = useData();
+  const { opportunities, saved, save, unsave, setStatus, error, reload } = useData();
   const { userId, profile } = useAuth();
+  const ai = useAiInfo(!!profile);
   const [busy, setBusy] = useState(false);
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') === 'letter' || params.get('tab') === 'review' ? (params.get('tab') as 'letter' | 'review') : 'about';
@@ -77,7 +79,7 @@ export default function DetailPage() {
     return (
       <div>
         {back}
-        <p className="mt-10 rounded-3xl border border-dashed border-slate-300 py-14 text-center text-slate-500">{tx.detail.notFound}</p>
+        <p className="mt-10 rounded-2xl border border-line bg-white px-6 py-14 text-center text-slate-700">{tx.detail.notFound}</p>
       </div>
     );
   }
@@ -92,6 +94,16 @@ export default function DetailPage() {
       alert(tx.saveError);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    if ((item?.note?.trim() || item?.checklist?.length || item?.status !== 'saved') && !confirm(tx.tracker.confirmRemove(o.title))) return;
+    try {
+      await unsave(o.id);
+    } catch (err) {
+      console.error('[unsave] failed', err);
+      alert(tx.saveError);
     }
   };
 
@@ -118,13 +130,17 @@ export default function DetailPage() {
   };
   const showApplied = askApplied && !!userId && (!item || item.status === 'saved');
 
+  const age = ageRange(o);
+  const place = o.is_online ? tx.list.online : [o.city, o.country].filter(Boolean).join(', ');
+  // In the order people decide: who pays, where, when, am I the right age.
   const facts = [
-    { Icon: CalendarDays, label: tx.card.deadline, value: formatDate(o.deadline, lang) },
-    ...(o.start_date || o.end_date ? [{ Icon: CalendarDays, label: tx.detail.when, value: formatRange(o.start_date, o.end_date, lang) }] : []),
-    { Icon: o.is_online ? Globe2 : MapPin, label: tx.detail.where, value: o.is_online ? tx.list.online : [o.city, o.country].filter(Boolean).join(', ') || '—' },
-    { Icon: Shapes, label: tx.detail.type, value: KINDS[o.kind][lang] },
-    { Icon: Wallet, label: tx.detail.costs, value: COSTS[o.costs][lang] },
-    ...(o.organizer && o.organizer !== o.program ? [{ Icon: Building2, label: tx.detail.organizer, value: o.organizer }] : []),
+    { label: tx.detail.costs, value: COSTS[o.costs][lang], strong: o.costs === 'full' },
+    ...(place ? [{ label: tx.detail.where, value: place }] : []),
+    ...(o.start_date || o.end_date ? [{ label: tx.detail.when, value: formatRange(o.start_date, o.end_date, lang) }] : []),
+    ...(age ? [{ label: tx.detail.age, value: tx.card.age(age[0], age[1]) }] : []),
+    { label: tx.detail.type, value: KINDS[o.kind][lang] },
+    ...(o.organizer && o.organizer !== o.program ? [{ label: tx.detail.organizer, value: o.organizer }] : []),
+    ...(o.interests.length ? [{ label: tx.detail.interests, value: o.interests.map((i) => INTERESTS[i as InterestId]?.[lang] ?? i).join(', ') }] : []),
   ];
 
   const programPage = programPageByName(o.program);
@@ -132,167 +148,166 @@ export default function DetailPage() {
   const guides = [...GUIDES].filter((g) => g.kinds.includes(o.kind)).sort((a, b) => a.kinds.length - b.kinds.length).slice(0, 2);
 
   const tabs = [
-    { id: 'about' as const, label: tx.detail.about, short: tx.detail.about, Icon: FileText, ai: false },
-    { id: 'letter' as const, label: tx.ai.tabLetter, short: tx.ai.tabLetterShort, Icon: PenLine, ai: true },
-    { id: 'review' as const, label: tx.ai.tabReview, short: tx.ai.tabReviewShort, Icon: ClipboardCheck, ai: true },
+    { id: 'about' as const, label: tx.detail.about },
+    { id: 'letter' as const, label: tx.ai.tabLetter },
+    { id: 'review' as const, label: tx.ai.tabReview },
   ];
+  // The writing tools appear only where they work (or when a link opened one directly).
+  const showTabs = ai?.configured === true || tab !== 'about';
+  const closed = daysUntil(o.deadline) < 0;
   const applyLink = (className: string) => (
-    <a href={o.url} target="_blank" rel="noopener noreferrer" onClick={onApplyClick} className={`btn-primary px-4! text-[15px] ${className}`}>
+    <a href={o.url} target="_blank" rel="noopener noreferrer" onClick={onApplyClick} className={`btn-primary ${className}`}>
       {tx.detail.apply}
-      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+      <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
     </a>
+  );
+  const appliedQuestion = (
+    <div role="status">
+      <p className="font-semibold text-ink">{tx.applied.question}</p>
+      <div className="mt-2.5 flex gap-2">
+        <button type="button" onClick={markApplied} className="btn-primary flex-1 px-3!">
+          {tx.applied.yes}
+        </button>
+        <button type="button" onClick={closeApplied} className="btn-secondary px-4!">
+          {tx.applied.no}
+        </button>
+      </div>
+    </div>
   );
 
   return (
     <div>
       {back}
-      <article className="mt-4 overflow-hidden rounded-4xl border border-line bg-white shadow-card">
-        <header className="relative overflow-hidden bg-linear-to-br from-brand-50 via-white to-coral-50 p-5 sm:p-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-            <ProgramBadge program={o.program} size="lg" />
-            <div className="min-w-0 flex-1">
-              {programPage ? (
-                <Link to={`/programs/${programPage.slug}`} className="text-sm font-bold text-brand-700 hover:underline">
-                  {o.program}
-                </Link>
-              ) : (
-                <p className="text-sm font-bold text-brand-700">{o.program}</p>
-              )}
-              <h1 className="mt-1 text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">{o.title}</h1>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <DeadlineChip deadline={o.deadline} />
-                {o.interests.map((i) => (
-                  <span key={i} className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200">
-                    {INTERESTS[i as InterestId]?.[lang] ?? i}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </header>
-
-        {/* Phones: three equal tabs with short labels, so none is hidden off-screen. */}
-        <div role="tablist" aria-label={o.title} className="flex gap-1 border-b border-line px-2 sm:px-6">
-          {tabs.map(({ id: t, label, short, Icon, ai }) => (
-            <button
-              key={t}
-              type="button"
-              role="tab"
-              aria-selected={tab === t}
-              aria-label={label}
-              onClick={() => openTab(t)}
-              className={`-mb-px flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2 py-3 text-sm font-semibold transition sm:flex-none sm:px-3 ${
-                tab === t ? (ai ? 'border-violet-600 text-violet-700' : 'border-brand-600 text-brand-800') : 'border-transparent text-slate-500 hover:text-slate-900'
-              }`}
-            >
-              <Icon className="hidden h-4 w-4 sm:block" aria-hidden="true" />
-              <span className="sm:hidden">{short}</span>
-              <span className="hidden sm:inline">{label}</span>
-              {ai && <span className="rounded-full bg-violet-100 px-1.5 text-[0.6875rem] font-bold uppercase text-violet-700">AI</span>}
-            </button>
-          ))}
+      <header className="mt-4 flex items-start gap-4 sm:gap-5">
+        <span className="hidden sm:block">
+          <ProgramBadge program={o.program} size="lg" />
+        </span>
+        <div className="min-w-0">
+          {programPage ? (
+            <Link to={`/programs/${programPage.slug}`} className="font-semibold text-brand-700 underline-offset-4 hover:underline">
+              {o.program}
+            </Link>
+          ) : (
+            <p className="font-semibold text-slate-600">{o.program}</p>
+          )}
+          <h1 className="page-title mt-1">{o.title}</h1>
         </div>
+      </header>
 
-        <div className="grid gap-6 p-4 sm:gap-8 sm:p-8 lg:grid-cols-3">
-          <div className="min-w-0 lg:col-span-2">
-            {aiOpened && (
-              <div hidden={tab === 'about'}>
-                <AiTools opportunityId={o.id} tool={tab === 'review' ? 'review' : 'letter'} />
+      <div className="mt-6 grid items-start gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr]">
+        <section aria-label={tx.card.deadline} className="rounded-2xl border border-line bg-white p-4 sm:p-5 lg:col-start-2 lg:row-start-1">
+            <div className="flex items-center gap-4">
+              <DateTile deadline={o.deadline} />
+              <div>
+                <p className="text-[0.9375rem] text-slate-600">{tx.card.deadline}</p>
+                <p className="font-semibold text-ink">{formatDate(o.deadline, lang)}</p>
+                <DaysLeft deadline={o.deadline} />
               </div>
-            )}
-            <div hidden={tab !== 'about'}>
-              <h2 className="sr-only">{tx.detail.about}</h2>
-              <p className="whitespace-pre-line leading-7 text-slate-700">{o.description || '—'}</p>
-              <dl className="mt-6 grid gap-3 sm:grid-cols-2">
-                {facts.map(({ Icon, label, value }) => (
-                  <div key={label} className="flex items-start gap-3 rounded-2xl bg-slate-50 p-3">
-                    <Icon className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
-                    <div>
-                      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</dt>
-                      <dd className="font-semibold text-slate-900">{value}</dd>
-                    </div>
-                  </div>
-                ))}
-              </dl>
-              {o.sending_org && <SendingOrg name={o.sending_org} contact={o.sending_org_contact ?? ''} />}
-              {guides.length > 0 && (
-                <div className="mt-6">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tx.learn.useful}</p>
-                  <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                    {guides.map((g) => (
-                      <Link
-                        key={g.slug}
-                        to={`/guides/${g.slug}`}
-                        className="group flex items-center gap-3 rounded-2xl border border-slate-200 p-3 transition hover:border-brand-200 hover:bg-brand-50/40"
-                      >
-                        <BookOpen className="h-5 w-5 shrink-0 text-brand-600" aria-hidden="true" />
-                        <span className="text-sm font-semibold leading-snug text-slate-800 group-hover:text-brand-800">{g.text[lang].title}</span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
-          </div>
+            {/* Phones get these buttons in the bar at the bottom of the screen instead. */}
+            <div className="mt-5 hidden space-y-2 lg:block">
+              {showApplied ? appliedQuestion : applyLink('w-full')}
+              {!item && <SaveButton id={o.id} withLabel className="w-full" />}
+            </div>
+            {item && <div className="mt-5 border-t border-line pt-4">
+              <label className="block">
+                <span className="mb-1.5 block font-semibold text-ink">{tx.detail.status}</span>
+                <select value={item.status} disabled={busy} onChange={(e) => changeStatus(e.target.value as Status)} className={`${inputClass} font-semibold`}>
+                  {STATUS_ORDER.map((s) => (
+                    <option key={s} value={s}>
+                      {STATUSES[s][lang]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>}
+            <p className="mt-3 text-sm text-slate-600">{closed ? tx.detail.closedHint : tx.detail.applyHint}</p>
+        </section>
 
-          <aside className="space-y-4">
-            {/* Phones get this button in the sticky bar below instead. */}
-            {applyLink('hidden w-full lg:flex')}
-            <p className="text-xs leading-relaxed text-slate-500">{tx.detail.applyHint}</p>
+        <aside className="order-2 space-y-5 lg:order-none lg:col-start-2 lg:row-start-2">
+          {item && (
+            <section className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+              <PrepChecklist o={o} checklist={item.checklist ?? []} note={item.note ?? ''} trip={item.status === 'accepted'} />
+              <button type="button" onClick={remove} className="mt-3 min-h-11 text-[0.9375rem] font-medium text-slate-600 underline underline-offset-4 hover:text-rose-700">
+                {tx.detail.remove}
+              </button>
+            </section>
+          )}
+          {item?.status === 'accepted' && <AcceptedPeers opportunityId={o.id} sharing={item.share_contact === true} />}
+          <ShareCard o={o} />
+        </aside>
+
+        <div className="order-1 min-w-0 lg:order-none lg:col-start-1 lg:row-span-2 lg:row-start-1">
+          {showTabs && (
+            <div role="tablist" aria-label={o.title} className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
+              {tabs.map(({ id: t, label }) => (
+                <button
+                  key={t}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === t}
+                  onClick={() => openTab(t)}
+                  className={`-mb-px min-h-11 shrink-0 whitespace-nowrap border-b-2 px-3 text-[0.9375rem] font-semibold transition-colors ${
+                    tab === t ? 'border-brand-700 text-brand-700' : 'border-transparent text-slate-600 hover:text-ink'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          {aiOpened && (
+            <div hidden={tab === 'about'}>
+              <AiTools opportunityId={o.id} tool={tab === 'review' ? 'review' : 'letter'} />
+            </div>
+          )}
+          <div hidden={tab !== 'about'}>
+            <h2 className="sr-only">{tx.detail.about}</h2>
+            <dl className="divide-y divide-line rounded-2xl border border-line bg-white px-4 sm:px-5">
+              {facts.map(({ label, value, strong }) => (
+                <div key={label} className="grid grid-cols-[6.5rem_1fr] gap-3 py-3 sm:grid-cols-[9rem_1fr]">
+                  <dt className="text-slate-600">{label}</dt>
+                  <dd className={`font-semibold ${strong ? 'text-emerald-800' : 'text-ink'}`}>{value}</dd>
+                </div>
+              ))}
+            </dl>
             {userId && <AgeHint o={o} birthYear={profile?.prefs?.birth_year} />}
-            {showApplied && (
-              <div role="status" className="animate-[row-in_0.3s_ease] rounded-2xl border border-brand-200 bg-brand-50 p-4">
-                <p className="font-bold text-brand-900">{tx.applied.question}</p>
-                <p className="mt-1 text-sm text-brand-900/80">{tx.applied.text}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <button type="button" onClick={markApplied} className="btn-primary px-4! py-2! text-sm">
-                    {tx.applied.yes}
-                  </button>
-                  <button type="button" onClick={closeApplied} className="btn-secondary px-4! py-2! text-sm">
-                    {tx.applied.no}
-                  </button>
-                </div>
+            {o.description && <p className="mt-6 max-w-[68ch] whitespace-pre-line text-[1.0625rem] leading-[1.7] text-slate-800">{o.description}</p>}
+            {o.sending_org && <SendingOrg name={o.sending_org} contact={o.sending_org_contact ?? ''} />}
+            {guides.length > 0 && (
+              <div className="mt-8">
+                <h2 className="text-lg font-bold">{tx.learn.useful}</h2>
+                <ul className="mt-2">
+                  {guides.map((g) => (
+                    <li key={g.slug}>
+                      <Link to={`/guides/${g.slug}`} className="inline-flex min-h-11 items-center gap-2.5 font-medium text-brand-700 underline-offset-4 hover:underline">
+                        <BookOpen className="h-5 w-5 shrink-0" aria-hidden="true" />
+                        {g.text[lang].title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
-            <div className="rounded-2xl border border-slate-200 p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-slate-900">{tx.nav.tracker}</span>
-                <SaveButton id={o.id} withLabel />
-              </div>
-              {item && (
-                <fieldset className="mt-4" disabled={busy}>
-                  <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{tx.detail.status}</legend>
-                  <div className="grid grid-cols-2 gap-2">
-                    {STATUS_ORDER.map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        aria-pressed={item.status === s}
-                        onClick={() => changeStatus(s)}
-                        className={`rounded-xl px-2 py-2 text-xs font-bold transition ${
-                          item.status === s ? `${statusClass(s)} ring-2 ring-current` : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
-                        }`}
-                      >
-                        {STATUSES[s][lang]}
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
-              )}
-              {item && <PrepChecklist o={o} checklist={item.checklist ?? []} note={item.note ?? ''} trip={item.status === 'accepted'} />}
-            </div>
-            {item?.status === 'accepted' && <AcceptedPeers opportunityId={o.id} sharing={item.share_contact === true} />}
-            <ShareCard o={o} />
-          </aside>
+          </div>
         </div>
-      </article>
-      {/* Phones: the main actions stay in reach above the tab bar instead of sitting below all the facts. */}
-      <div className="sticky bottom-20 z-30 mt-4 flex items-center gap-2 rounded-3xl border border-line bg-white/95 p-2.5 shadow-soft backdrop-blur-sm lg:hidden">
-        {applyLink('flex-1')}
-        <SaveButton id={o.id} className="px-4! py-3!" />
       </div>
+
       <ProgramQuestions key={o.id} scope={`opportunity:${o.id}`} />
+
       <SimilarOpportunities current={o} />
+
+      {/* Phones: the main action stays in reach, and "did you apply?" is asked here, where it is seen. */}
+      <div className="sticky bottom-[calc(var(--tabbar,0px)+0.75rem)] z-30 mt-6 rounded-2xl border border-line bg-white p-3 shadow-soft lg:hidden">
+        {showApplied ? (
+          appliedQuestion
+        ) : (
+          <div className="flex gap-2">
+            {applyLink('flex-1 px-3!')}
+            <SaveButton id={o.id} className="px-4!" />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -374,10 +389,10 @@ function AgeHint({ o, birthYear }: { o: Opportunity; birthYear?: number }) {
   if (!range) return null;
   const label = range[1] === null ? tx.age.plus(range[0]) : `${range[0]}–${range[1]}`;
   const fit = ageFit(o, birthYear);
-  if (fit === 'ok') return <p className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">✓ {tx.age.ok(label)}</p>;
-  if (fit === 'young' || fit === 'old') return <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">{tx.age[fit](label)}</p>;
+  if (fit === 'ok') return null; // the facts above already say it
+  if (fit === 'young' || fit === 'old') return <p className="mt-3 rounded-lg bg-amber-100 px-4 py-3 text-[0.9375rem] font-medium text-amber-950">{tx.age[fit](label)}</p>;
   return (
-    <Link to="/app/profile" className="block rounded-xl bg-paper px-3 py-2 text-xs font-medium text-slate-600 hover:text-brand-700">
+    <Link to="/app/profile" className="mt-3 inline-block text-[0.9375rem] font-medium text-brand-700 underline-offset-4 hover:underline">
       {tx.age.unknown(label)}
     </Link>
   );
@@ -397,10 +412,10 @@ function SendingOrg({ name, contact }: { name: string; contact: string }) {
           ? `tel:${c.replace(/[\s()-]/g, '')}`
           : null;
   return (
-    <div className="mt-6 flex items-start gap-3 rounded-2xl border border-brand-200 bg-brand-50/60 p-4">
+    <div className="mt-6 flex items-start gap-3 rounded-2xl bg-brand-50 p-4 sm:p-5">
       <Building2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
       <div className="min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-wide text-brand-800">{tx.detail.sendingOrg}</p>
+        <p className="text-[0.9375rem] text-brand-900">{tx.detail.sendingOrg}</p>
         <p className="mt-0.5 font-bold text-slate-900">{name}</p>
         {c && (
           <p className="mt-1 text-sm text-slate-600">
@@ -455,27 +470,24 @@ function PrepChecklist({ o, checklist, note, trip }: { o: Opportunity; checklist
   };
 
   return (
-    <div className="mt-4 border-t border-slate-100 pt-4">
+    <div>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{trip ? tx.trip.title : tx.prep.title}</p>
-        <span className="text-xs font-bold text-brand-700">
+        <p className="font-semibold text-ink">{trip ? tx.trip.title : tx.prep.title}</p>
+        <span className="text-[0.9375rem] font-semibold tabular-nums text-slate-600">
           {done}/{items.length}
         </span>
       </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
-        <div className="h-full rounded-full bg-linear-to-r from-brand-400 to-brand-600 transition-all" style={{ width: `${(done / items.length) * 100}%` }} />
-      </div>
-      <ul className="mt-3 space-y-1.5">
+      <ul className="mt-1.5">
         {items.map((i) => (
           <li key={i}>
-            <label className="flex cursor-pointer items-start gap-2.5 text-sm">
-              <input type="checkbox" checked={checklist.includes(i)} onChange={() => toggle(i)} className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600" />
+            <label className="flex min-h-10 cursor-pointer items-center gap-3 text-[0.9375rem]">
+              <input type="checkbox" checked={checklist.includes(i)} onChange={() => toggle(i)} className="h-5 w-5 shrink-0 accent-brand-700" />
               <span className={checklist.includes(i) ? 'text-slate-500 line-through' : 'text-slate-800'}>{label(i)}</span>
             </label>
           </li>
         ))}
       </ul>
-      <label className="mt-4 block text-xs font-semibold uppercase tracking-wide text-slate-500" htmlFor={`note-${o.id}`}>
+      <label className="mt-4 block font-semibold text-ink" htmlFor={`note-${o.id}`}>
         {tx.prep.note}
       </label>
       <textarea
@@ -486,7 +498,7 @@ function PrepChecklist({ o, checklist, note, trip }: { o: Opportunity; checklist
         onChange={(e) => setDraft(e.target.value)}
         onBlur={saveNote}
         placeholder={tx.prep.notePh}
-        className={`${inputClass} mt-1.5 resize-y py-2! text-sm`}
+        className={`${inputClass} mt-1.5 resize-y`}
       />
       {noteSaved && (
         <p role="status" className="mt-1 text-xs font-medium text-emerald-700">
@@ -513,25 +525,15 @@ function SimilarOpportunities({ current }: { current: Opportunity }) {
   if (!similar.length) return null;
 
   return (
-    <section aria-labelledby="similar-title" className="mt-8">
-      <h2 id="similar-title" className="text-lg font-extrabold">
+    <section aria-labelledby="similar-title" className="mt-12">
+      <h2 id="similar-title" className="mb-3 text-xl font-bold">
         {tx.similar.title}
       </h2>
-      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+      <RowList>
         {similar.map(({ o }) => (
-          <Link
-            key={o.id}
-            to={`/o/${o.id}`}
-            className="group flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:-translate-y-0.5 hover:shadow-card"
-          >
-            <p className="text-xs font-bold text-brand-700">{o.program}</p>
-            <p className="line-clamp-2 font-semibold leading-snug text-slate-900 group-hover:text-brand-800">{o.title}</p>
-            <div className="mt-auto pt-1">
-              <DeadlineChip deadline={o.deadline} />
-            </div>
-          </Link>
+          <OpportunityRow key={o.id} o={o} />
         ))}
-      </div>
+      </RowList>
     </section>
   );
 }

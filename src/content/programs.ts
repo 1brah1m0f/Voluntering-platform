@@ -7,8 +7,6 @@ export interface ProgramPage {
   slug: string;
   name: string;
   href: string;
-  /** Tailwind gradient for the page header. */
-  tone: string;
   text: Record<Lang, { tagline: string; about: string; who: string; costs: string }>;
 }
 
@@ -17,7 +15,6 @@ export const PROGRAM_PAGES: ProgramPage[] = [
     slug: 'erasmus-plus',
     name: 'Erasmus+',
     href: 'https://erasmus-plus.ec.europa.eu/',
-    tone: 'from-blue-700 via-blue-800 to-indigo-900',
     text: {
       az: {
         tagline: 'Avropa İttifaqının təhsil, gənclər və idman proqramı',
@@ -37,7 +34,6 @@ export const PROGRAM_PAGES: ProgramPage[] = [
     slug: 'european-solidarity-corps',
     name: 'European Solidarity Corps',
     href: 'https://youth.europa.eu/solidarity_en',
-    tone: 'from-fuchsia-700 via-pink-700 to-rose-800',
     text: {
       az: {
         tagline: 'Avropa Həmrəylik Korpusu — xaricdə könüllülük',
@@ -57,7 +53,6 @@ export const PROGRAM_PAGES: ProgramPage[] = [
     slug: 'salto-youth',
     name: 'SALTO-Youth',
     href: 'https://www.salto-youth.net/',
-    tone: 'from-teal-700 via-brand-800 to-brand-950',
     text: {
       az: {
         tagline: 'Gənclər işi üçün Avropa resurs mərkəzləri şəbəkəsi',
@@ -77,7 +72,6 @@ export const PROGRAM_PAGES: ProgramPage[] = [
     slug: 'un-volunteers',
     name: 'UN Volunteers',
     href: 'https://www.unv.org/',
-    tone: 'from-sky-600 via-sky-700 to-blue-900',
     text: {
       az: {
         tagline: 'BMT Könüllüləri — onlayn və sahədə könüllülük',

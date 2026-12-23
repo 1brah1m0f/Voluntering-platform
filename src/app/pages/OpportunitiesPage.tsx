@@ -1,76 +1,32 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BookmarkPlus, Globe2, MapPin, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { BookmarkPlus, Search, SlidersHorizontal, X } from 'lucide-react';
 import { backend } from '../backend';
-import { ONLINE, applyFilters, filterQuery, readFilters } from '../filters';
+import { ONLINE, applyFilters, filterQuery, plain, readFilters } from '../filters';
 import { useAuth } from '../AuthContext';
+import { BrowseHeader } from '../BrowseHeader';
 import { useData } from '../DataContext';
-import { COSTS, INTERESTS, KINDS, type InterestId } from '../taxonomy';
+import { OpportunityRow, RowList } from '../OpportunityRow';
+import { KINDS } from '../taxonomy';
 import { useAppText } from '../text';
-import { PREMIUM_EARLY_HOURS, type Kind, type Opportunity, type SavedSearch } from '../types';
-import { GOOD_MATCH, matchScore, type MatchReason } from '../match';
-import { Chip, DeadlineChip, ErrorState, Notice, ProgramBadge, SaveButton, Spinner, inputClass, useDismissed } from '../ui';
+import type { Kind, Opportunity, SavedSearch } from '../types';
+import { GOOD_MATCH, matchScore } from '../match';
+import { Chip, ErrorState, SaveButton, Spinner, inputClass } from '../ui';
 import { daysUntil } from '../util';
 
-function MatchBadge({ score, reasons }: { score: number; reasons: MatchReason[] }) {
-  const { tx } = useAppText();
-  const tone = score >= 80 ? 'bg-emerald-50 text-emerald-800' : score >= GOOD_MATCH ? 'bg-brand-50 text-brand-900' : 'bg-paper text-slate-600';
-  const why = reasons.map((r) => tx.list.matchReasons[r]).join(' · ');
-  return (
-    <span title={why} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${tone}`}>
-      <Sparkles className="h-3 w-3" aria-hidden="true" />
-      {tx.list.match(score)}
-    </span>
-  );
-}
-
-export function OpportunityCard({ o, match }: { o: Opportunity; match?: { score: number; reasons: MatchReason[] } }) {
-  const { tx, lang } = useAppText();
-  const closed = daysUntil(o.deadline) < 0;
-  return (
-    <article
-      className={`group relative flex flex-col rounded-2xl border border-line bg-white p-4 shadow-xs transition hover:border-brand-300 sm:p-5 ${closed ? 'opacity-60' : ''}`}
-    >
-      <div className="flex items-start gap-3">
-        <ProgramBadge program={o.program} />
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold text-brand-700">{o.program}</p>
-          <h3 className="mt-0.5 text-lg font-bold leading-snug">
-            <Link to={`/o/${o.id}`} className="after:absolute after:inset-0 after:rounded-[1.375rem] focus:outline-hidden">
-              {o.title}
-            </Link>
-          </h3>
-        </div>
-      </div>
-      <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
-        <span className="inline-flex items-center gap-1">
-          {o.is_online ? <Globe2 className="h-3.5 w-3.5" aria-hidden="true" /> : <MapPin className="h-3.5 w-3.5" aria-hidden="true" />}
-          {o.is_online ? tx.list.online : [o.city, o.country].filter(Boolean).join(', ')}
-        </span>
-        {!(o.is_online && o.kind === 'online') && <span>{KINDS[o.kind][lang]}</span>}
-        {o.costs === 'full' && <span className="font-semibold text-emerald-700">{COSTS.full[lang]}</span>}
-      </p>
-      <div className="mb-4 mt-3 flex flex-wrap gap-1.5">
-        {match && <MatchBadge score={match.score} reasons={match.reasons} />}
-        {o.interests.slice(0, 3).map((i) => (
-          <span key={i} className="rounded-full bg-paper px-2 py-0.5 text-xs font-medium text-slate-600">
-            {INTERESTS[i as InterestId]?.[lang] ?? i}
-          </span>
-        ))}
-        {!o.published && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">{tx.list.draft}</span>}
-        {Date.now() - new Date(o.created_at).getTime() < PREMIUM_EARLY_HOURS * 3_600_000 && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-coral-700 px-2 py-0.5 text-xs font-bold text-white">
-            <Sparkles className="h-3 w-3" aria-hidden="true" />
-            {tx.list.newBadge}
-          </span>
-        )}
-      </div>
-      <div className="relative z-10 mt-auto flex items-center justify-between gap-2 border-t border-dashed border-line pt-3.5">
-        <DeadlineChip deadline={o.deadline} />
-        <SaveButton id={o.id} withLabel />
-      </div>
-    </article>
-  );
+/** Deadline order is split by how much time is left, so "what do I need to do now" is answered first. */
+function byTimeLeft(list: Opportunity[]) {
+  const groups: { id: 'thisWeek' | 'thisMonth' | 'later' | 'closed'; items: Opportunity[] }[] = [
+    { id: 'thisWeek', items: [] },
+    { id: 'thisMonth', items: [] },
+    { id: 'later', items: [] },
+    { id: 'closed', items: [] },
+  ];
+  for (const o of list) {
+    const d = daysUntil(o.deadline);
+    groups[d < 0 ? 3 : d <= 7 ? 0 : d <= 30 ? 1 : 2].items.push(o);
+  }
+  return groups.filter((g) => g.items.length);
 }
 
 export default function OpportunitiesPage() {
@@ -95,8 +51,10 @@ export default function OpportunitiesPage() {
   const flag = (key: string) => params.get(key) === '1';
   const filters = readFilters(params, myInterests);
   const { q: query, forYou, program, kind, country, soon, funded, showClosed } = filters;
-  const sort = params.get('sort') === 'deadline' ? 'deadline' : 'best';
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  // Members with interests see the best fit first; everyone else by deadline.
+  const sortParam = params.get('sort');
+  const sort = profile && (sortParam === 'best' || (!sortParam && myInterests.length > 0)) ? 'best' : 'deadline';
+  const sheet = useRef<HTMLDialogElement>(null);
 
   // Saved searches (signed-in users): chips on the dashboard, "Save this search" in the filter bar.
   const [searches, setSearches] = useState<SavedSearch[]>([]);
@@ -115,68 +73,19 @@ export default function OpportunitiesPage() {
   const countries = useMemo(() => [...new Set(published.filter((o) => !o.is_online && o.country).map((o) => o.country))].sort((a, b) => a.localeCompare(b, 'az')), [published]);
   const openCount = published.filter((o) => daysUntil(o.deadline) >= 0).length;
 
-  const q = query.trim().toLowerCase();
+  const q = plain(query).trim();
   const results = applyFilters(published, filters, myInterests);
 
   // Smart matching: fit score per card, "best match" ordering, and a
   // personal "N new opportunities for you" summary.
   const matches = useMemo(() => (profile ? new Map(published.map((o) => [o.id, matchScore(o, profile)])) : null), [profile, published]);
   const ordered = matches && sort === 'best' ? [...results].sort((a, b) => matches.get(b.id)!.score - matches.get(a.id)!.score || a.deadline.localeCompare(b.deadline)) : results;
-  const weekAgo = Date.now() - 7 * 86_400_000;
-  const freshForYou = matches ? published.filter((o) => daysUntil(o.deadline) >= 0 && new Date(o.created_at).getTime() > weekAgo && matches.get(o.id)!.score >= GOOD_MATCH) : [];
-  const soonestDays = freshForYou.length ? Math.min(...freshForYou.map((o) => daysUntil(o.deadline))) : null;
-
-  // Info strips above the list. Each can be closed and stays closed; the
-  // "new for you" one comes back only when a newer matching opportunity appears.
-  const newestFresh = freshForYou.reduce((m, o) => (o.created_at > m ? o.created_at : m), '');
-  const [guestClosed, closeGuest] = useDismissed('guest-signup');
-  const [interestsClosed, closeInterests] = useDismissed('pick-interests');
-  const [freshClosed, closeFresh] = useDismissed(`fresh:${newestFresh}`);
-  const smallBtn = 'btn-primary px-4! py-1.5! text-sm';
-  const notices = [
-    !profile && !guestClosed && (
-      <Notice
-        key="guest"
-        icon={<Sparkles className="h-4 w-4" aria-hidden="true" />}
-        onClose={closeGuest}
-        action={
-          <Link to="/register" className={smallBtn}>
-            {tx.guest.signUp}
-          </Link>
-        }
-      >
-        {tx.guest.listBanner}
-      </Notice>
-    ),
-    profile && myInterests.length === 0 && !interestsClosed && (
-      <Notice
-        key="interests"
-        icon={<Sparkles className="h-4 w-4" aria-hidden="true" />}
-        onClose={closeInterests}
-        action={
-          <Link to="/app/profile" className={smallBtn}>
-            {tx.list.pickInterests}
-          </Link>
-        }
-      >
-        {tx.list.noInterests}
-      </Notice>
-    ),
-    freshForYou.length > 0 && !freshClosed && (
-      <Notice key="fresh" tone="violet" icon={<Sparkles className="h-4 w-4" aria-hidden="true" />} onClose={closeFresh}>
-        <span className="font-bold">{tx.list.forYouTitle(freshForYou.length)}</span>
-        {soonestDays !== null && soonestDays <= 14 && <span> — {tx.list.forYouSoon(soonestDays)}</span>}
-      </Notice>
-    ),
-
-  ].filter(Boolean);
-
   const anyFilter = q || program || kind || country || soon || funded || showClosed || (forYou && myInterests.length > 0);
-  const clear = () => setParams(myInterests.length ? { mine: '0' } : {}, { replace: true });
+  const clear = () => setParams({}, { replace: true });
   const currentQuery = filterQuery(params);
   const alreadySaved = searches.some((s) => s.params === currentQuery);
   const suggestName = () =>
-    [query.trim(), program, kind ? KINDS[kind][lang] : '', country === ONLINE ? tx.list.online : country].filter(Boolean).join(' · ').slice(0, 60) || tx.searches.fallbackName;
+    [query.trim(), program, kind ? KINDS[kind][lang] : '', country === ONLINE ? tx.list.online : country].filter(Boolean).join(', ').slice(0, 60) || tx.searches.fallbackName;
   const saveSearch = async () => {
     const name = (naming ?? '').trim() || tx.searches.fallbackName;
     try {
@@ -190,174 +99,261 @@ export default function OpportunitiesPage() {
       setSearchMsg({ ok: false, text: searches.length >= 10 ? tx.searches.limit : tx.saveError });
     }
   };
-  // Selects and chips (not the search box) that are switched on, for the mobile "Filters (n)" button.
-  const activeFilters = [program, kind, country, soon, funded, showClosed].filter(Boolean).length;
+  // What is switched on, in words. Each one can be removed on its own.
+  const active = [
+    q && { key: 'q', label: `“${query.trim()}”` },
+    forYou && { key: 'mine', label: tx.list.forYou },
+    funded && { key: 'funded', label: tx.list.fullyFunded },
+    soon && { key: 'soon', label: tx.list.closingSoon },
+    country && { key: 'country', label: country === ONLINE ? tx.list.online : country },
+    kind && { key: 'kind', label: KINDS[kind][lang] },
+    program && { key: 'program', label: program },
+    showClosed && { key: 'closed', label: tx.list.showClosed },
+  ].filter((x) => !!x);
 
   if (error) return <ErrorState onRetry={reload} />;
   if (!opportunities) return <Spinner label={tx.loading} />;
 
+  const fitText = (o: Opportunity) => {
+    const m = matches?.get(o.id);
+    // Costs and "online" are already in the row.
+    const reasons = (m?.reasons ?? []).filter((r) => r !== 'funded' && r !== 'partlyFunded' && r !== 'online');
+    return m && myInterests.length > 0 && m.score >= GOOD_MATCH && reasons.length ? tx.list.fits(reasons.slice(0, 2).map((r) => tx.list.matchReasons[r]).join(', ')) : undefined;
+  };
+  const rows = (list: Opportunity[]) => (
+    <RowList>
+      {list.map((o) => (
+        <OpportunityRow key={o.id} o={o} fits={fitText(o)} action={<SaveButton id={o.id} withLabel compactOnPhones />} />
+      ))}
+    </RowList>
+  );
+
+  const selects = (
+    <>
+      <label className="block">
+        <span className="mb-1.5 block text-[0.9375rem] font-semibold text-ink">{tx.detail.where}</span>
+        <select value={country} onChange={(e) => setParam('country', e.target.value)} className={inputClass}>
+          <option value="">{tx.list.allCountries}</option>
+          <option value={ONLINE}>{tx.list.online}</option>
+          {countries.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="block">
+        <span className="mb-1.5 block text-[0.9375rem] font-semibold text-ink">{tx.detail.type}</span>
+        <select value={kind} onChange={(e) => setParam('kind', e.target.value)} className={inputClass}>
+          <option value="">{tx.list.allKinds}</option>
+          {(Object.keys(KINDS) as Kind[]).map((k) => (
+            <option key={k} value={k}>
+              {KINDS[k][lang]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="block">
+        <span className="mb-1.5 block text-[0.9375rem] font-semibold text-ink">{tx.detail.program}</span>
+        <select value={program} onChange={(e) => setParam('program', e.target.value)} className={inputClass}>
+          <option value="">{tx.list.allPrograms}</option>
+          {programs.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
+        </select>
+      </label>
+    </>
+  );
+  const checks = (
+    [
+      ['funded', funded, tx.list.fullyFunded],
+      ['soon', soon, tx.list.closingSoon],
+      ...(myInterests.length ? [['mine', forYou, tx.list.forYou] as const] : []),
+      ['closed', showClosed, tx.list.showClosed],
+    ] as const
+  ).map(([key, on, label]) => (
+    <label key={key} className="flex min-h-11 cursor-pointer items-center gap-3 text-[0.9375rem] text-slate-800 lg:min-h-9">
+      <input type="checkbox" checked={on} onChange={toggle(key)} className="h-5 w-5 shrink-0 accent-brand-700" />
+      {label}
+    </label>
+  ));
+
   return (
     <div>
-      <h1 className="text-3xl font-extrabold tracking-tight sm:text-[2.75rem] sm:leading-[1.1]">{tx.list.title}</h1>
-      <p className="mt-1 max-w-2xl text-slate-600 sm:mt-2 sm:text-lg">{tx.list.sub(openCount)}</p>
+      <BrowseHeader sub={tx.list.sub(openCount)} />
 
-      {/* One strip at a time, so the list starts sooner; closing one shows the next. */}
-      {notices.length > 0 && <div className="mt-4">{notices[0]}</div>}
+      <div className="items-start gap-8 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+        {/* Wide screens: filters stay next to the list. */}
+        <aside aria-label={tx.list.filters} className="sticky top-24 hidden space-y-5 lg:block">
+          {selects}
+          <div>{checks}</div>
+        </aside>
 
-      <div className="mt-4 space-y-3 rounded-2xl border border-line bg-white p-4 shadow-xs sm:p-5">
-        <div className="flex gap-2">
-          <label className="relative block min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setParam('q', e.target.value)}
-              placeholder={tx.list.search}
-              aria-label={tx.list.search}
-              className={`${inputClass} pl-10`}
-            />
-          </label>
-          {/* Phones: the filters fold behind one button so the list starts sooner. */}
-          <button
-            type="button"
-            onClick={() => setFiltersOpen((v) => !v)}
-            aria-expanded={filtersOpen}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold sm:hidden ${filtersOpen || activeFilters ? 'border-brand-300 bg-brand-50 text-brand-800' : 'border-slate-200 text-slate-700'}`}
-          >
-            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-            {tx.list.filters}
-            {activeFilters > 0 && <span className="rounded-full bg-brand-700 px-1.5 text-xs font-bold text-white">{activeFilters}</span>}
-          </button>
-        </div>
-        <div className={`${filtersOpen ? 'grid' : 'hidden'} gap-2 sm:grid sm:grid-cols-3`}>
-          <select value={program} onChange={(e) => setParam('program', e.target.value)} className={inputClass} aria-label={tx.detail.program}>
-            <option value="">{tx.list.allPrograms}</option>
-            {programs.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
-          <select value={kind} onChange={(e) => setParam('kind', e.target.value)} className={inputClass} aria-label={tx.detail.type}>
-            <option value="">{tx.list.allKinds}</option>
-            {(Object.keys(KINDS) as Kind[]).map((k) => (
-              <option key={k} value={k}>
-                {KINDS[k][lang]}
-              </option>
-            ))}
-          </select>
-          <select value={country} onChange={(e) => setParam('country', e.target.value)} className={inputClass} aria-label={tx.detail.where}>
-            <option value="">{tx.list.allCountries}</option>
-            <option value={ONLINE}>{tx.list.online}</option>
-            {countries.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className={`${filtersOpen ? 'flex' : 'hidden'} flex-wrap items-center gap-2 sm:flex`}>
-          {myInterests.length > 0 && (
-            <Chip on={forYou} onClick={() => setParam('mine', forYou ? '0' : null)}>
-              {tx.list.forYou}
+        <div className="min-w-0">
+          <div className="flex gap-2">
+            <label className="relative block min-w-0 flex-1">
+              <span className="sr-only">{tx.list.search}</span>
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+              <input type="search" value={query} onChange={(e) => setParam('q', e.target.value)} placeholder={tx.list.search} className={`${inputClass} min-h-12 pl-11`} />
+            </label>
+            <button type="button" onClick={() => sheet.current?.showModal()} className="btn-secondary min-h-12! px-4! lg:hidden">
+              <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
+              {tx.list.filters}
+            </button>
+          </div>
+
+          {/* Phones: the two questions everyone asks, without opening the filters. */}
+          <div className="mt-3 flex flex-wrap gap-2 lg:hidden">
+            <Chip on={funded} onClick={toggle('funded')}>
+              {tx.list.fullyFunded}
             </Chip>
-          )}
-          <Chip on={soon} onClick={toggle('soon')}>
-            {tx.list.closingSoon}
-          </Chip>
-          <Chip on={funded} onClick={toggle('funded')}>
-            {tx.list.fullyFunded}
-          </Chip>
-          <Chip on={showClosed} onClick={toggle('closed')}>
-            {tx.list.showClosed}
-          </Chip>
-          {anyFilter && (
-            <button type="button" onClick={clear} className="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-rose-600">
-              <X className="h-4 w-4" aria-hidden="true" />
-              {tx.list.clear}
-            </button>
-          )}
-        </div>
-      </div>
+            <Chip on={country === ONLINE} onClick={() => setParam('country', country === ONLINE ? null : ONLINE)}>
+              {tx.list.online}
+            </Chip>
+          </div>
 
-      {profile && currentQuery && currentQuery !== 'mine=0' && !alreadySaved && (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          {naming === null ? (
-            <button
-              type="button"
-              onClick={() => {
-                setSearchMsg(null);
-                setNaming(suggestName());
-              }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-brand-800 transition hover:bg-brand-50"
-            >
-              <BookmarkPlus className="h-4 w-4" aria-hidden="true" />
-              {tx.searches.save}
-            </button>
-          ) : (
+          <div className="mt-4 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <p className="font-semibold text-ink" role="status">
+              {tx.list.results(results.length)}
+            </p>
+            {profile && results.length > 1 && (
+              <label className="flex items-center gap-2 text-[0.9375rem] text-slate-600">
+                {tx.list.sortLabel}
+                <select value={sort} onChange={(e) => setParam('sort', e.target.value)} className={`${inputClass} w-auto! py-1.5!`}>
+                  <option value="best">{tx.list.sortBest}</option>
+                  <option value="deadline">{tx.list.sortDeadline}</option>
+                </select>
+              </label>
+            )}
+          </div>
+
+          {active.length > 0 && (
+            <ul className="mt-2 flex flex-wrap items-center gap-2">
+              {active.map((f) => (
+                <li key={f.key}>
+                  <button
+                    type="button"
+                    onClick={() => setParam(f.key, null)}
+                    aria-label={tx.list.remove(f.label)}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-slate-200 px-2.5 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-300"
+                  >
+                    {f.label}
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+              <li>
+                <button type="button" onClick={clear} className="min-h-9 px-1 text-sm font-semibold text-brand-700 underline underline-offset-4">
+                  {tx.list.clear}
+                </button>
+              </li>
+              {profile && currentQuery && !alreadySaved && naming === null && (
+                <li className="ml-auto">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchMsg(null);
+                      setNaming(suggestName());
+                    }}
+                    className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline"
+                  >
+                    <BookmarkPlus className="h-4 w-4" aria-hidden="true" />
+                    {tx.searches.save}
+                  </button>
+                </li>
+              )}
+            </ul>
+          )}
+          {naming !== null && (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 void saveSearch();
               }}
-              className="flex w-full flex-wrap items-center gap-2 sm:w-auto"
+              className="mt-3 flex flex-wrap items-center gap-2"
             >
-              <input
-                autoFocus
-                value={naming}
-                maxLength={60}
-                onChange={(e) => setNaming(e.target.value)}
-                placeholder={tx.searches.namePh}
-                aria-label={tx.searches.namePh}
-                className={`${inputClass} py-1.5! sm:w-72`}
-              />
-              <button type="submit" className="btn-primary px-4! py-1.5! text-sm">
+              <input autoFocus value={naming} maxLength={60} onChange={(e) => setNaming(e.target.value)} placeholder={tx.searches.namePh} aria-label={tx.searches.namePh} className={`${inputClass} sm:w-72`} />
+              <button type="submit" className="btn-primary">
                 {tx.searches.saveBtn}
               </button>
-              <button type="button" onClick={() => setNaming(null)} className="text-sm font-semibold text-slate-500 hover:text-slate-800">
+              <button type="button" onClick={() => setNaming(null)} className="min-h-11 px-2 font-semibold text-slate-600 hover:text-ink">
                 {tx.searches.cancel}
               </button>
             </form>
           )}
-        </div>
-      )}
-      {searchMsg && (
-        <p role="status" className={`mt-2 text-sm font-medium ${searchMsg.ok ? 'text-emerald-700' : 'text-rose-700'}`}>
-          {searchMsg.text}
-        </p>
-      )}
+          {searchMsg && (
+            <p role="status" className={`mt-2 text-sm font-medium ${searchMsg.ok ? 'text-emerald-800' : 'text-rose-700'}`}>
+              {searchMsg.text}
+            </p>
+          )}
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
-        {/* The header counts every open opportunity; this is what the filters leave. */}
-        <p className="text-sm font-semibold text-slate-500" role="status">
-          {tx.list.results(results.length)}
-        </p>
-        {matches && results.length > 1 && (
-          <div role="group" className="inline-flex rounded-full bg-white p-1 text-sm ring-1 ring-line">
-            {(['best', 'deadline'] as const).map((k) => (
-              <button
-                key={k}
-                type="button"
-                aria-pressed={sort === k}
-                onClick={() => setParam('sort', k === 'deadline' ? 'deadline' : null)}
-                className={`rounded-full px-3.5 py-1.5 font-semibold transition ${sort === k ? 'bg-brand-900 text-white' : 'text-slate-600 hover:text-ink'}`}
-              >
-                {k === 'best' ? tx.list.sortBest : tx.list.sortDeadline}
-              </button>
-            ))}
-          </div>
-        )}
+          {results.length === 0 ? (
+            <div className="mt-3 rounded-2xl border border-line bg-white px-6 py-12 text-center">
+              <p className="text-slate-700">{tx.list.empty}</p>
+              {active.length > 0 && (
+                <button type="button" onClick={clear} className="btn-primary mt-5">
+                  {tx.list.clear}
+                </button>
+              )}
+            </div>
+          ) : sort === 'best' ? (
+            <div className="mt-3">{rows(ordered)}</div>
+          ) : (
+            <div className="mt-3 space-y-7">
+              {byTimeLeft(ordered).map((g) => (
+                <section key={g.id} aria-labelledby={`g-${g.id}`}>
+                  <h2 id={`g-${g.id}`} className="mb-2.5 text-lg font-bold">
+                    {tx.list.groups[g.id]}
+                  </h2>
+                  {rows(g.items)}
+                </section>
+              ))}
+            </div>
+          )}
+
+          {profile && myInterests.length === 0 && (
+            <p className="mt-5 text-slate-600">
+              {tx.list.noInterests}{' '}
+              <Link to="/app/profile" className="font-semibold text-brand-700 underline underline-offset-4">
+                {tx.list.pickInterests}
+              </Link>
+            </p>
+          )}
+        </div>
       </div>
 
-      {results.length === 0 ? (
-        <p className="mt-3 rounded-2xl border border-dashed border-line py-14 text-center text-slate-500">{tx.list.empty}</p>
-      ) : (
-        <div className="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {ordered.map((o) => (
-            <OpportunityCard key={o.id} o={o} match={matches?.get(o.id)} />
-          ))}
+      {/* Phones: filters open over the list, and the button says how many results they leave. */}
+      <dialog
+        ref={sheet}
+        aria-label={tx.list.filters}
+        onClick={(e) => e.target === e.currentTarget && sheet.current?.close()}
+        className="m-0 mt-auto max-h-[85dvh] w-full max-w-none animate-[sheet-up_0.2s_ease-out] rounded-t-2xl bg-white p-0 text-slate-700 backdrop:bg-[#14252b]/50 lg:hidden"
+      >
+        <div className="flex max-h-[85dvh] flex-col">
+          <div className="flex items-center justify-between border-b border-line px-4 py-2">
+            <h2 className="text-lg font-bold">{tx.list.filters}</h2>
+            <button type="button" onClick={() => sheet.current?.close()} aria-label={tx.close} className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-slate-100">
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="space-y-4 overflow-y-auto p-4">
+            {selects}
+            <div>{checks}</div>
+          </div>
+          <div className="flex gap-2 border-t border-line p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            {anyFilter && (
+              <button type="button" onClick={clear} className="btn-secondary px-4!">
+                {tx.list.clear}
+              </button>
+            )}
+            <button type="button" onClick={() => sheet.current?.close()} className="btn-primary flex-1">
+              {tx.list.show(results.length)}
+            </button>
+          </div>
         </div>
-      )}
+      </dialog>
     </div>
   );
 }

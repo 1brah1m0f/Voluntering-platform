@@ -1,36 +1,42 @@
-import { useInteractions } from './hooks/useInteractions';
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import ProgramStrip from './components/ProgramStrip';
-import BackToTop from './components/BackToTop';
-import InstallPrompt from './components/InstallPrompt';
-import LiveOpportunities from './components/LiveOpportunities';
-import HowItWorks from './components/HowItWorks';
-import Explainer from './components/Explainer';
-import Pricing from './components/Pricing';
+import { useEffect, useState } from 'react';
+import { backend } from './app/backend';
+import type { Opportunity } from './app/types';
+import { daysUntil } from './app/util';
 import FAQ from './components/FAQ';
-import FinalCta from './components/FinalCta';
 import Footer from './components/Footer';
+import Hero from './components/Hero';
+import HowItWorks from './components/HowItWorks';
+import InstallPrompt from './components/InstallPrompt';
+import Navbar from './components/Navbar';
+import OpenNow from './components/OpenNow';
+import ProgramTypes from './components/ProgramTypes';
+import Sources from './components/Sources';
 
-/** The marketing landing page at "/". */
+/** The landing page at "/": search first, then what is really open, then the explanations. */
 export default function App() {
-  useInteractions();
+  const [open, setOpen] = useState<Opportunity[] | null>(null);
+  useEffect(() => {
+    backend.listOpportunities().then(
+      (list) => setOpen(list.filter((o) => o.published && daysUntil(o.deadline) >= 0).sort((a, b) => a.deadline.localeCompare(b.deadline))),
+      (err) => {
+        console.error('[landing] opportunities failed', err);
+        setOpen([]);
+      },
+    );
+  }, []);
 
   return (
     <>
       <Navbar />
       <main id="main">
         <Hero />
-        <ProgramStrip />
-        <Explainer />
-        <LiveOpportunities />
+        <OpenNow open={open} />
+        <ProgramTypes />
         <HowItWorks />
-        <Pricing />
         <FAQ />
-        <FinalCta />
+        <Sources />
       </main>
       <Footer />
-      <BackToTop />
       <InstallPrompt />
     </>
   );

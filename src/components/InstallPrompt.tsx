@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Download, Monitor, Smartphone, X } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Platform } from '../content/guides';
 import { useLang } from '../i18n';
@@ -94,10 +94,9 @@ function useInstall(dismissKey?: string) {
 }
 
 const GUIDE = '/guides/install-app';
-const button = 'inline-flex items-center justify-center gap-2 rounded-full font-bold transition';
 
 /**
- * Notification-style card at the top of the landing page inviting guests to install the app.
+ * Notification-style card at the bottom of the landing page inviting guests to install the app.
  * Android / desktop: opens the browser's install dialog. iPhone: links to the install guide.
  */
 export default function InstallPrompt() {
@@ -115,47 +114,26 @@ export default function InstallPrompt() {
   return (
     <div
       role="dialog"
-      aria-live="polite"
       aria-labelledby="install-title"
-      className={`fixed inset-x-3 top-3 z-60 mx-auto max-w-md transition duration-500 ease-out sm:top-5 ${
-        ready ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-8 opacity-0'
-      }`}
+      className={`fixed inset-x-4 bottom-4 z-60 mx-auto max-w-md rounded-2xl border border-line bg-white p-4 shadow-soft transition duration-200 ease-out ${ready ? '' : 'pointer-events-none translate-y-4 opacity-0'}`}
     >
-      <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-brand-600 via-brand-700 to-brand-900 p-4 text-white shadow-2xl shadow-brand-900/40 ring-1 ring-white/10">
-        <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-brand-300/30 blur-2xl" aria-hidden="true" />
-        <button
-          type="button"
-          onClick={dismiss}
-          aria-label={t.installApp.close}
-          className="absolute right-2.5 top-2.5 rounded-full p-1.5 text-white/70 transition hover:bg-white/15 hover:text-white"
-        >
-          <X className="h-5 w-5" aria-hidden="true" />
-        </button>
-        <div className="relative flex items-center gap-3.5 pr-7">
-          <img src="/icons/icon-192.png" alt="" className="h-14 w-14 shrink-0 rounded-2xl shadow-lg ring-2 ring-white/25" />
-          <div className="min-w-0">
-            <p id="install-title" className="font-display text-base font-extrabold leading-tight sm:text-lg">
-              {mobile ? t.installApp.titlePhone : t.installApp.titleDesktop}
-            </p>
-            <p className="mt-1 text-sm leading-snug text-white/85">{iosGuide ? t.installApp.iosText : t.installApp.text}</p>
-          </div>
-        </div>
-        <div className="relative mt-4 flex gap-2">
-          {iosGuide ? (
-            <Link to={GUIDE} onClick={dismiss} className={`${button} flex-1 px-4 py-2.5 text-sm bg-coral-700 text-white shadow-lg shadow-coral-900/30 hover:bg-coral-800`}>
-              {t.installApp.iosHow}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          ) : (
-            <button type="button" onClick={install} className={`${button} flex-1 px-4 py-2.5 text-sm bg-coral-700 text-white shadow-lg shadow-coral-900/30 hover:bg-coral-800`}>
-              <Download className="h-4 w-4" aria-hidden="true" />
-              {t.installApp.install}
-            </button>
-          )}
-          <button type="button" onClick={dismiss} className={`${button} px-5 py-2.5 text-sm bg-white/10 text-white/90 hover:bg-white/20`}>
-            {t.installApp.later}
+      <p id="install-title" className="font-semibold text-ink">
+        {mobile ? t.installApp.titlePhone : t.installApp.titleDesktop}
+      </p>
+      <p className="mt-1 text-[0.9375rem] text-slate-600">{iosGuide ? t.installApp.iosText : t.installApp.text}</p>
+      <div className="mt-3 flex gap-2">
+        {iosGuide ? (
+          <Link to={GUIDE} onClick={dismiss} className="btn-primary flex-1">
+            {t.installApp.iosHow}
+          </Link>
+        ) : (
+          <button type="button" onClick={install} className="btn-primary flex-1">
+            {t.installApp.install}
           </button>
-        </div>
+        )}
+        <button type="button" onClick={dismiss} className="btn-secondary">
+          {t.installApp.later}
+        </button>
       </div>
     </div>
   );
@@ -168,39 +146,25 @@ export function InstallCard({ className = '' }: { className?: string }) {
   if (!show) return null;
 
   return (
-    <section
-      aria-labelledby="install-card-title"
-      className={`relative overflow-hidden rounded-3xl bg-linear-to-br from-brand-600 via-brand-700 to-brand-900 p-4 text-white shadow-xs ${className}`}
-    >
-      <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-brand-300/30 blur-2xl" aria-hidden="true" />
-      <button
-        type="button"
-        onClick={dismiss}
-        aria-label={t.installApp.close}
-        className="absolute right-2 top-2 rounded-full p-1.5 text-white/70 transition hover:bg-white/15 hover:text-white"
-      >
-        <X className="h-4 w-4" aria-hidden="true" />
-      </button>
-      <div className="relative flex items-center gap-3 pr-6">
-        <img src="/icons/icon-192.png" alt="" className="h-11 w-11 shrink-0 rounded-xl ring-2 ring-white/25" />
-        <div className="min-w-0">
-          <h2 id="install-card-title" className="text-sm font-extrabold leading-tight text-white">
-            {mobile ? t.installApp.titlePhone : t.installApp.titleDesktop}
-          </h2>
-          <p className="mt-0.5 text-xs leading-snug text-white/80">{iosGuide ? t.installApp.iosText : t.installApp.text}</p>
-        </div>
-      </div>
-      {iosGuide ? (
-        <Link to={GUIDE} className={`${button} relative mt-3 w-full bg-coral-700 px-4 py-2 text-sm text-white hover:bg-coral-800`}>
-          {t.installApp.iosHow}
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
-      ) : (
-        <button type="button" onClick={install} className={`${button} relative mt-3 w-full bg-coral-700 px-4 py-2 text-sm text-white hover:bg-coral-800`}>
-          <Download className="h-4 w-4" aria-hidden="true" />
-          {t.installApp.install}
+    <section aria-labelledby="install-card-title" className={`rounded-2xl border border-line bg-white p-4 sm:p-5 ${className}`}>
+      <h2 id="install-card-title" className="font-semibold">
+        {mobile ? t.installApp.titlePhone : t.installApp.titleDesktop}
+      </h2>
+      <p className="mt-1 text-[0.9375rem] text-slate-600">{iosGuide ? t.installApp.iosText : t.installApp.text}</p>
+      <div className="mt-3 flex gap-2">
+        {iosGuide ? (
+          <Link to={GUIDE} className="btn-secondary flex-1 px-3!">
+            {t.installApp.iosHow}
+          </Link>
+        ) : (
+          <button type="button" onClick={install} className="btn-secondary flex-1 px-3!">
+            {t.installApp.install}
+          </button>
+        )}
+        <button type="button" onClick={dismiss} className="min-h-11 px-3 font-semibold text-slate-600 hover:text-ink">
+          {t.installApp.later}
         </button>
-      )}
+      </div>
     </section>
   );
 }
@@ -217,24 +181,13 @@ export function InstallLink({ hint }: { hint?: string }) {
   const [showHint, setShowHint] = useState(false);
   if (installed || done) return null;
 
-  const Icon = mobile ? Smartphone : Monitor;
   const body = (
     <>
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white">
-        <Icon className="h-4 w-4" aria-hidden="true" />
-      </span>
-      <span className="text-left leading-tight">
-        <span className="block text-sm font-bold text-ink">{mobile ? t.installApp.titlePhone : t.installApp.titleDesktop}</span>
-        <span className="block text-xs text-slate-500">{t.installApp.free}</span>
-      </span>
-      {canPrompt ? (
-        <Download className="ml-1 h-4 w-4 text-brand-700" aria-hidden="true" />
-      ) : (
-        <ArrowRight className="ml-1 h-4 w-4 text-brand-700 transition group-hover:translate-x-0.5" aria-hidden="true" />
-      )}
+      <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+      {mobile ? t.installApp.titlePhone : t.installApp.titleDesktop}
     </>
   );
-  const cls = 'group inline-flex items-center gap-3 rounded-full border border-brand-200 bg-white/80 py-1.5 pl-1.5 pr-4 shadow-xs backdrop-blur-sm transition hover:border-brand-400 hover:bg-white';
+  const cls = 'inline-flex min-h-11 items-center gap-2 text-left font-semibold text-brand-700 underline-offset-4 hover:underline';
 
   if (canPrompt) {
     return (
@@ -250,7 +203,7 @@ export function InstallLink({ hint }: { hint?: string }) {
         <button type="button" onClick={() => setShowHint(true)} aria-expanded={showHint} className={cls}>
           {body}
         </button>
-        {showHint && <p className="mt-3 rounded-2xl bg-brand-50 px-4 py-3 text-sm leading-6 text-brand-900">{hint}</p>}
+        {showHint && <p className="mt-3 rounded-lg bg-brand-50 px-4 py-3 text-brand-900">{hint}</p>}
       </div>
     );
   }

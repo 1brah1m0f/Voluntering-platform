@@ -57,7 +57,7 @@ export function RoadmapTab({ auto, done, savedCount, goTab }: { auto: Record<str
                 <span className="flex items-start gap-1.5 sm:items-center sm:gap-2">
                   <span
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ${
-                      complete ? 'bg-brand-700 text-white' : i === current ? 'bg-coral-700 text-white' : shown === i ? 'bg-brand-800 text-white' : 'bg-paper text-slate-600'
+                      complete ? 'bg-brand-700 text-white' : i === current ? 'bg-sun text-[#14252b]' : shown === i ? 'bg-brand-800 text-white' : 'bg-paper text-slate-600'
                     }`}
                   >
                     {complete ? <Check className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" /> : i + 1}
@@ -67,7 +67,7 @@ export function RoadmapTab({ auto, done, savedCount, goTab }: { auto: Record<str
                 <span className="font-display text-lg font-bold leading-tight">{p.title}</span>
                 <span className="mt-auto flex items-center gap-2">
                   <span className={`h-1.5 flex-1 overflow-hidden rounded-full ${shown === i ? 'bg-brand-800' : 'bg-paper'}`} aria-hidden="true">
-                    <span className={`block h-full rounded-full ${shown === i ? 'bg-coral-200' : 'bg-brand-700'}`} style={{ width: `${(n / p.steps.length) * 100}%` }} />
+                    <span className={`block h-full rounded-full ${shown === i ? 'bg-sun' : 'bg-brand-700'}`} style={{ width: `${(n / p.steps.length) * 100}%` }} />
                   </span>
                   <span className={`text-xs font-semibold ${shown === i ? 'text-brand-100' : 'text-slate-500'}`}>
                     {n}/{p.steps.length}
@@ -84,7 +84,7 @@ export function RoadmapTab({ auto, done, savedCount, goTab }: { auto: Record<str
           <h2 id="phase-title" className="text-2xl font-extrabold">
             {phase.title}
           </h2>
-          {shown === current && <span className="rounded-full bg-coral-50 px-2.5 py-1 text-xs font-bold text-coral-800">{tx.student.youAreHere}</span>}
+          {shown === current && <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-800">{tx.student.youAreHere}</span>}
         </div>
         <ul className="mt-4 divide-y divide-line/70">
           {steps.map((step) => {

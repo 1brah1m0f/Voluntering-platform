@@ -1,14 +1,11 @@
-import { communityText } from '../community/text';
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Bell, Briefcase, Camera, Globe, Heart, IdCard, KeyRound, Languages, Loader2, LogOut, Plus, Route, Settings, SlidersHorizontal, Sparkles, StickyNote, UserRound, Wrench } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Bell, Briefcase, Camera, Globe, Heart, IdCard, KeyRound, Languages, Loader2, LogOut, PenLine, Plus, UserRound, Wrench } from 'lucide-react';
 import { NotesBoard } from '../Notes';
 import { NewPasswordForm } from './AuthPages';
-import PremiumPlan from './PremiumPage';
 import { ExperienceEditor, JourneyTab, LanguagesEditor, PrefsTab, Section, SkillsEditor, ThemeButton, cleanPrefs } from './ProfileParts';
 import { backend } from '../backend';
 import { useAuth } from '../AuthContext';
-import { useData } from '../DataContext';
 import { useLang } from '../../i18n';
 import { THEMES } from '../personal';
 import { completeness } from '../profileProgress';
@@ -18,21 +15,16 @@ import type { Occupation, UserPrefs } from '../types';
 import { Avatar, Chip, Field, Spinner, inputClass } from '../ui';
 import { squareImage } from '../util';
 
-type Tab = 'profile' | 'notes' | 'journey' | 'match' | 'premium' | 'settings';
-const TABS: Tab[] = ['profile', 'notes', 'journey', 'match', 'premium', 'settings'];
+type Tab = 'profile' | 'notes' | 'journey' | 'match' | 'settings';
+const TABS: Tab[] = ['profile', 'notes', 'journey', 'match', 'settings'];
 const OCCUPATIONS: Occupation[] = ['school', 'student', 'graduate', 'working', 'other'];
 // Prefs edited on the profile tab (the rest are saved from the Preferences tab or the cover).
 const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-/**
- * Account page: profile, plan and settings as tabs (?tab=premium / ?tab=settings).
- * With `onboarding`, it's just the post-sign-up "pick your interests" step.
- */
-export default function ProfilePage({ onboarding = false }: { onboarding?: boolean }) {
+/** Account page: profile, preferences and settings as tabs (?tab=settings). */
+export default function ProfilePage() {
   const { tx, lang } = useAppText();
   const { profile, setProfile } = useAuth();
-  const { saved } = useData();
-  const navigate = useNavigate();
   const uid = useId();
   const [name, setName] = useState('');
   const [country, setCountry] = useState('');
@@ -45,7 +37,7 @@ export default function ProfilePage({ onboarding = false }: { onboarding?: boole
   const [pwMsg, setPwMsg] = useState(false);
   const [params, setParams] = useSearchParams();
   const tabParam = params.get('tab') as Tab | null;
-  const tab: Tab = !onboarding && tabParam && TABS.includes(tabParam) ? tabParam : 'profile';
+  const tab: Tab = tabParam && TABS.includes(tabParam) ? tabParam : 'profile';
 
   useEffect(() => {
     if (!profile) return;
@@ -72,12 +64,6 @@ export default function ProfilePage({ onboarding = false }: { onboarding?: boole
   const thisYear = new Date().getFullYear();
   // "Add: Studies" etc. start a new line in "About me" that the user then completes.
   const addTip = (text: string) => setAbout((cur) => (cur.trim() ? `${cur.trimEnd()}\n${text}` : text).slice(0, 2000));
-  const items = [...saved.values()];
-  const stats = {
-    saved: items.filter((i) => i.status === 'saved').length,
-    applied: items.filter((i) => i.status === 'applied').length,
-    accepted: items.filter((i) => i.status === 'accepted').length,
-  };
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -90,14 +76,9 @@ export default function ProfilePage({ onboarding = false }: { onboarding?: boole
       const nextPrefs = cleanPrefs({ ...(profile?.prefs ?? {}), birth_year, occupation, school, field, linkedin, languages, skills, experiences });
       const updated = await backend.updateProfile({ full_name: name.trim(), headline: headline.trim(), country, interests, about: about.trim(), prefs: nextPrefs });
       setProfile(updated);
-      if (onboarding) {
-        const next = params.get('next') ?? '';
-        navigate(next.startsWith('/') && !next.startsWith('//') ? next : '/app/home', { replace: true }); // same-site paths only
-      } else {
-        setMsg({ ok: true, text: tx.profile.saved });
-        // The save bar hides again once the "saved" note has been read.
-        window.setTimeout(() => setMsg((m) => (m?.ok ? null : m)), 3000);
-      }
+      setMsg({ ok: true, text: tx.profile.saved });
+      // The save bar hides again once the "saved" note has been read.
+      window.setTimeout(() => setMsg((m) => (m?.ok ? null : m)), 3000);
     } catch (err) {
       console.error('[profile] save failed', err);
       setMsg({ ok: false, text: tx.saveError });
@@ -108,52 +89,34 @@ export default function ProfilePage({ onboarding = false }: { onboarding?: boole
 
   return (
     <div className="mx-auto max-w-2xl">
-      {onboarding ? (
-        <>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{tx.profile.onboardingTitle}</h1>
-          <p className="mt-1 text-slate-600">{tx.profile.onboardingSub}</p>
-        </>
-      ) : (
-        <ProfileHeader progress={completeness(profile).percent} stats={stats} />
-      )}
+      <ProfileHeader progress={completeness(profile).percent} />
 
-      {!onboarding && <Link to="/app/community" className="btn-secondary mt-4 text-sm">{communityText[lang].title} →</Link>}
-
-      {!onboarding && (
-        // Six tabs don't fit in one row on any screen: two rows of three.
-        <div role="tablist" className="mt-5 grid grid-cols-3 gap-1 rounded-2xl bg-white p-1 shadow-xs ring-1 ring-slate-200">
+      {/* On phones the tabs wrap, so none is hidden off-screen. */}
+      <div role="tablist" className="mt-6 flex flex-wrap gap-x-1 border-b border-line">
           {(
             [
-              { id: 'profile', label: tx.profile.tabProfile, Icon: UserRound },
-              { id: 'notes', label: tx.notes.title, Icon: StickyNote },
-              { id: 'journey', label: tx.profile.tabJourney, Icon: Route },
-              { id: 'match', label: tx.profile.tabMatch, Icon: SlidersHorizontal },
-              { id: 'premium', label: tx.profile.tabPremium, Icon: Sparkles },
-              { id: 'settings', label: tx.profile.tabSettings, Icon: Settings },
+              { id: 'profile', label: tx.profile.tabProfile },
+              { id: 'notes', label: tx.notes.title },
+              { id: 'journey', label: tx.profile.tabJourney },
+              { id: 'match', label: tx.profile.tabMatch },
+              { id: 'settings', label: tx.profile.tabSettings },
             ] as const
-          ).map(({ id, label, Icon }) => (
+          ).map(({ id, label }) => (
             <button
               key={id}
               type="button"
               role="tab"
               aria-selected={tab === id}
               onClick={() => setParams(id === 'profile' ? {} : { tab: id }, { replace: true })}
-              className={`flex min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-sm font-semibold transition ${
-                tab === id ? 'bg-brand-700 text-white' : 'text-slate-600 hover:bg-paper hover:text-slate-900'
+              className={`-mb-px min-h-11 border-b-2 px-3 text-[0.9375rem] font-semibold transition-colors ${
+                tab === id ? 'border-brand-700 text-brand-700' : 'border-transparent text-slate-600 hover:text-ink'
               }`}
             >
-              <Icon className="hidden h-4 w-4 shrink-0 sm:block" aria-hidden="true" />
-              <span className="truncate">{label}</span>
+              {label}
             </button>
           ))}
-        </div>
-      )}
+      </div>
 
-      {tab === 'premium' && (
-        <div className="mt-6">
-          <PremiumPlan />
-        </div>
-      )}
       {tab === 'notes' && <NotesBoard />}
       {tab === 'journey' && <JourneyTab />}
       {tab === 'match' && <PrefsTab />}
@@ -187,7 +150,6 @@ export default function ProfilePage({ onboarding = false }: { onboarding?: boole
                   </select>
                 </Field>
               </div>
-              {!onboarding && (
                 <Field label={tx.profile.headline} htmlFor={`${uid}-headline`}>
                   <input
                     id={`${uid}-headline`}
@@ -198,7 +160,6 @@ export default function ProfilePage({ onboarding = false }: { onboarding?: boole
                     className={inputClass}
                   />
                 </Field>
-              )}
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label={tx.profile.birthYear} htmlFor={`${uid}-birth`} hint={tx.profile.birthYearHint}>
                   <select
@@ -231,8 +192,6 @@ export default function ProfilePage({ onboarding = false }: { onboarding?: boole
                   </select>
                 </Field>
               </div>
-              {!onboarding && (
-                <>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label={tx.profile.school} htmlFor={`${uid}-school`}>
                       <input id={`${uid}-school`} value={prefs.school ?? ''} maxLength={100} onChange={(e) => patchPrefs({ school: e.target.value })} placeholder={tx.profile.schoolPh} className={inputClass} />
@@ -252,13 +211,9 @@ export default function ProfilePage({ onboarding = false }: { onboarding?: boole
                       className={inputClass}
                     />
                   </Field>
-                </>
-              )}
             </div>
           </Section>
 
-          {!onboarding && (
-            <>
               <Section Icon={Languages} title={tx.profile.sectionLanguages} sub={tx.profile.sectionLanguagesSub}>
                 <LanguagesEditor value={prefs.languages ?? []} onChange={(languages) => patchPrefs({ languages })} />
               </Section>
@@ -268,10 +223,8 @@ export default function ProfilePage({ onboarding = false }: { onboarding?: boole
               <Section Icon={Briefcase} title={tx.profile.sectionExperience} sub={tx.profile.sectionExperienceSub}>
                 <ExperienceEditor value={prefs.experiences ?? []} onChange={(experiences) => patchPrefs({ experiences })} />
               </Section>
-            </>
-          )}
 
-          <Section Icon={Sparkles} title={tx.profile.sectionAbout} sub={tx.profile.sectionAboutSub}>
+          <Section Icon={PenLine} title={tx.profile.sectionAbout} sub={tx.profile.sectionAboutSub}>
             <label htmlFor={`${uid}-about`} className="sr-only">
               {tx.profile.about}
             </label>
@@ -291,7 +244,7 @@ export default function ProfilePage({ onboarding = false }: { onboarding?: boole
                   key={tip.label}
                   type="button"
                   onClick={() => addTip(tip.text)}
-                  className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:border-violet-300 hover:text-violet-700"
+                  className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:border-brand-300 hover:text-brand-700"
                 >
                   <Plus className="h-3 w-3" aria-hidden="true" />
                   {tip.label}
@@ -302,8 +255,8 @@ export default function ProfilePage({ onboarding = false }: { onboarding?: boole
           </Section>
 
           {/* Save bar: stays in view on long forms, only while there's something to save (or a result to show). */}
-          {(dirty || onboarding || busy || msg) && (
-            <div className="sticky bottom-20 z-30 flex flex-col gap-3 rounded-3xl border border-line bg-white/95 p-4 shadow-soft backdrop-blur-sm sm:flex-row sm:items-center lg:bottom-4">
+          {(dirty || busy || msg) && (
+            <div className="sticky bottom-[calc(var(--tabbar,0px)+0.75rem)] z-30 flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-soft sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
                 {/* A "saved" message gives way to "unsaved changes" as soon as the user edits again. */}
                 {msg && (!msg.ok || !dirty) ? (
@@ -314,9 +267,9 @@ export default function ProfilePage({ onboarding = false }: { onboarding?: boole
                   dirty && <p className="text-sm font-semibold text-amber-700">{tx.profile.unsaved}</p>
                 )}
               </div>
-              <button type="submit" disabled={busy || (!dirty && !onboarding)} className="btn-primary w-full sm:w-auto">
+              <button type="submit" disabled={busy || !dirty} className="btn-primary w-full sm:w-auto">
                 {busy && <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />}
-                {onboarding ? tx.profile.continue : tx.profile.save}
+                {tx.profile.save}
               </button>
             </div>
           )}
@@ -343,9 +296,9 @@ export default function ProfilePage({ onboarding = false }: { onboarding?: boole
 
 /**
  * Photo, name, headline and plan at the top of the account page. The photo saves immediately.
- * The regular profile also passes how complete it is and the application counts; /student/profile doesn't.
+ * The regular profile also passes how complete it is; /student/profile doesn't.
  */
-export function ProfileHeader({ progress, stats }: { progress?: number; stats?: { saved: number; applied: number; accepted: number } }) {
+export function ProfileHeader({ progress }: { progress?: number }) {
   const { tx } = useAppText();
   const { profile, setProfile } = useAuth();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -381,14 +334,12 @@ export function ProfileHeader({ progress, stats }: { progress?: number; stats?: 
   const theme = THEMES[profile.prefs?.theme ?? 'teal'] ?? THEMES.teal;
   const p = profile.prefs ?? {};
   // A line about what they do, from the structured profile, when there's no headline.
-  const studyLine = [p.occupation ? tx.profile.occupations[p.occupation] : '', p.school, p.field].filter(Boolean).join(' · ');
+  const studyLine = [p.occupation ? tx.profile.occupations[p.occupation] : '', p.school, p.field].filter(Boolean).join(', ');
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
+    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
       {/* Cover in the colour the user picked. */}
-      <div className={`relative h-24 bg-linear-to-br sm:h-28 ${theme.cover}`}>
-        <span className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-white/15" aria-hidden="true" />
-        <span className="pointer-events-none absolute -bottom-20 left-1/3 h-40 w-40 rounded-full border-16 border-white/10" aria-hidden="true" />
+      <div className={`relative h-20 sm:h-24 ${theme.cover}`}>
         <ThemeButton />
       </div>
     <div className="flex items-start gap-4 px-5 pb-5 sm:gap-5 sm:px-6 sm:pb-6">
@@ -411,11 +362,6 @@ export function ProfileHeader({ progress, stats }: { progress?: number; stats?: 
         {(profile.headline || studyLine) && <p className="mt-0.5 text-sm font-medium text-slate-600">{profile.headline || studyLine}</p>}
         <p className="mt-0.5 truncate text-sm text-slate-500">{profile.email}</p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <span
-            className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600"
-          >
-            {tx.profile.basic}
-          </span>
           {profile.avatar_url && (
             <button type="button" onClick={() => change(null)} disabled={busy} className="text-xs font-semibold text-slate-500 hover:text-rose-600">
               {tx.profile.removePhoto}
@@ -436,23 +382,6 @@ export function ProfileHeader({ progress, stats }: { progress?: number; stats?: 
           </p>
         )}
       </div>
-      {stats && (
-        <dl className="mt-3 hidden shrink-0 grid-cols-3 gap-2 text-center md:grid">
-          {(
-            [
-              [stats.saved, tx.profile.statSaved, 'text-coral-700'],
-              [stats.applied, tx.profile.statApplied, 'text-brand-700'],
-              [stats.accepted, tx.profile.statAccepted, 'text-emerald-700'],
-            ] as const
-          ).map(([n, label, tone]) => (
-            <div key={label} className="min-w-18 rounded-2xl bg-paper px-3 py-2.5">
-              <dt className="sr-only">{label}</dt>
-              <dd className={`font-display text-2xl font-extrabold leading-none ${tone}`}>{n}</dd>
-              <dd className="mt-1 text-xs font-medium text-slate-500">{label}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
     </div>
     </div>
   );
@@ -515,9 +444,9 @@ function NotificationSettings() {
 /** Email, account type and plan; site language; log out. */
 function AccountSettings() {
   const { tx } = useAppText();
+  const navigate = useNavigate();
   const { lang, setLang } = useLang();
   const { profile } = useAuth();
-  const navigate = useNavigate();
   if (!profile) return null;
   const planName = tx.profile.basic;
 

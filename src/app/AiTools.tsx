@@ -154,7 +154,7 @@ function LetterTab({ opportunityId, ready }: { opportunityId: string; ready: boo
     <div className="space-y-5">
       {!editing && (
         <p className="flex gap-2 rounded-2xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-700">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-violet-600" aria-hidden="true" />
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
           {tx.ai.letterIntro}
         </p>
       )}
@@ -255,8 +255,8 @@ function LetterTab({ opportunityId, ready }: { opportunityId: string; ready: boo
             </div>
           )}
           {draft && draft.missing_info.length > 0 && (
-            <div className="rounded-2xl border border-coral-200 bg-coral-50/50 p-4">
-              <p className="font-bold text-coral-800">{tx.ai.missing}</p>
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+              <p className="font-bold text-amber-900">{tx.ai.missing}</p>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
                 {draft.missing_info.map((t) => (
                   <li key={t}>{t}</li>
@@ -357,7 +357,7 @@ function ReviewTab({ opportunityId, ready }: { opportunityId: string; ready: boo
   return (
     <div className="space-y-5">
       <p className="flex gap-2 rounded-2xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-700">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-violet-600" aria-hidden="true" />
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
         {tx.ai.reviewIntro}
       </p>
       <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-700">
@@ -383,9 +383,9 @@ function ReviewTab({ opportunityId, ready }: { opportunityId: string; ready: boo
         <input ref={fileRef} type="file" accept=".pdf,.docx,.txt,application/pdf,text/plain" onChange={pick} className="hidden" />
       </div>
       {pdf ? (
-        <div className="rounded-2xl border border-violet-200 bg-violet-50/60 p-4">
+        <div className="rounded-2xl border border-brand-200 bg-brand-50 p-4">
           <div className="flex items-center gap-3">
-            <FileText className="h-8 w-8 shrink-0 text-violet-600" aria-hidden="true" />
+            <FileText className="h-8 w-8 shrink-0 text-brand-600" aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold text-slate-900">{pdf.name}</p>
               <p className="text-xs text-slate-500">{Math.max(1, Math.round(pdf.size / 1024))} KB · PDF</p>
@@ -400,7 +400,7 @@ function ReviewTab({ opportunityId, ready }: { opportunityId: string; ready: boo
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-          <p className="mt-2 text-xs text-violet-800">{tx.ai.pdfAttached}</p>
+          <p className="mt-2 text-xs text-brand-800">{tx.ai.pdfAttached}</p>
         </div>
       ) : (
         <>
@@ -430,7 +430,7 @@ function ReviewTab({ opportunityId, ready }: { opportunityId: string; ready: boo
           <div className="flex items-center gap-4 rounded-2xl border border-slate-200 p-4">
             <ScoreRing score={review.score} />
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{tx.ai.score}</p>
+              <p className="text-xs font-bold text-slate-500">{tx.ai.score}</p>
               <p className="mt-1 text-slate-800">{review.verdict}</p>
             </div>
           </div>
@@ -450,7 +450,7 @@ function ReviewTab({ opportunityId, ready }: { opportunityId: string; ready: boo
               <ul className="mt-2 space-y-3">
                 {review.issues.map((it, i) => (
                   <li key={i} className="rounded-2xl border border-slate-200 p-4 text-sm">
-                    {it.quote && <blockquote className="mb-2 border-l-4 border-coral-300 pl-3 italic text-slate-600">“{it.quote}”</blockquote>}
+                    {it.quote && <blockquote className="mb-2 border-l-4 border-slate-300 pl-3 italic text-slate-600">“{it.quote}”</blockquote>}
                     <p className="text-slate-800">{it.problem}</p>
                     <p className="mt-2 rounded-xl bg-brand-50 px-3 py-2 text-brand-900">
                       <span className="font-bold">{tx.ai.suggestion}:</span> {it.suggestion}
@@ -461,8 +461,8 @@ function ReviewTab({ opportunityId, ready }: { opportunityId: string; ready: boo
             </div>
           )}
           {review.missing.length > 0 && (
-            <div className="rounded-2xl border border-coral-200 bg-coral-50/50 p-4">
-              <p className="font-bold text-coral-800">{tx.ai.missingTitle}</p>
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+              <p className="font-bold text-amber-900">{tx.ai.missingTitle}</p>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
                 {review.missing.map((t) => (
                   <li key={t}>{t}</li>
@@ -524,7 +524,7 @@ export function AiQuota({ info }: { info: AiInfo | null }) {
   const { tx } = useAppText();
   if (!info?.configured || info.limit === null || info.remaining === null) return null;
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-violet-50 px-4 py-3 text-sm text-violet-900">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-900">
       <span className="inline-flex items-center gap-1.5 font-bold">
         <Sparkles className="h-4 w-4" aria-hidden="true" />
         {tx.ai.quota(info.remaining, info.limit)}
@@ -548,9 +548,9 @@ export function AiTools({ opportunityId, tool }: { opportunityId: string; tool: 
 
   if (!profile) {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-3xl border border-violet-200 bg-violet-50 px-6 py-10 text-center">
-        <Sparkles className="h-10 w-10 text-violet-500" aria-hidden="true" />
-        <p className="max-w-md text-violet-950">{tx.guest.aiText}</p>
+      <div className="flex flex-col items-center gap-4 rounded-3xl border border-brand-200 bg-brand-50 px-6 py-10 text-center">
+        <Sparkles className="h-10 w-10 text-brand-500" aria-hidden="true" />
+        <p className="max-w-md text-brand-950">{tx.guest.aiText}</p>
         <Link to="/register" state={{ from: location.pathname + location.search }} className="btn-primary">
           {tx.guest.signUp}
         </Link>
@@ -562,7 +562,7 @@ export function AiTools({ opportunityId, tool }: { opportunityId: string; tool: 
     <div className="space-y-5">
       <AiQuota info={info} />
       {ready === false && (
-        <p className="flex gap-2 rounded-2xl border border-violet-200 bg-violet-50 p-4 text-sm font-medium text-violet-900">
+        <p className="flex gap-2 rounded-2xl border border-brand-200 bg-brand-50 p-4 text-sm font-medium text-brand-900">
           <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           {tx.ai.comingSoon}
         </p>

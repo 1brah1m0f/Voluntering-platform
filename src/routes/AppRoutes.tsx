@@ -28,6 +28,7 @@ const GuidePage = lazy(() => import('../app/pages/LearnPages').then((m) => ({ de
 const ProgramPage = lazy(() => import('../app/pages/LearnPages').then((m) => ({ default: m.ProgramPage })));
 const CommunityPage = lazy(() => import('../app/community/CommunityPage'));
 const ProfilePage = lazy(() => import('../app/pages/ProfilePage'));
+const OnboardingPage = lazy(() => import('../app/pages/OnboardingPage'));
 const AdminListPage = lazy(() => import('../app/pages/AdminPages').then((m) => ({ default: m.AdminListPage })));
 const AdminUsersPage = lazy(() => import('../app/pages/AdminUsersPage'));
 const AdminEditPage = lazy(() => import('../app/pages/AdminPages').then((m) => ({ default: m.AdminEditPage })));
@@ -79,8 +80,8 @@ export default function AppRoutes() {
                   <Route path="/app/community" element={<CommunityPage />} />
                   <Route path="/app/community/:id" element={<CommunityPage />} />
                   <Route path="/app/profile" element={<ProfilePage />} />
-                  <Route path="/app/welcome" element={<ProfilePage onboarding />} />
-                  <Route path="/app/premium" element={<Navigate to="/app/profile?tab=premium" replace />} />
+                  <Route path="/app/welcome" element={<OnboardingPage />} />
+                  <Route path="/app/premium" element={<Navigate to="/app/profile" replace />} />
                   <Route element={<RequireAdmin />}>
                     <Route path="/app/discover" element={<DiscoveryPage />} />
                     <Route path="/app/hackathons" element={<HackathonsPage />} />

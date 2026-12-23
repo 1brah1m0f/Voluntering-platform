@@ -113,30 +113,27 @@ export default function StudentPage() {
   return (
     <div className="min-h-screen">
       {tab === 'roadmap' ? (
-        <header className="relative overflow-hidden rounded-3xl bg-brand-900 p-5 text-white shadow-soft sm:rounded-4xl sm:p-8 lg:flex lg:items-end lg:justify-between lg:gap-8 lg:p-10">
-          {/* The sun and ring from the logo. Decorative. */}
-          <span className="pointer-events-none absolute -top-32 right-8 hidden h-60 w-60 rounded-full bg-coral-500/90 md:block lg:right-80" aria-hidden="true" />
-          <span className="pointer-events-none absolute -bottom-40 -left-24 h-72 w-72 rounded-full border-22 border-brand-800" aria-hidden="true" />
+        <header className="rounded-2xl bg-brand-800 p-5 text-white sm:p-8 lg:flex lg:items-center lg:justify-between lg:gap-8">
           <div className="relative max-w-xl">
-            <p className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-brand-200">
+            <p className="inline-flex items-center gap-2 text-sm font-bold text-brand-200">
               <GraduationCap className="h-4 w-4" aria-hidden="true" />
               Openly {tx.student.title}
             </p>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white! sm:text-5xl">{tx.student.hubTitle}</h1>
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white! sm:text-4xl">{tx.student.hubTitle}</h1>
             <p className="mt-2 leading-relaxed text-brand-100 sm:text-lg">{tx.student.hubSub}</p>
           </div>
           <button
             type="button"
             onClick={() => goTab('roadmap')}
-            className="relative mt-4 block w-full rounded-2xl border border-brand-700 bg-brand-800 p-3.5 text-left transition hover:border-brand-600 sm:mt-6 sm:p-5 lg:mt-0 lg:w-96 lg:shrink-0"
+            className="relative mt-4 block w-full rounded-2xl bg-brand-900 p-3.5 text-left transition-colors hover:bg-brand-950 sm:mt-6 sm:p-5 lg:mt-0 lg:w-96 lg:shrink-0"
           >
             <span className="flex items-baseline justify-between gap-3">
               <span className="font-bold text-white">{tx.student.progress(done.length, ROADMAP_STEP_COUNT)}</span>
-              <span className="font-display text-2xl font-extrabold text-coral-200">{Math.round((done.length / ROADMAP_STEP_COUNT) * 100)}%</span>
+              <span className="font-display text-2xl font-extrabold text-sun">{Math.round((done.length / ROADMAP_STEP_COUNT) * 100)}%</span>
             </span>
             <span className="mt-3 grid gap-1" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }} aria-hidden="true">
               {steps.map((st) => (
-                <span key={st.id} className={`h-2 rounded-full transition-colors ${done.includes(st.id) ? 'bg-coral-200' : 'bg-brand-700'}`} />
+                <span key={st.id} className={`h-2 rounded-full transition-colors ${done.includes(st.id) ? 'bg-sun' : 'bg-brand-700'}`} />
               ))}
             </span>
             <span className="mt-3 block text-sm text-brand-100">
@@ -152,10 +149,10 @@ export default function StudentPage() {
         </header>
       ) : (
         // Other tabs keep the page for their content: a one-line title and the progress.
-        <header className="rounded-3xl border border-line bg-white p-4 shadow-xs sm:rounded-4xl sm:p-6">
+        <header className="rounded-3xl border border-line bg-white p-4 sm:rounded-4xl sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-700">
+            <p className="inline-flex items-center gap-2 text-xs font-bold text-brand-700">
               <GraduationCap className="h-4 w-4" aria-hidden="true" />
               Openly {tx.student.title}
             </p>
@@ -180,7 +177,7 @@ export default function StudentPage() {
         ref={tabsRef}
         role="tablist"
         aria-label={tx.student.hubTitle}
-        className="mask-fade-edges sticky top-0 z-30 -mx-3.5 mt-4 flex gap-1 overflow-x-auto border-y border-line bg-white/95 px-3.5 py-1 shadow-xs backdrop-blur-sm sm:static sm:mx-0 sm:mt-5 sm:grid sm:grid-cols-5 sm:rounded-full sm:border sm:p-1 sm:shadow-none"
+        className="mask-fade-edges -mx-4 mt-4 flex gap-1 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:px-0"
       >
         {TABS.map(({ id, Icon }) => (
           <button
@@ -189,8 +186,8 @@ export default function StudentPage() {
             role="tab"
             aria-selected={tab === id}
             onClick={() => goTab(id)}
-            className={`flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2.5 text-sm font-semibold transition sm:min-w-0 sm:px-3 ${
-              tab === id ? 'bg-brand-900 text-white' : 'text-slate-600 hover:text-ink'
+            className={`-mb-px flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap border-b-2 px-3 text-[0.9375rem] font-semibold transition-colors ${
+              tab === id ? 'border-brand-700 text-brand-700' : 'border-transparent text-slate-600 hover:text-ink'
             }`}
           >
             <Icon className="h-4 w-4" aria-hidden="true" />
