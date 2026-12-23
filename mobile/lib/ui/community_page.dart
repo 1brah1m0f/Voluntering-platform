@@ -63,7 +63,7 @@ class _PeopleState extends State<_People> {
   @override
   void initState() {
     super.initState();
-    if (_plain && _store.kept('community') case final List<dynamic> kept) _people = kept.cast();
+    if (_store.kept('community') case final List<dynamic> kept when _plain) _people = kept.cast();
     _load();
   }
 

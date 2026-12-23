@@ -85,7 +85,7 @@ class _PlanModeState extends State<_PlanMode> with AiCalls {
     final plan = (_last?['plan'] as Map?)?.cast<String, dynamic>();
     final at = DateTime.tryParse('${_last?['at']}');
     Widget picks(String title, String kind) {
-      final list = [for (final r in maps(plan?['${kind == 'scholarship' ? 'scholarships' : 'universities'}'])) if (_target(context, kind, r['id']) case final t?) (t, '${r['why'] ?? ''}')];
+      final list = [for (final r in maps(plan?[kind == 'scholarship' ? 'scholarships' : 'universities'])) if (_target(context, kind, r['id']) case final t?) (t, '${r['why'] ?? ''}')];
       if (list.isEmpty) return const SizedBox.shrink();
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
