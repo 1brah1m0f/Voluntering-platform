@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<paths>
-    <!-- The library passes the splash picture to Chrome through this folder. -->
-    <files-path name="twa_splash" path="twa_splash/" />
-</paths>
