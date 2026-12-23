@@ -1,0 +1,4 @@
+tags:
+  screens:
+    # Makes pictures, checks nothing.
+    skip: true

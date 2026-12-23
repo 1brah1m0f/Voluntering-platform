@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same values as lib/theme.dart. -->
+<resources>
+    <color name="band">#003B95</color>
+    <color name="page">#F5F5F5</color>
+    <color name="icon_background">#14252B</color>
+</resources>
