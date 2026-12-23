@@ -2,14 +2,18 @@
 
 A native app written in Flutter with everything the site has for its users: openings with search,
 map and calendar, the person's list with steps, notes and letters, the AI assistant, CV, community,
-questions, guides, profile, and the student section. Only the admin pages stay on the site.
+questions, guides and profile. The admin pages and the student section are only on the site.
 
 - It uses the site's database and accounts. `lib/data/section.dart` lists the tables.
 - Everything shown is kept on the phone (`lib/data/store.dart`). Changes made without internet are
   shown at once and wait in a queue until the server can be reached.
 - Without an account the list, notes and letters stay on the phone; signing in moves them.
 - Reminders before a deadline are sent by the phone itself.
-- Guides, programmes, the roadmap and ready answers are copied from the site:
+- The map is drawn from `assets/world.json` (made by `tool/world.mjs`), so it needs no internet.
+- The chat asks the `ai` server function. Without an account, without internet, or when the day's uses
+  are over, `lib/data/chat.dart` answers from the openings on the phone and says so.
+- Deleting the account calls the `account` server function (`supabase/functions/account`).
+- Guides, programmes and ready answers are copied from the site:
   `node mobile/tool/content.mjs` after changing them there. Names of kinds and topics repeat
   `src/app/taxonomy.ts` in `lib/data/model.dart`.
 
@@ -30,7 +34,7 @@ Every push that touches `mobile/` tests the app, builds it and uses it on an emu
 Android app → the run → Artifacts.
 
 To publish, raise `version` in `pubspec.yaml`, then GitHub → Releases → Draft a new release, with a
-new tag like `android-v2.1`. The workflow adds `openly.apk` to it.
+new tag like `android-v2.2`. The workflow adds `openly.apk` to it.
 
 ## Signing key
 
