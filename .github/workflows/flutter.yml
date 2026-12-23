@@ -1,0 +1,35 @@
+name: Flutter app
+on:
+  push:
+    branches: [flutter-app]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - run: |
+          git clone -q --depth 1 -b 3.50.4 https://github.com/flutter/flutter "$HOME/flutter"
+          export PATH="$HOME/flutter/bin:$PATH"
+          flutter --version
+          flutter create -q --platforms=android --org com.openlyapply openly
+          cd openly
+          flutter pub add http shared_preferences url_launcher flutter_local_notifications timezone > /dev/null
+          echo ---PUBSPEC; sed -n '/^environment/,/^flutter:/p' pubspec.yaml
+          echo ---FILES; cat android/settings.gradle.kts | tail -8; cat android/gradle/wrapper/gradle-wrapper.properties | tail -1; sha256sum android/gradle/wrapper/gradle-wrapper.jar 2>/dev/null
+          p=$(ls -d ~/.pub-cache/hosted/pub.dev/flutter_local_notifications-[0-9]*)
+          echo ---API; grep -nE "Future<.*(zonedSchedule|initialize|cancelAll|cancel|requestNotificationsPermission|getNotificationAppLaunchDetails)\(" -A14 $p/lib/src/flutter_local_notifications_plugin.dart | head -90
+          grep -n "requestNotificationsPermission" -r $p/lib/src/platform_flutter_local_notifications.dart | head -3
+          echo ---SETUP; grep -nE "receiver|desugar|compileSdk" $p/README.md | head -30
+          echo ---END
+      - name: Public settings of the site
+        run: |
+          js=$(curl -fsSL https://www.openlyapply.com/ | grep -oE '/assets/[A-Za-z0-9_.-]+\.js' | sort -u)
+          for f in $js; do curl -fsSL "https://www.openlyapply.com$f" >> all.js; done
+          grep -oE 'https://[a-z0-9]{20}\.supabase\.co' all.js | sort -u
+          grep -oE 'sb_publishable_[A-Za-z0-9_-]+' all.js | sort -u
+          for t in $(grep -oE 'eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+' all.js | sort -u); do
+            role=$(echo "$t" | cut -d. -f2 | tr '_-' '/+' | awk '{while(length($0)%4)$0=$0"=";print}' | base64 -d | jq -r .role); echo "role $role"
+            [ "$role" = anon ] && echo "$t"
+          done
