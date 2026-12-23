@@ -7,7 +7,7 @@ MONTHS = {
     'may': 'May', 'iyun': 'June', 'iyul': 'July', 'avqust': 'August',
     'sentyabr': 'September', 'oktyabr': 'October', 'noyabr': 'November', 'dekabr': 'December',
 }
-LABEL = re.compile(r'(?:application\s+deadline|deadline(?:\s+(?:for applications|to apply))?|son\s+(?:müraciət\s+)?tarix|müraciət(?:lərin)?\s+(?:son\s+)?(?:tarixi|müddəti)|qeydiyyat(?:ın)?\s+son\s+tarixi)\s*[:\-]?\s*', re.I)
+LABEL = re.compile(r'(?:closing\s+date|son\s+müraciət(?!\s+tarix)|application\s+deadline|deadline(?:\s+(?:for applications|to apply))?|son\s+(?:müraciət\s+)?tarix|müraciət(?:lərin)?\s+(?:son\s+)?(?:tarixi|müddəti)|qeydiyyat(?:ın)?\s+son\s+tarixi)\s*[:\-]?\s*', re.I)
 
 
 def stated_deadline(text):
@@ -31,3 +31,25 @@ def stated_deadline(text):
                     except ValueError:
                         pass
     return None
+
+
+def _day(text):
+    for fmt in ('%d %B %Y', '%d %b %Y'):
+        try:
+            return datetime.strptime(' '.join(text.split()), fmt).date()
+        except ValueError:
+            pass
+    return None
+
+
+def date_range(text):
+    """ISO start and end of ‘10-15 May 2027’, ‘28 February - 6 March 2027’ or ‘3 January 2027’."""
+    match = re.search(r'(?:(\d{1,2})(?:\s+([A-Za-z]+))?(?:\s+(\d{4}))?\s*[-–]\s*)?(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})', text or '')
+    if not match:
+        return None, None
+    day, month, year, end_day, end_month, end_year = match.groups()
+    end = _day(f'{end_day} {end_month} {end_year}')
+    start = _day(f'{day} {month or end_month} {year or end_year}') if day else end
+    if not start or not end or start > end:
+        return None, None
+    return start.isoformat(), end.isoformat()

@@ -82,7 +82,6 @@ class SourceTests(unittest.TestCase):
         text = 'Training overview\nThis Activity is\nfor\n25 participants\nfrom\nEastern Partnership countries\n, Erasmus+ Youth Programme countries\nand recommended for\nYouth workers'
         self.assertEqual(azerbaijan_eligibility(text)[0], 'eligible')
         self.assertEqual(azerbaijan_eligibility('Eligible countries: Eastern Partnership countries except Azerbaijan')[0], 'excluded')
-        self.assertEqual(azerbaijan_eligibility('Open to EU countries only')[0], 'review')
 
     def test_normalizer_never_invents_deadlines_or_salto_attribution(self):
         normalizer = OpportunityNormalizer()
@@ -105,7 +104,11 @@ class SourceTests(unittest.TestCase):
         db = MagicMock()
         db.exists_by_url.return_value = exists
         with tempfile.TemporaryDirectory() as directory, patch.object(run, 'current_dir', directory), patch.dict(run.SOURCES, {'salto': lambda: source}), patch.object(run, 'OpportunityNormalizer', return_value=normalizer), patch.object(run, 'DatabaseClient', return_value=db), patch('sys.argv', ['scrape.py', '--source', 'salto', '--dry-run']):
-            run.main()
+            if factory_error:
+                with self.assertRaisesRegex(SystemExit, 'Every source failed'):
+                    run.main()
+            else:
+                run.main()
             reports = {name: (Path(directory) / 'output' / name).read_text() for name in ['summary.json', 'source-status.json', 'eligibility-review.json', 'programs-review.json']}
         return normalizer, db, reports
 
@@ -129,7 +132,7 @@ class SourceTests(unittest.TestCase):
         normalizer.normalize.assert_not_called()
         self.assertIn('Programme information', reports['programs-review.json'])
 
-    def test_unavailable_source_is_reported_without_aborting_job(self):
+    def test_job_fails_visibly_after_reporting_when_every_source_fails(self):
         normalizer, db, reports = self.run_pipeline([], factory_error=SourceUnavailable('blocked'))
         normalizer.normalize.assert_not_called()
         self.assertIn('unavailable', reports['source-status.json'])

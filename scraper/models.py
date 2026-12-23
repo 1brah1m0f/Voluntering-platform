@@ -1,5 +1,5 @@
 from datetime import date
-from typing import List, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field, HttpUrl
 
 # Valid Openly taxonomy kinds
@@ -39,6 +39,8 @@ class ScrapedRawItem(BaseModel):
     source_scope: Literal["global", "local"] = "global"
     source_program: str = ""
     source_mode: Literal["listing", "program"] = "listing"
+    # Structured fields read by a source adapter; empty for generic HTML sources.
+    facts: Dict[str, Any] = Field(default_factory=dict)
 
 class OpportunityModel(BaseModel):
     """Standardized Opportunity matching Openly DB schema."""
@@ -56,7 +58,7 @@ class OpportunityModel(BaseModel):
     costs: CostCoverage = "unknown"
     url: str = Field(..., description="Original application / info-pack link")
     description: str = Field(default="", max_length=5000)
-    published: bool = Field(default=False, description="Always draft/pending review initially")
+    published: bool = Field(default=False, description="Draft unless every rule in publish.py holds")
     sending_org: Optional[str] = Field(default="", max_length=120)
     sending_org_contact: Optional[str] = Field(default="", max_length=200)
 
