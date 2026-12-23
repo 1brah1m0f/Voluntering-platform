@@ -9,7 +9,6 @@ import { ShareCard } from '../ShareTools';
 import { useAuth } from '../AuthContext';
 import { useData } from '../DataContext';
 import { DateTile, DaysLeft, OpportunityRow, RowList } from '../OpportunityRow';
-import { RouteCover } from '../RouteCover';
 import { COSTS, INTERESTS, KINDS, STATUSES, STATUS_ORDER, type InterestId } from '../taxonomy';
 import { useAppText } from '../text';
 import type { Opportunity, Peer, Status } from '../types';
@@ -70,7 +69,7 @@ export default function DetailPage() {
   const o = opportunities.find((x) => x.id === id);
 
   const back = (
-    <Link to="/app" className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-brand-700">
+    <Link to="/app" className="min-h-10 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-brand-700">
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
       {tx.back}
     </Link>
@@ -179,12 +178,9 @@ export default function DetailPage() {
   return (
     <div>
       {back}
-      <header className="mt-4 flex items-center gap-4 sm:gap-7">
-        <RouteCover o={o} className="h-24 w-24 self-start sm:h-44 sm:w-44 sm:rounded-3xl" />
+      <header className="mt-4 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7">
+        <ProgramBadge program={o.program} size="hero" />
         <div className="min-w-0">
-          <span className="mb-3 hidden sm:block">
-            <ProgramBadge program={o.program} />
-          </span>
           {programPage ? (
             <Link to={`/programs/${programPage.slug}`} className="font-semibold text-brand-700 underline-offset-4 hover:underline">
               {o.program}

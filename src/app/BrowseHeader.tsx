@@ -25,10 +25,10 @@ export function BrowseHeader({ sub, children }: { sub: string; children?: ReactN
             to={to}
             end
             className={({ isActive }) =>
-              `inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition duration-200 ease-openly ${isActive ? 'bg-brand-600 text-white' : 'text-slate-600 hover:text-ink'}`
+              `inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-3 text-sm sm:px-4 font-semibold transition duration-200 ease-openly ${isActive ? 'bg-brand-600 text-white' : 'text-slate-600 hover:text-ink'}`
             }
           >
-            <Icon className="h-4 w-4" aria-hidden="true" />
+            <Icon className="h-4 w-4 shrink-0 max-[359px]:hidden" aria-hidden="true" />
             {label}
           </NavLink>
         ))}

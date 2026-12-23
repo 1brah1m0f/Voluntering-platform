@@ -15,6 +15,19 @@ const MAP_REACH = { top: -220, h: 1220 };
 const MAX_STOPS = 5;
 const HOME = new Set(['Azərbaycan', 'Azerbaijan']);
 
+const LOW = '(max-height: 619px)';
+/** A phone on its side, or a very small one: too low to hold the map and its card on one screen. */
+function useLowScreen() {
+  const [low, setLow] = useState(() => window.matchMedia(LOW).matches);
+  useEffect(() => {
+    const q = window.matchMedia(LOW);
+    const on = () => setLow(q.matches);
+    q.addEventListener('change', on);
+    return () => q.removeEventListener('change', on);
+  }, []);
+  return low;
+}
+
 /** From Baku to a stop, lifted like a flight line. */
 function arc([x1, y1]: [number, number], [x2, y2]: [number, number]) {
   const lift = Math.hypot(x2 - x1, y2 - y1) * 0.26;
@@ -52,6 +65,7 @@ export default function JourneyMap({ open }: { open: Opportunity[] | null }) {
   const map = useRouteMap();
   const [active, setActive] = useState(0);
   const [still] = useState(prefersReducedMotion);
+  const low = useLowScreen();
   const root = useRef<HTMLElement>(null);
   const chips = useRef<HTMLUListElement>(null);
   const [panel, setPanel] = useState<HTMLDivElement | null>(null);
@@ -71,7 +85,7 @@ export default function JourneyMap({ open }: { open: Opportunity[] | null }) {
     return [...by].slice(0, MAX_STOPS).map(([country, items]) => ({ country, items, at: map.POINTS[country] }));
   }, [map, open]);
 
-  const pinned = !still && stops.length > 1;
+  const pinned = !still && !low && stops.length > 1;
   useScrollThrough(root, (p) => setActive(Math.min(stops.length - 1, Math.floor(p * stops.length))), pinned);
 
   // On phones the countries are a sideways strip: keep the current one in sight.
@@ -129,7 +143,7 @@ export default function JourneyMap({ open }: { open: Opportunity[] | null }) {
         </div>
 
         <div className="relative flex min-h-0 flex-1 flex-col gap-3 lg:h-[min(76svh,44rem)]">
-          <div ref={setPanel} className="min-h-72 flex-1 overflow-hidden rounded-3xl bg-(--sea) max-sm:max-h-[28rem]">
+          <div ref={setPanel} className={`overflow-hidden rounded-3xl bg-(--sea) lg:h-auto lg:flex-1 ${pinned ? 'min-h-72 flex-1 max-sm:max-h-[28rem]' : 'h-80 sm:h-96'}`}>
             <svg viewBox={`0 0 ${size.w} ${size.h}`} className="block h-full w-full" role="img" aria-label={t.journey.alt(stops.map((s) => s.country).join(', '))}>
               <g style={{ transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.scale})`, transition: 'transform 1s var(--ease-openly)' }}>
                 <path d={map.LAND} fill="var(--land)" />

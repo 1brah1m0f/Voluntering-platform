@@ -20,7 +20,7 @@ function Heading({ id, title, to, link }: { id: string; title: string; to?: stri
         {title}
       </h2>
       {to && (
-        <Link to={to} className="font-semibold text-brand-700 underline-offset-4 hover:underline">
+        <Link to={to} className="inline-flex min-h-9 items-center font-semibold text-brand-700 underline-offset-4 hover:underline">
           {link}
         </Link>
       )}

@@ -24,6 +24,21 @@ export const PROGRAMS: Program[] = [
 
 export const OTHER_PROGRAM = 'Digər';
 
+// Official logos of organisations that post now and then, by the name used in the data. Taken from
+// their own sites. Without a logo here the organisation's name is shown instead.
+const MORE_LOGOS: Record<string, string> = {
+  EU4Environment: '/logos/eu4environment.png',
+  'Eastern Partnership': '/logos/european-union.png',
+  'EU NEIGHBOURS east': '/logos/european-union.png',
+  'St. Gallen Symposium': '/logos/st-gallen-symposium.png',
+  'Hansen Leadership Institute': '/logos/hansen-leadership-institute.png',
+  'Hamburg Sustainability Conference': '/logos/hamburg-sustainability-conference.png',
+  'Melton Foundation': '/logos/melton-foundation.png',
+  EPFL: '/logos/epfl.png',
+  JINR: '/logos/jinr.png',
+  'Qızıl Aypara': '/logos/azerbaijan-red-crescent.svg',
+};
+
 export function programLogo(name: string): string | undefined {
-  return PROGRAMS.find((p) => p.name === name)?.src;
+  return PROGRAMS.find((p) => p.name === name)?.src ?? MORE_LOGOS[name];
 }

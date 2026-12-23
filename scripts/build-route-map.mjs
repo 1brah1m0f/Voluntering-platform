@@ -28,20 +28,11 @@ const ISO = {
 const all = topo.objects.countries.geometries;
 // One landmass without borders, so the map takes no side in any of them.
 const land = path(merge(topo, all.filter((g) => g.type)));
-// Each country's own frame, for the picture on its cards. Far islands don't count.
-const boxes = {};
 const shapes = Object.fromEntries(
   Object.entries(ISO).map(([code, id]) => {
     const g = all.find((x) => x.id === id);
     if (!g) throw new Error(`no shape for ${code}`);
-    const f = feature(topo, g);
-    const parts = f.geometry.type === 'Polygon' ? [f] : f.geometry.coordinates.map((coordinates) => ({ type: 'Polygon', coordinates }));
-    const main = Math.max(...parts.map((p) => path.area(p)));
-    const b = parts.filter((p) => path.area(p) > main * 0.06).map((p) => path.bounds(p));
-    const [x0, y0] = [0, 1].map((i) => Math.floor(Math.min(...b.map((q) => q[0][i]))));
-    const [x1, y1] = [0, 1].map((i) => Math.ceil(Math.max(...b.map((q) => q[1][i]))));
-    boxes[code] = [x0, y0, x1 - x0, y1 - y0];
-    return [code, path(f)];
+    return [code, path(feature(topo, g))];
   }),
 );
 // The app projects its own country centres, so the numbers it needs are exported too.
@@ -63,8 +54,6 @@ export const POINTS: Record<string, [number, number]> = ${JSON.stringify(points)
 export const LAND = ${JSON.stringify(land)};
 /** Outlines by ISO code, to light up one country at a time. */
 export const SHAPES: Record<string, string> = ${JSON.stringify(shapes)};
-/** x, y, width, height of each outline. */
-export const BOXES: Record<string, [number, number, number, number]> = ${JSON.stringify(boxes)};
 `,
 );
 console.log('land', land.length, 'shapes', JSON.stringify(shapes).length, 'points', Object.keys(points).length, 'baku', baku);
