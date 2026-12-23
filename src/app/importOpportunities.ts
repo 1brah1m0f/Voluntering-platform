@@ -1,3 +1,4 @@
+import { INTERESTS, INTEREST_IDS } from './taxonomy';
 import type { Costs, Kind, OpportunityInput } from './types';
 
 /**
@@ -15,13 +16,13 @@ export const DEFAULT_KIND: Kind = 'training';
 
 /**
  * Program names are free text in the form. Map common spellings to the exact
- * label used in the programs list (src/content/programs.ts), so filters match.
+ * label used in the programs list (src/lib/programs.ts), so filters match.
  * Adjust the right-hand side if the label in the list is different.
  */
 const PROGRAM_ALIASES: Record<string, string> = {
-     salto: 'SALTO-Youth',
-   'salto youth': 'SALTO-Youth',
-   'salto-youth': 'SALTO-Youth',
+  salto: 'SALTO-Youth',
+  'salto youth': 'SALTO-Youth',
+  'salto-youth': 'SALTO-Youth',
   esc: 'European Solidarity Corps',
   erasmus: 'Erasmus+',
   'erasmus+': 'Erasmus+',
@@ -102,13 +103,20 @@ function isIsoDate(value: string): boolean {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
 }
 
-function toInterests(value: unknown): string[] {
+/** Topics by id or by their name in either language; the topic filter only knows the ids. */
+function toInterests(value: unknown, problems: string[]): string[] {
   const list = Array.isArray(value)
     ? value
     : typeof value === 'string'
       ? value.split(',')
       : [];
-  return [...new Set(list.map((v) => str(v)).filter(Boolean))];
+  const ids = list.map(str).filter(Boolean).flatMap((v) => {
+    const wanted = v.toLocaleLowerCase('az');
+    const id = INTEREST_IDS.find((i) => i === v.toLowerCase() || INTERESTS[i].az.toLocaleLowerCase('az') === wanted || INTERESTS[i].en.toLowerCase() === v.toLowerCase());
+    if (!id) problems.push(`mövzu tanınmadı: ${v}`);
+    return id ? [id] : [];
+  });
+  return [...new Set(ids)];
 }
 
 function convert(raw: Raw, label: string, errors: string[]): OpportunityInput | null {
@@ -175,6 +183,8 @@ function convert(raw: Raw, label: string, errors: string[]): OpportunityInput | 
     problems.push('sendingOrgContact çox uzundur');
   }
 
+  const interests = toInterests(pick(raw, 'interests', 'topics'), problems);
+
   if (problems.length > 0) {
     for (const problem of problems) errors.push(`${label}: ${problem}`);
     return null;
@@ -188,7 +198,7 @@ function convert(raw: Raw, label: string, errors: string[]): OpportunityInput | 
     country,
     city,
     is_online: isOnline,
-    interests: toInterests(pick(raw, 'interests', 'topics')),
+    interests,
     deadline,
     start_date: startRaw || null,
     end_date: endRaw || null,

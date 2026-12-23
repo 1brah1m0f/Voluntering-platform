@@ -8,16 +8,17 @@ import JsonImportDialog from './JsonImportDialog';
  * Usage: <JsonImportButton /> next to the "New opportunity" button.
  */
 export default function JsonImportButton() {
-  const { reload } = useData();
+  const { opportunities, reload } = useData();
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="btn-secondary">
+      <button type="button" onClick={() => setOpen(true)} className="btn-secondary py-2.5!">
         JSON-dan əlavə et
       </button>
       {open && (
         <JsonImportDialog
+          existing={opportunities ?? []}
           create={(input) => backend.createOpportunity(input)}
           onDone={() => {
             void reload();
