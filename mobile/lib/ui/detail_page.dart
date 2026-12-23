@@ -122,10 +122,7 @@ class _DetailPageState extends State<DetailPage> {
           _AgeHint(o),
           if (saved?.status == 'accepted') ...[const SizedBox(height: 12), _Peers(o.id, sharing: saved!.shareContact)],
           if (o.sendingOrg.isNotEmpty) ...[const SizedBox(height: 12), _SendingOrg(o)],
-          if (o.description.isNotEmpty) ...[
-            const Heading('Haqqında'),
-            _Description(o.description),
-          ],
+          if (o.description.isNotEmpty) ...[const Heading('Haqqında'), _Description(o.description)],
           const Heading('Müraciətə hazırlaş'),
           LinkPanel([
             LinkRow(
@@ -341,7 +338,8 @@ class _KeyFacts extends StatelessWidget {
           daysLeft(days),
           'Son tarix ${formatDate(o.deadline)}, ${weekday(o.deadline)}',
         ),
-        if (trip.isNotEmpty) fact(tile(Icon(Icons.date_range_outlined, color: context.look.muted)), trip, length > 1 ? 'Proqram $length gün çəkir' : 'Proqramın tarixi'),
+        if (trip.isNotEmpty)
+          fact(tile(Icon(Icons.date_range_outlined, color: context.look.muted)), trip, length > 1 ? 'Proqram $length gün çəkir' : 'Proqramın tarixi'),
         if (o.place.isNotEmpty)
           fact(
             tile(

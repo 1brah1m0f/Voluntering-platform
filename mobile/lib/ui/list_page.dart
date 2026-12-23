@@ -217,7 +217,11 @@ class _ListPageState extends State<ListPage> {
                     SliverPadding(
                       padding: EdgeInsets.fromLTRB(margin, 0, margin, 16),
                       sliver: SliverToBoxAdapter(
-                        child: OpeningGroup(items, showDeadline: day == null, wrap: (o, row) => _SwipeToSave(o, child: row)),
+                        child: OpeningGroup(
+                          items,
+                          showDeadline: day == null,
+                          wrap: (o, row) => _SwipeToSave(o, child: row),
+                        ),
                       ),
                     ),
                   ],
@@ -398,7 +402,13 @@ class _QuickFilters extends StatelessWidget {
           for (final MapEntry(key: id, value: name) in kinds.entries)
             // "Onlayn" as a kind would be a second chip with the same name.
             if (id != 'online' && id != 'other')
-              chip(name, f.kind == id, f.copyWith(kind: () => f.kind == id ? null : id), icon: kindLook(context, id).$2, color: kindLook(context, id).$1),
+              chip(
+                name,
+                f.kind == id,
+                f.copyWith(kind: () => f.kind == id ? null : id),
+                icon: kindLook(context, id).$2,
+                color: kindLook(context, id).$1,
+              ),
         ],
       ),
     );

@@ -60,12 +60,7 @@ class TodayPage extends StatelessWidget {
               children: [
                 if (store.waiting > 0) ...[const SizedBox(height: 14), const WaitingNote()],
                 if (due.isNotEmpty) ...[
-                  Heading(
-                    'Növbəti addımın',
-                    link: due.length == 1 ? null : 'Siyahıda ${due.length}',
-                    onLink: () => Shell.open(context, Shell.saved),
-                    top: 24,
-                  ),
+                  Heading('Növbəti addımın', link: due.length == 1 ? null : 'Siyahıda ${due.length}', onLink: () => Shell.open(context, Shell.saved), top: 24),
                   _NextStep(due.first, store.saved[due.first.id]!, key: ValueKey(due.first.id)),
                 ],
                 if (open.isNotEmpty) ...[
@@ -206,7 +201,10 @@ class _NextStep extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(child: Text('Hazırsan', style: context.text.bodyMedium)),
                 Flexible(
-                  child: TextButton(onPressed: () => openPage<void>(context, DetailPage(id: item.id)), child: const Text('Müraciət et')),
+                  child: TextButton(
+                    onPressed: () => openPage<void>(context, DetailPage(id: item.id)),
+                    child: const Text('Müraciət et'),
+                  ),
                 ),
               ],
             )

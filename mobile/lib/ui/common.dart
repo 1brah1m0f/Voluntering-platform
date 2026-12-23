@@ -275,7 +275,7 @@ class Heading extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     // The link brings its own height.
-    padding: EdgeInsets.only(top: link == null ? top : top - 12, bottom: link == null ? 12 : 0),
+    padding: EdgeInsets.only(top: link == null ? top : max(0, top - 12), bottom: link == null ? 12 : 0),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -288,7 +288,10 @@ class Heading extends StatelessWidget {
             onPressed: onLink,
             child: Row(
               mainAxisSize: MainAxisSize.min,
-              children: [Text(link!, style: context.text.labelMedium!.copyWith(color: context.colors.primary)), const Icon(Icons.chevron_right_rounded, size: 20)],
+              children: [
+                Text(link!, style: context.text.labelMedium!.copyWith(color: context.colors.primary)),
+                const Icon(Icons.chevron_right_rounded, size: 20),
+              ],
             ),
           ),
       ],
