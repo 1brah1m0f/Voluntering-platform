@@ -8,7 +8,8 @@ image='system-images;android-35;google_apis_playstore;x86_64'
 bin="$ANDROID_HOME/cmdline-tools/latest/bin"
 export PATH="$bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 
-yes | sdkmanager --install "$image" emulator platform-tools > /dev/null
+# 'yes' ends with an error once sdkmanager has read enough, so it stays outside pipefail.
+(set +o pipefail; yes 2> /dev/null | sdkmanager --install "$image" emulator platform-tools > /dev/null)
 echo no | avdmanager create avd -n phone -k "$image" -d pixel_6 --force > /dev/null
 emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
 timeout 300 adb wait-for-device
