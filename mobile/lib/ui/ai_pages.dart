@@ -546,7 +546,7 @@ class AiPage extends StatelessWidget {
           for (final o in mine)
             Padding(
               key: ValueKey(o.id),
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: 12),
               child: OpportunityCard(
                 o,
                 footer: Padding(
@@ -576,7 +576,7 @@ class _Quota extends StatelessWidget {
     load: () => StoreScope.read(context).backend.ai({'action': 'status'}),
     builder: (context, data, _, _) => switch (data) {
       {'configured': true, 'limit': final num limit, 'remaining': final num left} => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.only(bottom: 12),
         child: Text('Bu gün ${limit.toInt()}-dən ${left.toInt()} AI istifadəsi qalıb', style: context.text.titleSmall),
       ),
       {'configured': false} => const Padding(

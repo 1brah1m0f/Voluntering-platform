@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/chat.dart';
 import '../data/dates.dart';
 import '../data/filters.dart';
 import '../data/model.dart';
@@ -28,7 +27,7 @@ class TodayPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     final open = sortByDeadline(store.opportunities.where(store.isOpen), store.now);
-    final due = open.where((o) => store.saved[o.id]?.status == 'saved').take(8).toList();
+    final due = open.where((o) => store.saved[o.id]?.status == 'saved').toList();
     final margin = sideMargin(context);
 
     return RefreshIndicator(
@@ -61,20 +60,21 @@ class TodayPage extends StatelessWidget {
               children: [
                 if (store.waiting > 0) ...[const SizedBox(height: 14), const WaitingNote()],
                 if (due.isNotEmpty) ...[
-                  Heading('Siyahından', link: 'Hamısı', onLink: () => Shell.open(context, Shell.saved), top: 16),
-                  Strip(
-                    children: [for (final o in due) _DueCard(o, store.saved[o.id]!, key: ValueKey(o.id), wide: due.length == 1)],
+                  Heading(
+                    'Növbəti addımın',
+                    link: due.length == 1 ? null : 'Siyahıda ${due.length}',
+                    onLink: () => Shell.open(context, Shell.saved),
+                    top: 24,
                   ),
+                  _NextStep(due.first, store.saved[due.first.id]!, key: ValueKey(due.first.id)),
                 ],
                 if (open.isNotEmpty) ...[
-                  Heading('Nə vaxt bağlanır?', link: 'Təqvim', onLink: () => openPage<void>(context, const CalendarPage()), top: due.isEmpty ? 16 : 26),
+                  Heading('Nə vaxt bağlanır?', link: 'Təqvim', onLink: () => openPage<void>(context, const CalendarPage()), top: due.isEmpty ? 24 : 32),
                   _Days(open),
                 ],
                 if (store.searches.isNotEmpty) ...[const Heading('Axtarışların'), const _Searches()],
-                const SizedBox(height: 26),
+                const SizedBox(height: 32),
                 const MapCard(),
-                const SizedBox(height: 12),
-                const _AskCard(),
                 if (!store.signedIn) ...[
                   const SizedBox(height: 12),
                   Notice(
@@ -114,7 +114,7 @@ class _Hello extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(name.isEmpty ? 'Salam' : 'Salam, $name', style: context.text.headlineMedium!.copyWith(color: Colors.white)),
+            Text(name.isEmpty ? 'Salam' : 'Salam, $name', style: context.text.headlineSmall!.copyWith(color: Colors.white)),
             const SizedBox(height: 4),
             Text(
               store.opportunities.isEmpty ? (store.loadError ?? 'Fürsətlər yüklənir…') : '$open açıq fürsət var',
@@ -156,79 +156,79 @@ class _Hello extends StatelessWidget {
   }
 }
 
-/// An opening on the person's list: how long is left, and how far the preparation is.
-class _DueCard extends StatelessWidget {
-  const _DueCard(this.item, this.entry, {super.key, required this.wide});
+/// The nearest deadline on the person's list, and the next thing to do for it, which can be ticked here.
+class _NextStep extends StatelessWidget {
+  const _NextStep(this.item, this.entry, {super.key});
   final Opportunity item;
   final SavedEntry entry;
 
-  /// Alone, it takes the whole width.
-  final bool wide;
-
   @override
   Widget build(BuildContext context) {
-    final days = daysUntil(item.deadline, StoreScope.of(context).now);
+    final store = StoreScope.of(context);
     final steps = checklistFor(item, accepted: false);
     final done = steps.keys.where(entry.checklist.contains).length;
-    final next = steps.entries.where((s) => !entry.checklist.contains(s.key)).firstOrNull?.value;
-    final color = context.look.deadline(days);
-    final screen = MediaQuery.sizeOf(context).width;
-    return SizedBox(
-      width: wide ? screen - 2 * sideMargin(context) : (screen * 0.76).clamp(240, 320),
-      child: Panel(
-        padding: const EdgeInsets.all(14),
-        onTap: () => openPage<void>(context, DetailPage(id: item.id)),
-        child: Row(
-          children: [
-            Semantics(
-              label: daysLeft(days),
-              excludeSemantics: true,
-              child: SizedBox.square(
-                dimension: 62,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CircularProgressIndicator(
-                      value: done / steps.length,
-                      strokeWidth: 5,
-                      strokeCap: StrokeCap.round,
-                      color: context.look.good,
-                      backgroundColor: context.look.line,
+    final next = steps.entries.where((s) => !entry.checklist.contains(s.key)).firstOrNull;
+    return Panel(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      onTap: () => openPage<void>(context, DetailPage(id: item.id)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DeadlineTag(item.deadline, daysUntil(item.deadline, store.now)),
+          const SizedBox(height: 10),
+          Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.text.titleMedium),
+          const SizedBox(height: 14),
+          Semantics(
+            label: '${steps.length} addımdan $done hazırdır',
+            excludeSemantics: true,
+            child: Row(
+              children: [
+                // One part for each step.
+                for (var i = 0; i < steps.length; i++)
+                  Expanded(
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      height: 6,
+                      margin: const EdgeInsets.only(right: 4),
+                      decoration: BoxDecoration(color: i < done ? context.look.good : context.look.line, borderRadius: BorderRadius.circular(3)),
                     ),
-                    Center(
-                      child: MediaQuery.withNoTextScaling(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text('$days', style: context.text.titleLarge!.copyWith(height: 1.05, color: color)),
-                            Text('gün', style: context.text.labelSmall!.copyWith(fontSize: 11, height: 1.1, color: color)),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.text.titleSmall),
-                  const SizedBox(height: 4),
-                  Text(
-                    next == null ? 'Hazırsan, müraciət et' : 'Növbəti: ${next[0].toLowerCase()}${next.substring(1)}',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.text.bodySmall,
                   ),
-                ],
-              ),
+                const SizedBox(width: 8),
+                Text('$done/${steps.length}', style: context.text.labelMedium),
+              ],
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 4),
+          if (next == null)
+            Row(
+              children: [
+                Icon(Icons.check_circle_rounded, color: context.look.good),
+                const SizedBox(width: 12),
+                Expanded(child: Text('Hazırsan', style: context.text.bodyMedium)),
+                Flexible(
+                  child: TextButton(onPressed: () => openPage<void>(context, DetailPage(id: item.id)), child: const Text('Müraciət et')),
+                ),
+              ],
+            )
+          else
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: false,
+              title: Text(next.value, style: context.text.bodyMedium),
+              onChanged: (_) {
+                HapticFeedback.lightImpact();
+                attempt(
+                  context,
+                  () => store.change(
+                    Change.update(Section.saved, item.id, {
+                      'checklist': [...entry.checklist, next.key],
+                    }),
+                  ),
+                );
+              },
+            ),
+        ],
       ),
     );
   }
@@ -300,11 +300,7 @@ class _DaysState extends State<_Days> {
                     style: context.text.bodyMedium,
                   ),
                 ),
-              for (final (i, o) in closing.take(4).indexed)
-                Padding(
-                  padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
-                  child: OpportunityRow(o, key: ValueKey(o.id), showDay: false),
-                ),
+              if (closing.isNotEmpty) OpeningGroup(closing.take(4).toList(), showDeadline: false),
               if (closing.length > 4)
                 TextButton(
                   onPressed: () => Shell.open(context, Shell.list, filters: const Filters()),
@@ -375,46 +371,6 @@ class _DayButton extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Leads to the chat with a question already asked.
-class _AskCard extends StatelessWidget {
-  const _AskCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final store = StoreScope.of(context);
-    void ask(String? question) {
-      store.question = question;
-      Shell.open(context, Shell.chat);
-    }
-
-    return Panel(
-      padding: const EdgeInsets.fromLTRB(16, 14, 12, 10),
-      onTap: () => ask(null),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.auto_awesome_rounded, size: 22, color: context.colors.primary),
-              const SizedBox(width: 10),
-              Expanded(child: Text('AI ilə proqram tap', style: context.text.titleMedium)),
-              Icon(Icons.arrow_forward_rounded, color: context.colors.primary),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final q in suggestions(store.opportunities.where(store.isOpen).toList(), store.now).take(2))
-                ActionChip(label: Text(q), onPressed: () => ask(q)),
-            ],
-          ),
-        ],
       ),
     );
   }

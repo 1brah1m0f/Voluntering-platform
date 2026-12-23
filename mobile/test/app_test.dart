@@ -16,15 +16,20 @@ void main() {
     await open(tester);
     await tester.tab('Fürsətlər');
     expect(find.text('4 açıq fürsət'), findsOneWidget);
+    // One heading for the two that close on the same day.
+    expect(find.text('3 gün qalıb').hitTestable(), findsOneWidget);
+    await tester.touch(find.text('Gənclər mübadiləsi  1'));
+    expect(find.byType(OpeningRow).hitTestable(), findsOneWidget);
+    await tester.touch(find.widgetWithText(FilterChip, 'Gənclər mübadiləsi'));
+    await tester.touch(find.byTooltip('Sırala: Son tarixə görə'));
+    await tester.touch(find.text('Əvvəl yenilər'));
     expect(find.textContaining('26 dekabr, 3 gün qalıb'), findsWidgets);
-    expect(find.text('7 gün içində bağlanır (3)'), findsOneWidget);
-    await tester.touch(find.bySemanticsLabel('Gənclər mübadiləsi, 1 fürsət'));
-    expect(find.byType(OpportunityCard), findsOneWidget);
-    await tester.touch(find.bySemanticsLabel('Gənclər mübadiləsi, 1 fürsət'));
+    await tester.touch(find.byTooltip('Sırala: Əvvəl yenilər'));
+    await tester.touch(find.text('Son tarixə görə'));
 
     await tester.enterText(find.byType(TextField), 'gurcustan');
     await tester.pumpAndSettle();
-    expect(find.byType(OpportunityCard), findsOneWidget);
+    expect(find.byType(OpeningRow), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'zzz');
     await tester.pumpAndSettle();
     await tester.touch(find.text('Filtrləri təmizlə'));
@@ -33,7 +38,7 @@ void main() {
     await tester.touch(find.byTooltip('Filtrlər'));
     await tester.touch(find.widgetWithText(ChoiceChip, 'Gürcüstan'));
     await tester.touch(find.text('1 nəticəyə bax'));
-    expect(find.byType(OpportunityCard), findsOneWidget);
+    expect(find.byType(OpeningRow), findsOneWidget);
     await tester.touch(find.widgetWithText(InputChip, 'Gürcüstan'));
     expect(find.text('4 açıq fürsət'), findsOneWidget);
   });
@@ -75,14 +80,20 @@ void main() {
     expect(find.text('BMT Könüllüləri: tərcümə və redaktə').hitTestable(), findsOneWidget);
     await s.store.save('a');
     await tester.pumpAndSettle();
-    expect(find.text('Növbəti: CV hazırdır'), findsOneWidget);
+    // The next step is ticked right here.
+    await tester.touch(find.text('CV hazırdır'));
+    expect(s.store.saved['a']!.checklist, ['cv']);
+    expect(find.text('Motivasiya məktubu yazılıb'), findsOneWidget);
+    expect(find.text('1/5'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, 3000));
+    await tester.pumpAndSettle();
     await tester.touch(find.bySemanticsLabel('Fürsətlərdə axtar'));
     expect(tester.testTextInput.isVisible, isTrue);
     await tester.tab('Ana səhifə');
     await tester.scrollTo(find.text('Xəritədə axtar'));
     await tester.touch(find.text('Xəritədə axtar'));
     await tester.touch(find.textContaining(', 1 fürsət').hitTestable().first);
-    expect(find.byType(OpportunityCard).hitTestable(), findsOneWidget);
+    expect(find.byType(OpeningRow).hitTestable(), findsOneWidget);
   });
 
   testWidgets('the map: countries, cards and kinds', (tester) async {
@@ -175,6 +186,7 @@ void main() {
     await tester.tab('Fürsətlər');
     await tester.touch(find.text('Rəqəmsal gənclər işi üzrə təlim kursu'));
     expect(find.text('Son tarix 26 dekabr 2026, şənbə'), findsOneWidget);
+    expect(find.text('Proqram 9 gün çəkir'), findsOneWidget);
     expect(find.text('Rəsmi səhifədə müraciət et'), findsOneWidget);
     await tester.touch(find.text('CV hazırdır'));
     expect(s.store.saved['a']!.checklist, ['cv']);
@@ -338,7 +350,8 @@ void main() {
     await tester.menu('Bələdçilər və proqramlar');
     await tester.touch(find.text('Seçiləcək motivasiya məktubu necə yazılır'));
     await tester.scrollTo(find.text('Rəsmi mənbələr'));
-    expect(find.text('Rəsmi mənbələr'), findsOneWidget);
+    await tester.ensureVisible(find.text('Rəsmi mənbələr'));
+    await tester.pumpAndSettle();
     expect(s.store.readGuides, ['motivation-letter']);
     await tester.back();
     await tester.back();
@@ -363,7 +376,7 @@ void main() {
     await tester.fling(find.byType(CustomScrollView), const Offset(0, 400), 1000);
     await tester.pumpAndSettle();
     expect(find.textContaining('Yenilənmədi'), findsOneWidget);
-    expect(find.byType(OpportunityCard), findsWidgets);
+    expect(find.byType(OpeningRow), findsWidgets);
   });
 
   // An overflow fails a widget test by itself, so walking through the pages is the check.
@@ -400,7 +413,7 @@ void main() {
         await tester.tab(tab);
         if (tab != 'Fürsətlər') await scrollThrough();
       }
-      await tester.touch(find.byType(OpportunityCard).hitTestable().first);
+      await tester.touch(find.byType(OpeningRow).hitTestable().first);
       await scrollThrough();
       await tester.back();
       for (final page in ['Xəritə', 'Təqvim', 'Bələdçilər və proqramlar', 'İcma', 'Məktub və yoxlama', 'CV-m', 'Qeydlərim', 'Parametrlər']) {
@@ -425,7 +438,8 @@ void main() {
       await scrollThrough();
       await tester.back();
       await tester.tab('AI çat');
-      await tester.touch(find.text('Xərcləri tam qarşılananlar').hitTestable());
+      await tester.scrollTo(find.text('Xərcləri tam qarşılananlar'));
+      await tester.touch(find.text('Xərcləri tam qarşılananlar'));
       expect(tester.takeException(), isNull);
     });
   }

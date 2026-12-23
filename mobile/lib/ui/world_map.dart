@@ -45,6 +45,7 @@ class WorldMap extends StatelessWidget {
           minZoom: 1.5,
           maxZoom: 7,
           backgroundColor: look.water,
+          backgroundGridOptions: null,
           cameraConstraint: const CameraConstraint.containLatitude(80, -60),
           interactionOptions: InteractionOptions(flags: tap == null ? InteractiveFlag.none : InteractiveFlag.all & ~InteractiveFlag.rotate),
           onTap: tap == null

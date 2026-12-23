@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/backend.dart';
 import '../data/chat.dart';
+import '../data/dates.dart';
 import '../data/model.dart';
 import '../data/store.dart';
 import '../theme.dart';
@@ -117,11 +118,6 @@ class _ChatPageState extends State<ChatPage> {
       _lines = _read();
       _before = const Wish();
       _left = null;
-    }
-    if (widget.about == null && store.question != null && store.tab == 2) {
-      final question = store.question!;
-      store.question = null;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _ask(question));
     }
     final margin = sideMargin(context);
     final next = _lines.isEmpty || _busy ? const <String>[] : _lines.last.next;
@@ -246,15 +242,15 @@ class _Welcome extends StatelessWidget {
     return PageList(
       children: [
         if (about case final o?) ...[
-          OpportunityRow(o),
-          const SizedBox(height: 22),
+          OpportunityCard(o),
+          const SizedBox(height: 24),
           Text('Bu fürsət haqqında nə bilmək istəyirsən?', style: context.text.headlineSmall),
         ] else ...[
           const SizedBox(height: 6),
           Text('Birlikdə proqram tapaq', style: context.text.headlineSmall),
           const SizedBox(height: 6),
           Text(
-            'Ölkəni, mövzunu, ayı və ya yaşını yaz. Cavablar Openly-dəki açıq fürsətlərə əsaslanır.',
+            'Ölkəni, mövzunu, ayı və ya yaşını yaz. Cavablar ${open.length} açıq fürsətə əsaslanır${store.loadedAt == null ? '' : ', siyahı ${formatMoment(store.loadedAt!)} yenilənib'}.',
             style: context.text.bodyMedium!.copyWith(color: context.look.muted),
           ),
         ],
@@ -323,7 +319,7 @@ class _Bubble extends StatelessWidget {
             ),
             child: SelectableText(line.text, style: context.text.bodyMedium!.copyWith(color: mine ? context.colors.onPrimary : null)),
           ),
-          for (final o in openings) Padding(padding: const EdgeInsets.only(top: 8), child: OpportunityRow(o)),
+          if (openings.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: OpeningGroup(openings)),
           if (line.source.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 6, left: 4),

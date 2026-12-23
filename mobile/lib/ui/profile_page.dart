@@ -228,13 +228,13 @@ class _TopState extends State<_Top> {
               child: GestureDetector(
                 onTap: _busy ? null : _photo,
                 child: SizedBox.square(
-                  dimension: 104,
+                  dimension: 96,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
                       // How much of the profile is filled in.
                       SizedBox.square(
-                        dimension: 104,
+                        dimension: 96,
                         child: CircularProgressIndicator(
                           value: _busy ? null : p.percent / 100,
                           strokeWidth: 4,
@@ -243,7 +243,7 @@ class _TopState extends State<_Top> {
                           backgroundColor: Colors.white24,
                         ),
                       ),
-                      Avatar(url: p.avatarUrl, name: p.fullName, size: 90),
+                      Avatar(url: p.avatarUrl, name: p.fullName, size: 82),
                       Align(
                         alignment: Alignment.bottomRight,
                         child: Container(
@@ -355,7 +355,7 @@ class _Part extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 12),
     child: Panel(
-      padding: const EdgeInsets.fromLTRB(16, 4, 6, 16),
+      padding: const EdgeInsets.fromLTRB(16, 4, 4, 16),
       onTap: onEdit,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -519,16 +519,7 @@ class _Travels extends StatelessWidget {
         SizedBox(
           height: 170,
           child: ExcludeSemantics(
-            child: IgnorePointer(
-              child: WorldMap(
-                zoom: 2.2,
-                fills: {
-                  'AZ': sun,
-                  for (final c in countries)
-                    ?codeOf(c): context.colors.primary,
-                },
-              ),
-            ),
+            child: IgnorePointer(child: WorldMap(zoom: 2.2, fills: {'AZ': sun, for (final c in countries) ?codeOf(c): context.colors.primary})),
           ),
         ),
         Padding(

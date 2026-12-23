@@ -115,7 +115,7 @@ class _DetailPageState extends State<DetailPage> {
           const SizedBox(height: 14),
           Text(o.title, style: context.text.headlineSmall),
           const SizedBox(height: 16),
-          _Deadline(o.deadline, days),
+          _KeyFacts(o, days),
           if (saved != null) ...[const SizedBox(height: 12), _MyApplication(key: ValueKey(o.id), item: o, entry: saved)],
           const SizedBox(height: 12),
           _Facts(o),
@@ -123,10 +123,8 @@ class _DetailPageState extends State<DetailPage> {
           if (saved?.status == 'accepted') ...[const SizedBox(height: 12), _Peers(o.id, sharing: saved!.shareContact)],
           if (o.sendingOrg.isNotEmpty) ...[const SizedBox(height: 12), _SendingOrg(o)],
           if (o.description.isNotEmpty) ...[
-            const SizedBox(height: 24),
-            Text('Haqqında', style: context.text.titleLarge),
-            const SizedBox(height: 8),
-            SelectableText(o.description, style: context.text.bodyLarge),
+            const Heading('Haqqında'),
+            _Description(o.description),
           ],
           const Heading('Müraciətə hazırlaş'),
           LinkPanel([
@@ -156,7 +154,7 @@ class _DetailPageState extends State<DetailPage> {
           Questions(scope: 'opportunity:${o.id}'),
           if (similar.isNotEmpty) ...[
             const Heading('Oxşar fürsətlər'),
-            for (final other in similar) Padding(key: ValueKey(other.id), padding: const EdgeInsets.only(bottom: 10), child: OpportunityCard(other)),
+            for (final other in similar) Padding(key: ValueKey(other.id), padding: const EdgeInsets.only(bottom: 12), child: OpportunityCard(other)),
           ],
         ],
       ),
@@ -284,34 +282,103 @@ class _Peers extends StatelessWidget {
   }
 }
 
-class _Deadline extends StatelessWidget {
-  const _Deadline(this.day, this.days);
-  final DateTime day;
+/// What decides first: until when, when, and where.
+class _KeyFacts extends StatelessWidget {
+  const _KeyFacts(this.o, this.days);
+  final Opportunity o;
   final int days;
 
   @override
   Widget build(BuildContext context) {
-    final color = context.look.deadline(days);
-    return DecoratedBox(
-      decoration: BoxDecoration(color: Color.alphaBlend(color.withValues(alpha: 0.1), context.look.card), borderRadius: BorderRadius.circular(16)),
+    final trip = formatRange(o.startDate, o.endDate);
+    final length = o.startDate == null || o.endDate == null ? 0 : daysUntil(o.endDate!, o.startDate!) + 1;
+    Widget tile(Widget child, {Color? color}) => Container(
+      width: 48,
+      height: 48,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color ?? context.look.card,
+        border: color == null ? Border.all(color: context.look.line) : null,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: MediaQuery.withNoTextScaling(child: child),
+    );
+    Widget fact(Widget tile, String title, String text) => MergeSemantics(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.only(top: 14),
         child: Row(
           children: [
-            Icon(Icons.event_rounded, color: color),
-            const SizedBox(width: 12),
+            ExcludeSemantics(child: tile),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(daysLeft(days), style: context.text.titleMedium!.copyWith(color: color)),
-                  Text('Son tarix ${formatDate(day)}, ${weekday(day)}', style: context.text.bodyMedium),
+                  Text(title, style: context.text.titleMedium),
+                  Text(text, style: context.text.bodySmall),
                 ],
               ),
             ),
           ],
         ),
       ),
+    );
+    final near = days >= 0 && days <= 7;
+    final ink = near ? const Color(0xFF1A1A1A) : context.colors.onSurface;
+    return Column(
+      children: [
+        fact(
+          tile(
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text('${o.deadline.day}', style: context.text.titleLarge!.copyWith(height: 1.05, color: ink)),
+                Text(monthName(o.deadline).substring(0, 3), style: context.text.labelSmall!.copyWith(height: 1.2, color: ink)),
+              ],
+            ),
+            color: near ? sun : null,
+          ),
+          daysLeft(days),
+          'Son tarix ${formatDate(o.deadline)}, ${weekday(o.deadline)}',
+        ),
+        if (trip.isNotEmpty) fact(tile(Icon(Icons.date_range_outlined, color: context.look.muted)), trip, length > 1 ? 'Proqram $length gün çəkir' : 'Proqramın tarixi'),
+        if (o.place.isNotEmpty)
+          fact(
+            tile(
+              o.isOnline || Content.all.places[o.country] == null
+                  ? Icon(o.isOnline ? Icons.wifi_rounded : Icons.place_outlined, color: context.look.muted)
+                  : Text(Content.all.places[o.country]!.flag, style: const TextStyle(fontSize: 24)),
+            ),
+            o.isOnline || o.city.isEmpty ? o.place : o.city,
+            o.isOnline ? 'Evdən qoşulursan' : (o.city.isEmpty ? 'Keçirildiyi ölkə' : o.country),
+          ),
+      ],
+    );
+  }
+}
+
+/// The first lines, and the rest when asked for.
+class _Description extends StatefulWidget {
+  const _Description(this.text);
+  final String text;
+
+  @override
+  State<_Description> createState() => _DescriptionState();
+}
+
+class _DescriptionState extends State<_Description> {
+  static const _short = 420;
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final long = widget.text.length > _short * 1.3;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SelectableText(!long || _all ? widget.text : '${widget.text.substring(0, widget.text.lastIndexOf(' ', _short))}…', style: context.text.bodyLarge),
+        if (long && !_all) TextButton(style: flatButton, onPressed: () => setState(() => _all = true), child: const Text('Davamını oxu')),
+      ],
     );
   }
 }
@@ -323,8 +390,6 @@ class _Facts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = [
-      (Icons.place_rounded, 'Yer', o.place),
-      (Icons.date_range_rounded, 'Tarixlər', formatRange(o.startDate, o.endDate)),
       (kindLook(context, o.kind).$2, 'Növ', kinds[o.kind]!),
       (Icons.payments_rounded, 'Xərclər', costNames[o.costs]!),
       if (o.ages case (final min, final max)) (Icons.cake_rounded, 'Yaş', max == null ? 'Adətən $min+' : 'Adətən $min–$max'),

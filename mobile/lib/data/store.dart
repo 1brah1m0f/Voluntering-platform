@@ -47,9 +47,6 @@ class Store extends ChangeNotifier {
   /// The list opens with its search box ready to type in.
   bool startSearch = false;
 
-  /// What the chat is asked as soon as it opens.
-  String? question;
-
   /// The open tab of the first screen, and the filters of the list, so other pages can lead to them.
   int tab = 0;
   Filters filters = const Filters();

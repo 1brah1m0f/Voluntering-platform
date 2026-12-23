@@ -21,10 +21,13 @@ const unnumbered = { Kosovo: 'XK', 'N. Cyprus': 'CY', Somaliland: 'SO' };
 const inCrimea = ([[x, y]]) => x > 32 && x < 37 && y > 44 && y < 46.5;
 const topology = JSON.parse(readFileSync(join(process.cwd(), 'node_modules/world-atlas/countries-50m.json'), 'utf8'));
 const features = [];
+// The shapes go around the globe without a cut. Lands that cross the date line (Chukotka, Fiji) go on past 180°.
+const uncut = (ring) => (ring.some(([x], i) => i && Math.abs(x - ring[i - 1][0]) > 180) ? ring.map(([x, y]) => [x < 0 ? x + 360 : x, y]) : ring);
 for (const { id, properties, geometry } of topojson.feature(topology, topology.objects.countries).features) {
   const country = iso.numericToAlpha2(id) ?? unnumbered[properties.name];
   if (!country || country === 'AQ') continue;
-  for (const coordinates of geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates) {
+  for (const rings of geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates) {
+    const coordinates = rings.map(uncut);
     const code = country === 'RU' && inCrimea(coordinates[0]) ? 'UA' : country;
     features.push({ type: 'Feature', properties: { code }, geometry: { type: 'Polygon', coordinates } });
   }

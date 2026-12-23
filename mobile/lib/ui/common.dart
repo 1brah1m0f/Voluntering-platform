@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -116,7 +117,10 @@ class SaveButton extends StatelessWidget {
     return IconButton(
       tooltip: saved ? 'Siyahıdan çıxar' : 'Siyahıma əlavə et',
       isSelected: saved,
-      onPressed: () => saved ? removeFromList(context, id) : saveToList(context, id),
+      onPressed: () {
+        HapticFeedback.lightImpact();
+        saved ? removeFromList(context, id) : saveToList(context, id);
+      },
       icon: AnimatedSwitcher(
         duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 220),
         switchInCurve: Curves.easeOutBack,
@@ -241,7 +245,7 @@ class PageList extends StatelessWidget {
 
 /// Cards side by side that go on past the edge of the screen, all as tall as the tallest.
 class Strip extends StatelessWidget {
-  const Strip({super.key, required this.children, this.gap = 10});
+  const Strip({super.key, required this.children, this.gap = 12});
   final List<Widget> children;
   final double gap;
 
@@ -260,9 +264,9 @@ class Strip extends StatelessWidget {
   );
 }
 
-/// Heading of a part of a page, with an optional link on the right.
+/// Heading of a part of a page, with an optional link at the other end.
 class Heading extends StatelessWidget {
-  const Heading(this.title, {super.key, this.link, this.onLink, this.top = 26});
+  const Heading(this.title, {super.key, this.link, this.onLink, this.top = 32});
   final String title;
   final String? link;
   final VoidCallback? onLink;
@@ -270,16 +274,22 @@ class Heading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(top: top, bottom: link == null ? 10 : 2),
+    // The link brings its own height.
+    padding: EdgeInsets.only(top: link == null ? top : top - 12, bottom: link == null ? 12 : 0),
     child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Expanded(
-          flex: 2,
+        Flexible(
           child: Semantics(header: true, child: Text(title, style: context.text.titleLarge)),
         ),
         if (link != null)
-          Flexible(
-            child: TextButton(onPressed: onLink, child: Text(link!)),
+          TextButton(
+            style: TextButton.styleFrom(padding: const EdgeInsets.only(left: 12), minimumSize: const Size(48, 48)),
+            onPressed: onLink,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [Text(link!, style: context.text.labelMedium!.copyWith(color: context.colors.primary)), const Icon(Icons.chevron_right_rounded, size: 20)],
+            ),
           ),
       ],
     ),

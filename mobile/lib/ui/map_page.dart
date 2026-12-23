@@ -113,10 +113,7 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
               controller: _map,
               center: _start.$1,
               zoom: _start.$2,
-              fills: {
-                for (final c in countries)
-                  ?codeOf(c): c == _chosen ? sun : countryColor(context, places[c]!.length),
-              },
+              fills: {for (final c in countries) ?codeOf(c): c == _chosen ? sun : countryColor(context, places[c]!.length)},
               markers: [
                 for (final c in [...countries.where((c) => c != _chosen), if (countries.contains(_chosen)) _chosen!])
                   if (Content.all.places[c] case final place?)
@@ -234,7 +231,7 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
       children: [
         Text(country.isEmpty ? 'Onlayn' : '${Content.all.places[country]?.flag ?? ''} $country'.trim(), style: context.text.titleLarge),
         const SizedBox(height: 12),
-        for (final o in items) Padding(padding: const EdgeInsets.only(bottom: 10), child: OpportunityCard(o)),
+        for (final o in items) Padding(padding: const EdgeInsets.only(bottom: 12), child: OpportunityCard(o)),
       ],
     ),
   );
@@ -329,15 +326,12 @@ class MapCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(
-                height: 190,
+                height: 168,
                 child: IgnorePointer(
                   child: WorldMap(
                     center: const LatLng(47, 23),
                     zoom: 2.6,
-                    fills: {
-                      for (final MapEntry(key: c, value: list) in places.entries)
-                        ?codeOf(c): countryColor(context, list.length),
-                    },
+                    fills: {for (final MapEntry(key: c, value: list) in places.entries) ?codeOf(c): countryColor(context, list.length)},
                     markers: [
                       for (final MapEntry(key: c, value: list) in places.entries.take(8))
                         if (Content.all.places[c] case final place?)
@@ -360,7 +354,7 @@ class MapCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('Xəritədə axtar', style: context.text.titleMedium),
-                          Text('${places.length} ölkədə $count fürsət', style: context.text.bodySmall),
+                          Text('${places.length} ölkədə $count açıq fürsət', style: context.text.bodySmall),
                         ],
                       ),
                     ),
