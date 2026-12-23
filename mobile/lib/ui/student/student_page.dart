@@ -136,10 +136,10 @@ class _Roadmap extends StatelessWidget {
                 Text(s.text, style: context.text.bodyMedium),
                 if (hint != null && !done) ...[const SizedBox(height: 4), Text(hint, style: context.text.bodySmall)],
                 if (tab != null)
-                  TextButton(style: TextButton.styleFrom(padding: EdgeInsets.zero), onPressed: () => onTab(tab), child: const Text('Aç'))
+                  TextButton(style: flatButton, onPressed: () => onTab(tab), child: const Text('Aç'))
                 else if (s.id == 'visa')
                   TextButton(
-                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                    style: flatButton,
                     onPressed: () => openPage<void>(context, GuidePage(Content.all.guide('visa-documents')!)),
                     child: const Text('Bələdçini aç'),
                   )

@@ -96,7 +96,7 @@ class _Question extends StatelessWidget {
           ],
           Row(
             children: [
-              TextButton(style: TextButton.styleFrom(padding: EdgeInsets.zero), onPressed: () => _answer(context), child: const Text('Cavab yaz')),
+              TextButton(style: flatButton, onPressed: () => _answer(context), child: const Text('Cavab yaz')),
               const Spacer(),
               TextButton.icon(
                 onPressed: () async {

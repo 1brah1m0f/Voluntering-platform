@@ -120,6 +120,8 @@ void main() {
           await shoot(tester, '${i + 5}-page-$t');
           await press(find.byType(BackButton));
         }
+        await tester.drag(find.byType(ListView).hitTestable().first, const Offset(0, 2000));
+        await tester.pumpAndSettle();
         await press(find.text('Aysel Məmmədova'));
         await shoot(tester, 'x-profile-$t');
       });

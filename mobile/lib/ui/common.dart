@@ -12,6 +12,9 @@ import '../theme.dart';
 /// Side margin that keeps the content readable on tablets and in landscape.
 double sideMargin(BuildContext context, {double width = 720}) => max(16, (MediaQuery.sizeOf(context).width - width) / 2);
 
+/// For text buttons that start where the text above them starts.
+final flatButton = TextButton.styleFrom(padding: EdgeInsets.zero, alignment: Alignment.centerLeft);
+
 void showMessage(BuildContext context, String text, {SnackBarAction? action}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
@@ -282,7 +285,7 @@ class Notice extends StatelessWidget {
                   Text(text, style: context.text.bodyMedium),
                   if (button != null)
                     TextButton(
-                      style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                      style: flatButton,
                       onPressed: onPressed,
                       child: Text(button!),
                     ),

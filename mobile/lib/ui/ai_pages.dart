@@ -546,8 +546,8 @@ class AiPage extends StatelessWidget {
                   child: Wrap(
                     spacing: 12,
                     children: [
-                      TextButton(style: TextButton.styleFrom(padding: EdgeInsets.zero), onPressed: () => openPage<void>(context, LetterPage(o)), child: const Text('Məktub yaz')),
-                      TextButton(style: TextButton.styleFrom(padding: EdgeInsets.zero), onPressed: () => openPage<void>(context, ReviewPage(o)), child: const Text('Yoxlat')),
+                      TextButton(style: flatButton, onPressed: () => openPage<void>(context, LetterPage(o)), child: const Text('Məktub yaz')),
+                      TextButton(style: flatButton, onPressed: () => openPage<void>(context, ReviewPage(o)), child: const Text('Yoxlat')),
                     ],
                   ),
                 ),
@@ -622,7 +622,7 @@ class _AnswersState extends State<_Answers> {
                       Text(a.answer, style: context.text.bodyMedium),
                       if (a.page != null)
                         TextButton(
-                          style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                          style: flatButton,
                           onPressed: () => openSitePage(context, a.page!),
                           child: Text(a.pageLabel!),
                         ),

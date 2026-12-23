@@ -203,7 +203,7 @@ class _AskModeState extends State<_AskMode> with AiCalls {
               SelectableText('${a['answer'] ?? ''}', style: context.text.bodyMedium),
               for (final r in maps(a['related']))
                 if (_target(context, '${r['kind']}', r['id']) case final t?)
-                  TextButton(style: TextButton.styleFrom(padding: EdgeInsets.zero), onPressed: t.open, child: Text(t.name)),
+                  TextButton(style: flatButton, onPressed: t.open, child: Text(t.name)),
             ],
           ),
         ),
@@ -226,7 +226,7 @@ class _AskModeState extends State<_AskMode> with AiCalls {
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton(
-            style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: Alignment.centerLeft),
+            style: flatButton,
             onPressed: aiBusy ? null : () => setState(() => _question.text = example),
             child: Text(example),
           ),

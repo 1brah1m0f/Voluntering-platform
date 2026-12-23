@@ -191,12 +191,12 @@ class _FormState extends State<_Form> with AutomaticKeepAliveClientMixin {
                           spacing: 16,
                           children: [
                             TextButton(
-                              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                              style: flatButton,
                               onPressed: _photoBusy ? null : _photo,
                               child: Text(_photoBusy ? 'Yüklənir…' : (p.avatarUrl.isEmpty ? 'Şəkil əlavə et' : 'Şəkli dəyiş')),
                             ),
                             if (p.avatarUrl.isNotEmpty && !_photoBusy)
-                              TextButton(style: TextButton.styleFrom(padding: EdgeInsets.zero), onPressed: _removePhoto, child: const Text('Sil')),
+                              TextButton(style: flatButton, onPressed: _removePhoto, child: const Text('Sil')),
                           ],
                         ),
                       ],

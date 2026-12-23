@@ -304,7 +304,7 @@ class _UniversityListState extends State<UniversityList> with AutomaticKeepAlive
                                 ],
                               ),
                               TextButton.icon(
-                                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                                style: flatButton,
                                 onPressed: () {
                                   if (!_compare.contains(u.id) && _compare.length == 3) return showMessage(context, 'Ən çox 3 universitet müqayisə etmək olar.');
                                   setState(() => _compare.contains(u.id) ? _compare.remove(u.id) : _compare.add(u.id));

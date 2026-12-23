@@ -150,7 +150,7 @@ class _PeopleState extends State<_People> {
           else if (_me != null)
             Align(
               alignment: Alignment.centerLeft,
-              child: TextButton(style: TextButton.styleFrom(padding: EdgeInsets.zero), onPressed: _edit, child: const Text('İcma profilini redaktə et')),
+              child: TextButton(style: flatButton, onPressed: _edit, child: const Text('İcma profilini redaktə et')),
             ),
           const SizedBox(height: 10),
           TextField(

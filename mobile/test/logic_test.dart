@@ -190,7 +190,9 @@ void main() {
 
       await s.backend.signOut();
       await pumpEventQueue();
-      expect((s.store.saved, s.store.notes, s.store.profile), (isEmpty, isEmpty, isNull));
+      expect(s.store.saved, isEmpty);
+      expect(s.store.notes, isEmpty);
+      expect(s.store.profile, isNull);
       expect((await setUpStore(phone: phone)).store.saved, isEmpty);
     });
 
@@ -254,7 +256,8 @@ void main() {
       expect(FileStore(folder).read('u1/saved'), [3]);
       store.clear('u1/');
       await Future<void>.delayed(const Duration(milliseconds: 200));
-      expect((FileStore(folder).read('u1/saved'), FileStore(folder).read('guest/saved')), (null, [2]));
+      expect(FileStore(folder).read('u1/saved'), isNull);
+      expect(FileStore(folder).read('guest/saved'), [2]);
       folder.deleteSync(recursive: true);
     });
   });

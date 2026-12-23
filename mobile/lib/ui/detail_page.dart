@@ -498,7 +498,7 @@ class _SendingOrg extends StatelessWidget {
             link == null
                 ? Padding(padding: const EdgeInsets.only(top: 6), child: SelectableText(o.sendingOrgContact, style: context.text.titleSmall))
                 : TextButton(
-                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                    style: flatButton,
                     onPressed: () => openLink(context, link),
                     child: Text(o.sendingOrgContact),
                   ),
