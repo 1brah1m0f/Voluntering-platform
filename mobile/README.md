@@ -1,13 +1,17 @@
 # Openly for Android
 
-A native app written in Flutter. It uses the site's database and accounts, and shows nothing of the
-site itself: the list of openings, the person's own list with statuses and notes, sign-in, and
-deadline reminders that the phone itself sends.
+A native app written in Flutter with everything the site has for its users: openings with search,
+map and calendar, the person's list with steps, notes and letters, the AI assistant, CV, community,
+questions, guides, profile, and the student section. Only the admin pages stay on the site.
 
-- Without internet it opens with the last list it got.
-- Without an account the saved list stays on the phone; signing in moves it to the account.
-- Names of kinds, topics and programmes repeat `src/app/taxonomy.ts` and `src/lib/programs.ts`.
-  Change them in both places (`lib/model.dart` here).
+- It uses the site's database and accounts. `lib/data/section.dart` lists the tables.
+- Everything shown is kept on the phone (`lib/data/store.dart`). Changes made without internet are
+  shown at once and wait in a queue until the server can be reached.
+- Without an account the list, notes and letters stay on the phone; signing in moves them.
+- Reminders before a deadline are sent by the phone itself.
+- Guides, programmes, the roadmap and ready answers are copied from the site:
+  `node mobile/tool/content.mjs` after changing them there. Names of kinds and topics repeat
+  `src/app/taxonomy.ts` in `lib/data/model.dart`.
 
 ## Run it
 

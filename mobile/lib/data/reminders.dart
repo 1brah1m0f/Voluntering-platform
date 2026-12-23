@@ -35,8 +35,7 @@ abstract class Reminders {
 class PhoneReminders implements Reminders {
   final _plugin = FlutterLocalNotificationsPlugin();
 
-  AndroidFlutterLocalNotificationsPlugin? get _android =>
-      _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
 
   @override
   Future<void> start(void Function(String id) onOpen) async {

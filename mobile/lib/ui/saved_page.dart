@@ -1,17 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../filters.dart';
-import '../model.dart';
-import '../store.dart';
+import '../data/filters.dart';
+import '../data/model.dart';
+import '../data/person.dart';
+import '../data/store.dart';
 import '../theme.dart';
 import 'auth_page.dart';
 import 'common.dart';
 import 'opportunity_card.dart';
+import 'shell.dart';
 
 /// The person's own list, with the state of each application.
 class SavedPage extends StatefulWidget {
-  const SavedPage({super.key, required this.onBrowse});
-  final VoidCallback onBrowse;
+  const SavedPage({super.key});
 
   @override
   State<SavedPage> createState() => _SavedPageState();
@@ -39,13 +40,14 @@ class _SavedPageState extends State<SavedPage> {
           padding: EdgeInsets.fromLTRB(margin, 14, margin, 24),
           children: [
             if (!store.signedIn && mine.isNotEmpty) ...[const _OnlyHere(), const SizedBox(height: 14)],
+            if (store.waiting > 0) ...[const WaitingNote(), const SizedBox(height: 14)],
             if (mine.isEmpty)
               EmptyNote(
                 icon: Icons.bookmark_border_rounded,
                 title: 'Siyahın boşdur',
                 text: 'Bəyəndiyin fürsəti saxla, son tarixini xatırladaq.',
                 button: 'Fürsətlərə bax',
-                onPressed: widget.onBrowse,
+                onPressed: () => Shell.open(context, Shell.list),
               )
             else ...[
               Wrap(
@@ -53,8 +55,7 @@ class _SavedPageState extends State<SavedPage> {
                 children: [
                   ChoiceChip(label: Text('Hamısı ${mine.length}'), selected: status == null, onSelected: (_) => setState(() => _status = null)),
                   for (final MapEntry(key: id, value: name) in statuses.entries)
-                    if (count(id) > 0)
-                      ChoiceChip(label: Text('$name ${count(id)}'), selected: status == id, onSelected: (_) => setState(() => _status = id)),
+                    if (count(id) > 0) ChoiceChip(label: Text('$name ${count(id)}'), selected: status == id, onSelected: (_) => setState(() => _status = id)),
                 ],
               ),
               const SizedBox(height: 10),
@@ -62,7 +63,11 @@ class _SavedPageState extends State<SavedPage> {
                 Padding(
                   key: ValueKey(o.id),
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: OpportunityCard(o, showDeadline: true, footer: _Footer(id: o.id, entry: store.saved[o.id]!)),
+                  child: OpportunityCard(
+                    o,
+                    showDeadline: true,
+                    footer: _Footer(item: o, entry: store.saved[o.id]!),
+                  ),
                 ),
             ],
           ],
@@ -73,32 +78,38 @@ class _SavedPageState extends State<SavedPage> {
 }
 
 class _Footer extends StatelessWidget {
-  const _Footer({required this.id, required this.entry});
-  final String id;
+  const _Footer({required this.item, required this.entry});
+  final Opportunity item;
   final SavedEntry entry;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        PopupMenuButton<String>(
-          tooltip: 'Statusu dəyiş',
-          initialValue: entry.status,
-          onSelected: (status) => attempt(context, () => StoreScope.read(context).setStatus(id, status)),
-          itemBuilder: (_) => [
-            for (final MapEntry(key: id, value: name) in statuses.entries) PopupMenuItem(value: id, child: Text(name)),
+  Widget build(BuildContext context) {
+    final steps = checklistFor(item, accepted: false);
+    final done = steps.keys.where(entry.checklist.contains).length;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (entry.status == 'saved') ...[
+            Text('Hazırlıq: ${steps.length} addımdan $done hazırdır', style: context.text.bodySmall),
+            const SizedBox(height: 10),
           ],
-          child: _StatusLabel(entry.status),
-        ),
-        if (entry.note.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Text(entry.note, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.text.bodySmall),
+          PopupMenuButton<String>(
+            tooltip: 'Statusu dəyiş',
+            initialValue: entry.status,
+            onSelected: (status) => attempt(context, () => StoreScope.read(context).setStatus(item.id, status)),
+            itemBuilder: (_) => [for (final MapEntry(key: id, value: name) in statuses.entries) PopupMenuItem(value: id, child: Text(name))],
+            child: _StatusLabel(entry.status),
+          ),
+          if (entry.note.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(entry.note, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.text.bodySmall),
+          ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 class _StatusLabel extends StatelessWidget {
@@ -117,14 +128,13 @@ class _StatusLabel extends StatelessWidget {
       // The whole height a finger needs.
       constraints: const BoxConstraints(minHeight: 48),
       padding: const EdgeInsets.only(left: 14, right: 8),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(color.withValues(alpha: 0.08), context.look.card),
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: BoxDecoration(color: Color.alphaBlend(color.withValues(alpha: 0.08), context.look.card), borderRadius: BorderRadius.circular(12)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(statuses[status]!, style: context.text.labelMedium!.copyWith(color: color)),
+          Flexible(
+            child: Text(statuses[status]!, style: context.text.labelMedium!.copyWith(color: color)),
+          ),
           const SizedBox(width: 4),
           Icon(Icons.expand_more_rounded, size: 20, color: color),
         ],

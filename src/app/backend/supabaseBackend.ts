@@ -516,11 +516,13 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     async saveLetter(opportunityId, content) {
       const id = await uid();
       if (!id) throw new BackendError('not_allowed');
-      const { data, error } = await sb
-        .from('letters')
-        .upsert({ user_id: id, opportunity_id: opportunityId, content, updated_at: new Date().toISOString() })
-        .select('content, updated_at')
-        .single();
+      // Update first, then insert: an upsert would need permission to change every column it names,
+      // and users may only change `content` (supabase/app.sql). A trigger sets updated_at.
+      const cols = 'content, updated_at';
+      const updated = await sb.from('letters').update({ content }).eq('opportunity_id', opportunityId).select(cols).maybeSingle();
+      if (updated.error) throw dbError(updated.error);
+      if (updated.data) return updated.data as SavedLetter;
+      const { data, error } = await sb.from('letters').insert({ opportunity_id: opportunityId, content }).select(cols).single();
       if (error) throw dbError(error);
       return data as SavedLetter;
     },

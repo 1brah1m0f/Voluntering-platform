@@ -1,12 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../backend.dart';
-import '../store.dart';
+import '../data/backend.dart';
+import '../data/store.dart';
 import '../theme.dart';
 import 'common.dart';
 
-Future<void> openAuth(BuildContext context) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => const AuthPage()));
+Future<void> openAuth(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => const AuthPage()));
 
 final _emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
 
@@ -27,6 +26,9 @@ class _AuthPageState extends State<AuthPage> {
   final _password = TextEditingController();
   late final Store _store = StoreScope.read(context);
   bool _register = false;
+
+  /// A student account starts with scholarships and universities abroad.
+  bool _student = false;
   bool _showPassword = false;
   bool _busy = false;
   String? _error;
@@ -69,7 +71,7 @@ class _AuthPageState extends State<AuthPage> {
     await _run(() async {
       final email = _email.text.trim();
       if (!_register) return _store.backend.signIn(email, _password.text);
-      final signedIn = await _store.backend.signUp(_name.text.trim(), email, _password.text);
+      final signedIn = await _store.backend.signUp(_name.text.trim(), email, _password.text, student: _student);
       if (!signedIn && mounted) setState(() => _confirm = email);
     });
   }
@@ -121,8 +123,31 @@ class _AuthPageState extends State<AuthPage> {
                       style: context.text.bodyMedium!.copyWith(color: context.look.muted),
                     ),
                     const SizedBox(height: 24),
+                    if (_register) ...[
+                      SegmentedButton<bool>(
+                        showSelectedIcon: false,
+                        segments: const [
+                          ButtonSegment(value: false, label: Text('Könüllülük')),
+                          ButtonSegment(value: true, label: Text('Xaricdə təhsil')),
+                        ],
+                        selected: {_student},
+                        onSelectionChanged: (s) => setState(() => _student = s.first),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _student ? 'Tələbə hesabı: təqaüdlər, universitetlər, yol xəritəsi və şəxsi plan.' : 'Adi hesab: könüllülük, mübadilə və təlimlər.',
+                        style: context.text.bodySmall,
+                      ),
+                      const SizedBox(height: 18),
+                    ],
                     OutlinedButton.icon(
-                      onPressed: _busy ? null : () => _run(_store.backend.signInWithGoogle),
+                      onPressed: _busy
+                          ? null
+                          : () {
+                              // The server changes only accounts that were just created.
+                              _store.claimStudent = _register && _student;
+                              _run(_store.backend.signInWithGoogle);
+                            },
                       icon: Image.asset('assets/brand/google.png', width: 20, height: 20, excludeFromSemantics: true),
                       label: const Text('Google ilə davam et'),
                     ),
@@ -139,7 +164,7 @@ class _AuthPageState extends State<AuthPage> {
                     ),
                     const SizedBox(height: 14),
                     if (_register) ...[
-                      _Labelled(
+                      Labelled(
                         'Ad Soyad',
                         TextFormField(
                           controller: _name,
@@ -153,7 +178,7 @@ class _AuthPageState extends State<AuthPage> {
                       ),
                       const SizedBox(height: 16),
                     ],
-                    _Labelled(
+                    Labelled(
                       'E-poçt',
                       TextFormField(
                         controller: _email,
@@ -164,7 +189,7 @@ class _AuthPageState extends State<AuthPage> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    _Labelled(
+                    Labelled(
                       'Şifrə',
                       TextFormField(
                         controller: _password,
@@ -219,20 +244,6 @@ class _AuthPageState extends State<AuthPage> {
   );
 }
 
-class _Labelled extends StatelessWidget {
-  const _Labelled(this.label, this.field);
-  final String label;
-  final Widget field;
-
-  @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [Text(label, style: context.text.titleSmall), const SizedBox(height: 6), field],
-    ),
-  );
-}
-
 /// The link in the e-mail opens the site, where the new password is chosen.
 class _ResetDialog extends StatefulWidget {
   const _ResetDialog({required this.email, required this.send});
@@ -276,7 +287,10 @@ class _ResetDialogState extends State<_ResetDialog> {
   Widget build(BuildContext context) => AlertDialog(
     title: Text(_sent ? 'E-poçtuna bax' : 'Şifrəni bərpa et', style: context.text.titleLarge),
     content: _sent
-        ? Text('${_email.text.trim()} ünvanında hesab varsa, yeni şifrə üçün link göndərdik. Şifrəni saytda təyin et, sonra bura qayıt.', style: context.text.bodyMedium)
+        ? Text(
+            '${_email.text.trim()} ünvanında hesab varsa, yeni şifrə üçün link göndərdik. Şifrəni saytda təyin et, sonra bura qayıt.',
+            style: context.text.bodyMedium,
+          )
         : Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

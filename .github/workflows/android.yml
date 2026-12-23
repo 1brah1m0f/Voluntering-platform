@@ -5,7 +5,7 @@ on:
   push:
     branches: ['**']
     tags: ['android-v*']
-    paths: ['mobile/**', '.github/workflows/android.yml']
+    paths: ['mobile/**', 'src/content/**', 'src/app/student/roadmap.ts', 'src/app/chat/answers.ts', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,11 +29,12 @@ jobs:
           git clone -q --depth 1 -b "$FLUTTER_TAG" https://github.com/flutter/flutter "$HOME/flutter"
           [ "$(git -C "$HOME/flutter" rev-parse HEAD)" = "$FLUTTER_COMMIT" ]
           echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
-          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
           "$HOME/flutter/bin/flutter" --disable-analytics > /dev/null
 
       - name: Check
         run: |
+          node --experimental-strip-types --no-warnings tool/content.mjs --check
           flutter pub get
           flutter analyze
           flutter test

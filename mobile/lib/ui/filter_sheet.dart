@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../filters.dart';
-import '../model.dart';
-import '../store.dart';
+import '../data/filters.dart';
+import '../data/model.dart';
+import '../data/store.dart';
 import '../theme.dart';
 
 /// All filters. Returns the chosen ones, or null when the sheet is swiped away.
@@ -46,10 +46,36 @@ class _FilterSheetState extends State<_FilterSheet> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             children: [
               Text('Filtrlər', style: context.text.titleLarge),
-              _group('Növ', {for (final k in kinds.entries) if (presentKinds.contains(k.key) || _f.kind == k.key) k.key: k.value}, _f.kind, (v) => _f.copyWith(kind: () => v)),
-              _group('Ölkə', {for (final c in countries) c: c, if (_f.country != null) _f.country!: _f.country!}, _f.country, (v) => _f.copyWith(country: () => v)),
-              _group('Mövzu', {for (final t in topics.entries) if (presentTopics.contains(t.key) || _f.topic == t.key) t.key: t.value}, _f.topic, (v) => _f.copyWith(topic: () => v)),
-              _group('Proqram', {for (final p in programs) p: p, if (_f.program != null) _f.program!: _f.program!}, _f.program, (v) => _f.copyWith(program: () => v)),
+              _group(
+                'Növ',
+                {
+                  for (final k in kinds.entries)
+                    if (presentKinds.contains(k.key) || _f.kind == k.key) k.key: k.value,
+                },
+                _f.kind,
+                (v) => _f.copyWith(kind: () => v),
+              ),
+              _group(
+                'Ölkə',
+                {for (final c in countries) c: c, if (_f.country != null) _f.country!: _f.country!},
+                _f.country,
+                (v) => _f.copyWith(country: () => v),
+              ),
+              _group(
+                'Mövzu',
+                {
+                  for (final t in topics.entries)
+                    if (presentTopics.contains(t.key) || _f.topic == t.key) t.key: t.value,
+                },
+                _f.topic,
+                (v) => _f.copyWith(topic: () => v),
+              ),
+              _group(
+                'Proqram',
+                {for (final p in programs) p: p, if (_f.program != null) _f.program!: _f.program!},
+                _f.program,
+                (v) => _f.copyWith(program: () => v),
+              ),
               const SizedBox(height: 12),
               _toggle('Xərclər tam qarşılanır', _f.funded, (on) => _f.copyWith(funded: on)),
               _toggle('7 gün içində bağlanır', _f.soon, (on) => _f.copyWith(soon: on)),
@@ -69,10 +95,7 @@ class _FilterSheetState extends State<_FilterSheet> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: FilledButton(
-                  onPressed: () => Navigator.pop(context, _f),
-                  child: Text(count == 0 ? 'Nəticə yoxdur' : '$count nəticəyə bax'),
-                ),
+                child: FilledButton(onPressed: () => Navigator.pop(context, _f), child: Text(count == 0 ? 'Nəticə yoxdur' : '$count nəticəyə bax')),
               ),
             ],
           ),
@@ -94,11 +117,7 @@ class _FilterSheetState extends State<_FilterSheet> {
             spacing: 8,
             children: [
               for (final MapEntry(key: id, value: name) in options.entries)
-                ChoiceChip(
-                  label: Text(name),
-                  selected: chosen == id,
-                  onSelected: (on) => setState(() => _f = change(on ? id : null)),
-                ),
+                ChoiceChip(label: Text(name), selected: chosen == id, onSelected: (on) => setState(() => _f = change(on ? id : null))),
             ],
           ),
         ],

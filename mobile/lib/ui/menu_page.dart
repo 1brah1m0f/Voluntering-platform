@@ -1,0 +1,242 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../data/config.dart';
+import '../data/store.dart';
+import '../theme.dart';
+import 'ai_pages.dart';
+import 'auth_page.dart';
+import 'calendar_page.dart';
+import 'common.dart';
+import 'community_page.dart';
+import 'cv_page.dart';
+import 'learn_pages.dart';
+import 'map_page.dart';
+import 'notes_page.dart';
+import 'profile_page.dart';
+import 'student/student_page.dart';
+
+/// Everything that has no tab of its own.
+class MenuPage extends StatelessWidget {
+  const MenuPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final store = StoreScope.of(context);
+    final profile = store.profile;
+    void go(Widget page) => openPage<void>(context, page);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Menyu')),
+      body: PageList(
+        children: [
+          if (!store.signedIn)
+            Panel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Hesabına daxil ol', style: context.text.titleMedium),
+                  const SizedBox(height: 4),
+                  Text('Siyahın və qeydlərin telefonda da, saytda da eyni olsun.', style: context.text.bodyMedium!.copyWith(color: context.look.muted)),
+                  const SizedBox(height: 14),
+                  FilledButton(onPressed: () => openAuth(context), child: const Text('Daxil ol və ya hesab yarat')),
+                ],
+              ),
+            )
+          else
+            Panel(
+              onTap: () => go(const ProfilePage()),
+              child: Row(
+                children: [
+                  Avatar(url: profile?.avatarUrl ?? '', name: profile?.fullName ?? '', size: 56),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text((profile?.fullName ?? '').isEmpty ? store.backend.email : profile!.fullName, style: context.text.titleMedium),
+                        Text(profile == null ? 'Profil' : 'Profil ${profile.percent}% hazırdır', style: context.text.bodySmall),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right_rounded, color: context.look.muted),
+                ],
+              ),
+            ),
+          if (store.waiting > 0) ...[const SizedBox(height: 14), const WaitingNote()],
+          const Heading('Kəşf et', top: 20),
+          LinkPanel([
+            LinkRow(icon: Icons.map_rounded, title: 'Xəritə', onTap: () => go(const MapPage())),
+            LinkRow(icon: Icons.calendar_month_rounded, title: 'Təqvim', onTap: () => go(const CalendarPage())),
+            LinkRow(icon: Icons.menu_book_rounded, title: 'Bələdçilər və proqramlar', onTap: () => go(const LearnPage())),
+            LinkRow(icon: Icons.groups_rounded, title: 'İcma', onTap: () => go(const CommunityPage())),
+            // Student accounts have it as their first tab.
+            if (store.canStudent && !store.student) LinkRow(icon: Icons.school_rounded, title: 'Tələbə bölməsi', onTap: () => go(const StudentPage())),
+          ]),
+          const Heading('Mənim'),
+          LinkPanel([
+            LinkRow(icon: Icons.auto_awesome_rounded, title: 'AI köməkçi', onTap: () => go(const AiPage())),
+            LinkRow(icon: Icons.badge_rounded, title: 'CV-m', onTap: () => store.signedIn ? go(const CvPage()) : openAuth(context)),
+            LinkRow(icon: Icons.sticky_note_2_rounded, title: 'Qeydlərim', onTap: () => go(const NotesPage())),
+            LinkRow(icon: Icons.settings_rounded, title: 'Parametrlər', onTap: () => go(const SettingsPage())),
+          ]),
+          const SizedBox(height: 16),
+          LinkPanel([LinkRow(icon: Icons.public_rounded, title: 'Openly saytı', outside: true, onTap: () => openLink(context, siteUrl))]),
+        ],
+      ),
+    );
+  }
+}
+
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final store = StoreScope.of(context);
+    final profile = store.profile;
+    Widget toggle(String title, String text, bool on, ValueChanged<bool> change) => SwitchListTile(
+      contentPadding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
+      title: Text(title, style: context.text.titleSmall),
+      subtitle: Text(text, style: context.text.bodySmall),
+      value: on,
+      onChanged: change,
+    );
+    return Scaffold(
+      appBar: AppBar(title: const Text('Parametrlər')),
+      body: PageList(
+        children: [
+          Panel(
+            padding: EdgeInsets.zero,
+            child: toggle('Son tarix xatırlatmaları', 'Siyahındakı fürsətin bağlanmasına 7, 3 və 1 gün qalanda telefona bildiriş gəlir.', store.remindersOn, (
+              on,
+            ) async {
+              if (await store.setReminders(on) || !context.mounted) return;
+              showMessage(context, 'Telefon bildirişlərə icazə vermir. Tənzimləmələr → Tətbiqlər → Openly bölməsində aç.');
+            }),
+          ),
+          if (profile != null) ...[
+            const Heading('E-poçt bildirişləri'),
+            Panel(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  toggle(
+                    'Yeni fürsətlər',
+                    'Maraqlarına uyğun yeni fürsətlərin xülasəsi.',
+                    !profile.digestOff,
+                    (on) => attempt(context, () => store.updateProfile({'digest_opt_out': !on})),
+                  ),
+                  const Divider(indent: 16),
+                  toggle(
+                    'Son tarixlər',
+                    'Saxladığın fürsətin son tarixinə 7, 3 və 1 gün qalanda.',
+                    !profile.remindersOff,
+                    (on) => attempt(context, () => store.updateProfile({'reminders_opt_out': !on})),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const Heading('Görünüş'),
+          SegmentedButton<ThemeMode>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: ThemeMode.system, label: Text('Telefon kimi')),
+              ButtonSegment(value: ThemeMode.light, label: Text('Açıq')),
+              ButtonSegment(value: ThemeMode.dark, label: Text('Tünd')),
+            ],
+            selected: {store.themeMode},
+            onSelectionChanged: (chosen) => store.setTheme(chosen.first),
+          ),
+          if (store.signedIn) ...[
+            const Heading('Hesab'),
+            LinkPanel([
+              LinkRow(
+                icon: Icons.key_rounded,
+                title: 'Şifrəni dəyiş',
+                subtitle: 'Google ilə daxil olursansa, e-poçtla giriş üçün şifrə təyin et',
+                onTap: () => _password(context),
+              ),
+              LinkRow(
+                icon: Icons.logout_rounded,
+                title: 'Hesabdan çıx',
+                subtitle: store.backend.email,
+                color: context.look.urgent,
+                onTap: () => _signOut(context),
+              ),
+            ]),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _password(BuildContext context) async {
+    final store = StoreScope.read(context);
+    final password = await showDialog<String>(context: context, builder: (_) => const _PasswordDialog());
+    if (password == null || !context.mounted) return;
+    if (await attempt(context, () => store.backend.changePassword(password)) && context.mounted) showMessage(context, 'Şifrən yeniləndi');
+  }
+
+  Future<void> _signOut(BuildContext context) async {
+    final store = StoreScope.read(context);
+    final waiting = store.waiting;
+    if (waiting > 0 && !await confirm(context, '$waiting dəyişiklik hələ göndərilməyib. Yenidən bu hesaba daxil olanda göndəriləcək.', 'Hesabdan çıx')) return;
+    if (!context.mounted) return;
+    if (await attempt(context, store.backend.signOut) && context.mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+  }
+}
+
+class _PasswordDialog extends StatefulWidget {
+  const _PasswordDialog();
+
+  @override
+  State<_PasswordDialog> createState() => _PasswordDialogState();
+}
+
+class _PasswordDialogState extends State<_PasswordDialog> {
+  final _first = TextEditingController();
+  final _second = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _first.dispose();
+    _second.dispose();
+    super.dispose();
+  }
+
+  void _done() {
+    final error = _first.text.length < 6 ? 'Şifrə ən azı 6 simvol olmalıdır.' : (_first.text != _second.text ? 'Şifrələr eyni deyil.' : null);
+    if (error == null) return Navigator.pop(context, _first.text);
+    setState(() => _error = error);
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text('Yeni şifrə', style: context.text.titleLarge),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _first,
+            obscureText: true,
+            autofillHints: const [AutofillHints.newPassword],
+            decoration: const InputDecoration(hintText: 'Yeni şifrə'),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _second,
+            obscureText: true,
+            onSubmitted: (_) => _done(),
+            decoration: InputDecoration(hintText: 'Yeni şifrəni təkrarla', errorText: _error, errorMaxLines: 2),
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Ləğv et')),
+      TextButton(onPressed: _done, child: const Text('Yadda saxla')),
+    ],
+  );
+}

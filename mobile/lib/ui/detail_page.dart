@@ -1,12 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../config.dart';
-import '../dates.dart';
-import '../model.dart';
-import '../store.dart';
+import '../data/config.dart';
+import '../data/content.dart';
+import '../data/dates.dart';
+import '../data/model.dart';
+import '../data/person.dart';
+import '../data/section.dart';
+import '../data/store.dart';
 import '../theme.dart';
+import 'ai_pages.dart';
 import 'common.dart';
+import 'learn_pages.dart';
+import 'opportunity_card.dart';
+import 'profile_page.dart';
+import 'questions.dart';
 
 class DetailPage extends StatefulWidget {
   const DetailPage({super.key, required this.id});
@@ -75,6 +83,8 @@ class _DetailPageState extends State<DetailPage> {
     final days = daysUntil(o.deadline, store.now);
     final margin = sideMargin(context);
     final saved = store.saved[o.id];
+    final program = Content.all.program(o.program);
+    final similar = _similar(store, o);
 
     return Scaffold(
       appBar: AppBar(
@@ -82,9 +92,8 @@ class _DetailPageState extends State<DetailPage> {
           IconButton(
             tooltip: 'Paylaş',
             icon: const Icon(Icons.share_rounded),
-            onPressed: () => SharePlus.instance.share(
-              ShareParams(text: '${o.title}\nSon tarix: ${formatDate(o.deadline)}\n$siteUrl/o/${o.id}', subject: o.title),
-            ),
+            onPressed: () =>
+                SharePlus.instance.share(ShareParams(text: '${o.title}\nSon tarix: ${formatDate(o.deadline)}\n$siteUrl/o/${o.id}', subject: o.title)),
           ),
           SaveButton(o.id, color: Colors.white),
           const SizedBox(width: 4),
@@ -93,26 +102,55 @@ class _DetailPageState extends State<DetailPage> {
       body: ListView(
         padding: EdgeInsets.fromLTRB(margin, 20, margin, 28),
         children: [
-          Align(alignment: Alignment.centerLeft, child: ProgramMark(o.program, height: 34)),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: program == null
+                ? ProgramMark(o.program, height: 34)
+                : InkWell(
+                    onTap: () => openPage<void>(context, ProgramPage(program)),
+                    child: Padding(padding: const EdgeInsets.symmetric(vertical: 7), child: ProgramMark(o.program, height: 34)),
+                  ),
+          ),
           const SizedBox(height: 14),
           Text(o.title, style: context.text.headlineSmall),
           const SizedBox(height: 16),
           _Deadline(o.deadline, days),
-          if (saved != null) ...[
-            const SizedBox(height: 12),
-            _MyApplication(id: o.id, entry: saved),
-          ],
+          if (saved != null) ...[const SizedBox(height: 12), _MyApplication(key: ValueKey(o.id), item: o, entry: saved)],
           const SizedBox(height: 12),
           _Facts(o),
-          if (o.sendingOrg.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            _SendingOrg(o),
-          ],
+          _AgeHint(o),
+          if (saved?.status == 'accepted') ...[const SizedBox(height: 12), _Peers(o.id, sharing: saved!.shareContact)],
+          if (o.sendingOrg.isNotEmpty) ...[const SizedBox(height: 12), _SendingOrg(o)],
           if (o.description.isNotEmpty) ...[
             const SizedBox(height: 24),
             Text('Haqqında', style: context.text.titleLarge),
             const SizedBox(height: 8),
             SelectableText(o.description, style: context.text.bodyLarge),
+          ],
+          const Heading('Müraciətə hazırlaş'),
+          LinkPanel([
+            LinkRow(
+              icon: Icons.edit_note_rounded,
+              title: 'Motivasiya məktubu',
+              subtitle: store.letter(o.id) == null ? 'Özün yaz və ya AI ilə hazırla' : 'Yadda saxlanılıb: ${formatMoment(store.letter(o.id)!.updatedAt)}',
+              onTap: () => openPage<void>(context, LetterPage(o)),
+            ),
+            LinkRow(
+              icon: Icons.fact_check_rounded,
+              title: 'Müraciəti yoxlat',
+              subtitle: 'AI məktubunu və ya CV-ni elana görə qiymətləndirir',
+              onTap: () => openPage<void>(context, ReviewPage(o)),
+            ),
+            if (days >= 0)
+              LinkRow(icon: Icons.edit_calendar_rounded, title: 'Son tarixi təqvimə əlavə et', outside: true, onTap: () => openLink(context, _calendarLink(o))),
+          ]),
+          const Heading('Faydalı oxu'),
+          GuideLinks(kind: o.kind),
+          Questions(scope: 'opportunity:${o.id}'),
+          if (similar.isNotEmpty) ...[
+            const Heading('Oxşar fürsətlər'),
+            for (final other in similar)
+              Padding(key: ValueKey(other.id), padding: const EdgeInsets.only(bottom: 10), child: OpportunityCard(other, showDeadline: true)),
           ],
         ],
       ),
@@ -137,6 +175,109 @@ class _DetailPageState extends State<DetailPage> {
   }
 }
 
+/// Up to three other open ones on the same topics, or of the same kind or programme.
+List<Opportunity> _similar(Store store, Opportunity current) {
+  final scores = <Opportunity, int>{
+    for (final o in store.opportunities)
+      if (o.id != current.id && store.isOpen(o))
+        o: 2 * o.interests.where(current.interests.contains).length + (o.kind == current.kind ? 1 : 0) + (o.program == current.program ? 1 : 0),
+  }..removeWhere((_, score) => score == 0);
+  final list = scores.keys.toList()..sort((a, b) => scores[a] != scores[b] ? scores[b]! - scores[a]! : a.deadline.compareTo(b.deadline));
+  return list.take(3).toList();
+}
+
+/// An all-day event on the last day, in the person's calendar app or Google Calendar.
+String _calendarLink(Opportunity o) {
+  String day(DateTime d) => '${d.year}${'${d.month}'.padLeft(2, '0')}${'${d.day}'.padLeft(2, '0')}';
+  final next = DateTime(o.deadline.year, o.deadline.month, o.deadline.day + 1);
+  return Uri.https('calendar.google.com', '/calendar/render', {
+    'action': 'TEMPLATE',
+    'text': 'Son tarix: ${o.title}',
+    'dates': '${day(o.deadline)}/${day(next)}',
+    'details': '${o.title}\n$siteUrl/o/${o.id}\n${o.url}',
+  }).toString();
+}
+
+/// Said when the person's age doesn't fit the usual limits, or isn't known.
+class _AgeHint extends StatelessWidget {
+  const _AgeHint(this.o);
+  final Opportunity o;
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = StoreScope.of(context).profile;
+    final range = o.ages;
+    if (profile == null || range == null) return const SizedBox.shrink();
+    final fit = ageFit(o, profile.birthYear);
+    if (fit == AgeFit.ok) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: fit == null
+          ? Notice(
+              'Doğum ilini yaz, yaşına uyğun olub-olmadığını yoxlayaq.',
+              icon: Icons.cake_outlined,
+              button: 'Profili aç',
+              onPressed: () => openPage<void>(context, const ProfilePage()),
+            )
+          : Notice(
+              'Bu növ proqramlar adətən ${range.$2 == null ? '${range.$1}+' : '${range.$1}–${range.$2}'} yaş üçündür. Şərtləri rəsmi səhifədə yoxla.',
+              icon: Icons.warning_amber_rounded,
+              color: context.look.soon,
+            ),
+    );
+  }
+}
+
+/// Others accepted to the same programme, for people who share their own contact too.
+class _Peers extends StatelessWidget {
+  const _Peers(this.id, {required this.sharing});
+  final String id;
+  final bool sharing;
+
+  @override
+  Widget build(BuildContext context) {
+    final store = StoreScope.read(context);
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Qəbul olunan digər iştirakçılar', style: context.text.titleSmall),
+          const SizedBox(height: 4),
+          Text('Əlaqələr hər iki tərəfin qəbulu təsdiqlənəndən sonra görünür.', style: context.text.bodySmall),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text('Adımı və e-poçtumu bu proqrama qəbul olunan digərləri ilə paylaş', style: context.text.bodyMedium),
+            value: sharing,
+            onChanged: store.signedIn ? (on) => attempt(context, () => store.change(Change.update(Section.saved, id, {'share_contact': on}))) : null,
+          ),
+          if (sharing && store.signedIn)
+            Kept(
+              name: 'peers/$id',
+              load: () => store.backend.peers(id),
+              builder: (context, data, error, _) {
+                final people = (data as List?)?.cast<Map<String, dynamic>>();
+                if (people == null) return Text(error ?? 'Yüklənir…', style: context.text.bodySmall);
+                if (people.isEmpty) return Text('Hələ ki əlaqəsini paylaşan başqa iştirakçı yoxdur.', style: context.text.bodySmall);
+                return Column(
+                  children: [
+                    for (final p in people)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Avatar(url: '${p['avatar_url'] ?? ''}', name: '${p['full_name'] ?? ''}', size: 40),
+                        title: Text('${p['full_name']}'.isEmpty ? '${p['email']}' : '${p['full_name']}', style: context.text.titleSmall),
+                        subtitle: Text('${p['email']}', style: context.text.bodySmall),
+                        onTap: () => openLink(context, 'mailto:${p['email']}'),
+                      ),
+                  ],
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Deadline extends StatelessWidget {
   const _Deadline(this.day, this.days);
   final DateTime day;
@@ -146,10 +287,7 @@ class _Deadline extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = context.look.deadline(days);
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(color.withValues(alpha: 0.1), context.look.card),
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: BoxDecoration(color: Color.alphaBlend(color.withValues(alpha: 0.1), context.look.card), borderRadius: BorderRadius.circular(16)),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
@@ -208,10 +346,7 @@ class _Facts extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(label, style: context.text.bodySmall),
-                          Text(
-                            value,
-                            style: context.text.titleSmall!.copyWith(color: label == 'Xərclər' && o.fullyFunded ? context.look.good : null),
-                          ),
+                          Text(value, style: context.text.titleSmall!.copyWith(color: label == 'Xərclər' && o.fullyFunded ? context.look.good : null)),
                         ],
                       ),
                     ),
@@ -226,10 +361,10 @@ class _Facts extends StatelessWidget {
   }
 }
 
-/// Status and private note, for openings on the person's list.
+/// Status, steps and a private note, for openings on the person's list.
 class _MyApplication extends StatefulWidget {
-  const _MyApplication({required this.id, required this.entry});
-  final String id;
+  const _MyApplication({super.key, required this.item, required this.entry});
+  final Opportunity item;
   final SavedEntry entry;
 
   @override
@@ -262,49 +397,80 @@ class _MyApplicationState extends State<_MyApplication> {
     super.dispose();
   }
 
+  Future<void> _update(Map<String, dynamic> values) => StoreScope.read(context).change(Change.update(Section.saved, widget.item.id, values));
+
   Future<void> _saveNote() async {
     final text = _note.text.trim();
     if (text == widget.entry.note) return;
-    await attempt(context, () => StoreScope.read(context).setNote(widget.id, text));
+    await attempt(context, () => _update({'note': text}));
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    // Going back also keeps what was typed.
-    onPopInvokedWithResult: (_, _) => _saveNote(),
-    child: Panel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Müraciətin statusu', style: context.text.titleSmall),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final MapEntry(key: id, value: name) in statuses.entries)
-                ChoiceChip(
-                  label: Text(name),
-                  selected: widget.entry.status == id,
-                  onSelected: (_) => attempt(context, () => StoreScope.read(context).setStatus(widget.id, id)),
+  Widget build(BuildContext context) {
+    final accepted = widget.entry.status == 'accepted';
+    final steps = checklistFor(widget.item, accepted: accepted);
+    final ticked = widget.entry.checklist;
+    final done = steps.keys.where(ticked.contains).length;
+    return PopScope(
+      // Going back also keeps what was typed.
+      onPopInvokedWithResult: (_, _) => _saveNote(),
+      child: Panel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Müraciətin statusu', style: context.text.titleSmall),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final MapEntry(key: id, value: name) in statuses.entries)
+                  ChoiceChip(
+                    label: Text(name),
+                    selected: widget.entry.status == id,
+                    onSelected: (_) => attempt(context, () => StoreScope.read(context).setStatus(widget.item.id, id)),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text('${accepted ? 'Səfərə hazırlıq' : 'Müraciət hazırlığı'}: $done/${steps.length}', style: context.text.titleSmall),
+            for (final MapEntry(key: id, value: name) in steps.entries)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                visualDensity: VisualDensity.compact,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: ticked.contains(id),
+                title: Text(name, style: context.text.bodyMedium),
+                onChanged: (on) => attempt(
+                  context,
+                  () => _update({
+                    'checklist': on!
+                        ? [...ticked, id]
+                        : [
+                            for (final t in ticked)
+                              if (t != id) t,
+                          ],
+                  }),
                 ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: _note,
-            focusNode: _focus,
-            maxLength: 1000,
-            minLines: 2,
-            maxLines: 6,
-            textCapitalization: TextCapitalization.sentences,
-            style: context.text.bodyMedium,
-            onTapOutside: (_) => _focus.unfocus(),
-            decoration: const InputDecoration(hintText: 'Qeydin: lazım olan sənədlər, suallar…', counterText: ''),
-          ),
-        ],
+              ),
+            const SizedBox(height: 10),
+            Text('Qeydlərim', style: context.text.titleSmall),
+            const SizedBox(height: 6),
+            TextField(
+              controller: _note,
+              focusNode: _focus,
+              maxLength: 1000,
+              minLines: 2,
+              maxLines: 6,
+              textCapitalization: TextCapitalization.sentences,
+              style: context.text.bodyMedium,
+              onTapOutside: (_) => _focus.unfocus(),
+              decoration: const InputDecoration(hintText: 'Qeydin: lazım olan sənədlər, suallar…', counterText: ''),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _SendingOrg extends StatelessWidget {
@@ -334,12 +500,11 @@ class _SendingOrg extends StatelessWidget {
           Text('Bu proqrama birbaşa yox, bu təşkilat vasitəsilə müraciət olunur.', style: context.text.bodyMedium),
           if (o.sendingOrgContact.isNotEmpty)
             link == null
-                ? Padding(padding: const EdgeInsets.only(top: 6), child: SelectableText(o.sendingOrgContact, style: context.text.titleSmall))
-                : TextButton(
-                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                    onPressed: () => openLink(context, link),
-                    child: Text(o.sendingOrgContact),
-                  ),
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: SelectableText(o.sendingOrgContact, style: context.text.titleSmall),
+                  )
+                : TextButton(style: flatButton, onPressed: () => openLink(context, link), child: Text(o.sendingOrgContact)),
         ],
       ),
     );

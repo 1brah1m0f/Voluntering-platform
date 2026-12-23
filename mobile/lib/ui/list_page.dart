@@ -1,12 +1,18 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
-import '../dates.dart';
-import '../filters.dart';
-import '../model.dart';
-import '../store.dart';
+import '../data/dates.dart';
+import '../data/filters.dart';
+import '../data/model.dart';
+import '../data/person.dart';
+import '../data/section.dart';
+import '../data/store.dart';
 import '../theme.dart';
+import 'calendar_page.dart';
 import 'common.dart';
 import 'filter_sheet.dart';
+import 'map_page.dart';
 import 'opportunity_card.dart';
 
 /// The openings as a timeline of deadlines.
@@ -20,7 +26,8 @@ class ListPage extends StatefulWidget {
 class _ListPageState extends State<ListPage> {
   final _search = TextEditingController();
   final _scroll = ScrollController();
-  Filters _filters = const Filters();
+  late final Store _store = StoreScope.read(context);
+  Filters get _filters => _store.filters;
 
   @override
   void dispose() {
@@ -30,7 +37,7 @@ class _ListPageState extends State<ListPage> {
   }
 
   void _set(Filters filters) {
-    setState(() => _filters = filters);
+    _store.setFilters(filters);
     // Otherwise a shorter list could open somewhere in its middle.
     if (_scroll.hasClients && _scroll.offset > 0) _scroll.jumpTo(0);
   }
@@ -49,8 +56,15 @@ class _ListPageState extends State<ListPage> {
   @override
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
-    final found = _filters.apply(store.opportunities, store.now);
+    final profile = store.profile;
+    final found = _filters.apply(store.opportunities, store.now, interests: profile?.interests ?? const []);
     final margin = sideMargin(context);
+    // Filters can also come from a saved search or another page.
+    if (_search.text.trim() != _filters.query.trim()) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _search.text.trim() != _filters.query.trim()) _search.text = _filters.query;
+      });
+    }
 
     // Openings with the same last day stand next to one date.
     final days = <DateTime, List<Opportunity>>{};
@@ -58,6 +72,7 @@ class _ListPageState extends State<ListPage> {
       days.putIfAbsent(o.deadline, () => []).add(o);
     }
     final groups = days.entries.toList();
+    final best = _filters.mine ? sortByMatch(found, store.matches) : const <Opportunity>[];
 
     return RefreshIndicator(
       onRefresh: store.refresh,
@@ -77,14 +92,29 @@ class _ListPageState extends State<ListPage> {
                 child: Align(
                   alignment: Alignment.topLeft,
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(margin, 14, margin, 0),
-                    child: Image.asset('assets/brand/logo-white.png', height: 30, semanticLabel: 'Openly'),
+                    padding: EdgeInsets.fromLTRB(margin, 4, margin - 8, 0),
+                    child: Row(
+                      children: [
+                        Image.asset('assets/brand/logo-white.png', height: 30, semanticLabel: 'Openly'),
+                        const Spacer(),
+                        IconButton(
+                          tooltip: 'Xəritə',
+                          onPressed: () => openPage<void>(context, const MapPage()),
+                          icon: const Icon(Icons.map_outlined, color: Colors.white),
+                        ),
+                        IconButton(
+                          tooltip: 'Təqvim',
+                          onPressed: () => openPage<void>(context, const CalendarPage()),
+                          icon: const Icon(Icons.calendar_month_outlined, color: Colors.white),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
             bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(_searchHeight),
+              preferredSize: Size.fromHeight(_searchHeight),
               child: Padding(
                 padding: EdgeInsets.fromLTRB(margin, 6, margin, 12),
                 child: _SearchField(
@@ -97,7 +127,7 @@ class _ListPageState extends State<ListPage> {
             ),
           ),
           SliverToBoxAdapter(
-            child: _QuickFilters(filters: _filters, margin: margin, onChanged: _set),
+            child: _QuickFilters(filters: _filters, margin: margin, personal: profile?.interests.isNotEmpty ?? false, onChanged: _set),
           ),
           if (store.loadError != null && store.opportunities.isNotEmpty) SliverToBoxAdapter(child: _OldNote(margin: margin)),
           if (store.opportunities.isEmpty)
@@ -128,19 +158,30 @@ class _ListPageState extends State<ListPage> {
             SliverPadding(
               padding: EdgeInsets.fromLTRB(margin, 4, margin, 12),
               sliver: SliverToBoxAdapter(
-                child: Text(
-                  _filters.closed || _filters.count > 0 || _filters.query.isNotEmpty ? '${found.length} nəticə' : '${found.length} açıq fürsət',
-                  style: context.text.bodySmall,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(child: Text(_filtered ? '${found.length} nəticə' : '${found.length} açıq fürsət', style: context.text.bodySmall)),
+                    if (_filtered && store.signedIn && !store.searches.any((s) => s.params == _filters.toParams()))
+                      TextButton(onPressed: _saveSearch, child: const Text('Axtarışı saxla')),
+                  ],
                 ),
               ),
             ),
             SliverPadding(
               padding: EdgeInsets.fromLTRB(margin, 0, margin, 24),
-              sliver: SliverList.separated(
-                itemCount: groups.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 14),
-                itemBuilder: (_, i) => _DayGroup(day: groups[i].key, items: groups[i].value),
-              ),
+              sliver: _filters.mine
+                  // Best match first, so the dates are on the cards.
+                  ? SliverList.separated(
+                      itemCount: best.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      itemBuilder: (_, i) => OpportunityCard(best[i], key: ValueKey(best[i].id), showDeadline: true, showFit: true),
+                    )
+                  : SliverList.separated(
+                      itemCount: groups.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 14),
+                      itemBuilder: (_, i) => _DayGroup(day: groups[i].key, items: groups[i].value),
+                    ),
             ),
           ],
         ],
@@ -148,8 +189,21 @@ class _ListPageState extends State<ListPage> {
     );
   }
 
+  bool get _filtered => _filters.count > 0 || _filters.query.trim().isNotEmpty;
+
+  Future<void> _saveSearch() async {
+    final name = await askText(context, title: 'Axtarışı saxla', label: 'Axtarışın adı', text: _filters.title, action: 'Saxla', max: 60);
+    if (name == null || !mounted) return;
+    final values = {'name': name, 'params': _filters.toParams()};
+    if (await attempt(context, () => _store.change(Change.insert(Section.searches, Store.newId(), values))) && mounted) {
+      showMessage(context, 'Saxlanıldı. Axtarış ana səhifəndə görünəcək.');
+    }
+  }
+
   static const _logoHeight = 52.0;
-  static const _searchHeight = 70.0;
+
+  /// The field grows with the text size of the phone.
+  double get _searchHeight => 18 + max(52, 26 + MediaQuery.textScalerOf(context).scale(16) * 1.3);
 }
 
 class _SearchField extends StatelessWidget {
@@ -213,9 +267,12 @@ class _SearchField extends StatelessWidget {
 
 /// The filters people use most, one tap away. The rest are in the sheet.
 class _QuickFilters extends StatelessWidget {
-  const _QuickFilters({required this.filters, required this.margin, required this.onChanged});
+  const _QuickFilters({required this.filters, required this.margin, required this.personal, required this.onChanged});
   final Filters filters;
   final double margin;
+
+  /// Interests are chosen in the profile.
+  final bool personal;
   final ValueChanged<Filters> onChanged;
 
   @override
@@ -245,6 +302,7 @@ class _QuickFilters extends StatelessWidget {
           if (f.topic != null) chosen(topics[f.topic] ?? f.topic!, f.copyWith(topic: () => null)),
           if (f.program != null) chosen(f.program!, f.copyWith(program: () => null)),
           if (f.closed) chosen('Bağlananlar da', f.copyWith(closed: false)),
+          if (personal) chip('Mənə uyğun', f.mine, f.copyWith(mine: !f.mine)),
           chip('7 gün içində bağlanır', f.soon, f.copyWith(soon: !f.soon)),
           chip('Xərclər tam qarşılanır', f.funded, f.copyWith(funded: !f.funded)),
           chip('Onlayn', f.online, f.copyWith(online: !f.online)),
@@ -300,7 +358,10 @@ class _DayGroup extends StatelessWidget {
                     Text('${day.day}', style: context.text.headlineSmall!.copyWith(height: 1.1, color: days < 0 ? context.look.muted : null)),
                     Text(monthName(day), style: context.text.bodySmall),
                     const SizedBox(height: 4),
-                    Text(daysLeft(days), style: context.text.labelSmall!.copyWith(color: color, fontWeight: FontWeight.w600)),
+                    Text(
+                      daysLeft(days),
+                      style: context.text.labelSmall!.copyWith(color: color, fontWeight: FontWeight.w600),
+                    ),
                   ],
                 ),
               ),
@@ -311,10 +372,7 @@ class _DayGroup extends StatelessWidget {
         Expanded(
           child: Column(
             children: [
-              for (final (i, o) in items.indexed) ...[
-                if (i > 0) const SizedBox(height: 10),
-                OpportunityCard(o, key: ValueKey(o.id)),
-              ],
+              for (final (i, o) in items.indexed) ...[if (i > 0) const SizedBox(height: 10), OpportunityCard(o, key: ValueKey(o.id))],
             ],
           ),
         ),

@@ -1,10 +1,10 @@
-Openly artıq əsl Android tətbiqidir: Flutter ilə yazılıb, sayt açmır. Android 7 və daha yeni telefonlar üçün.
+Saytda olan hər şey indi tətbiqdədir, eyni hesab və eyni məlumatla. Android 7 və daha yeni telefonlar üçün.
 
-- Fürsətlər son tarixə görə sıralanır, axtarış və filtrlər var
-- Siyahım: status və qeydlər
-- Bağlanmasına 7, 3 və 1 gün qalanda telefon bildiriş göndərir
-- İnternet olmayanda son siyahı açılır
-- Hesab saytdakı ilə eynidir, hesabsız da işləyir
-- Açıq və tünd görünüş
+- Google ilə giriş
+- Xəritə, təqvim, bələdçilər, sual-cavab, saxlanmış axtarışlar
+- Hazırlıq siyahısı, motivasiya məktubu, AI köməkçi, CV (PDF), qeydlər
+- İcma, tam profil, sənə uyğun fürsətlər
+- Tələbə bölməsi: təqaüdlər, universitetlər, yol xəritəsi, plan, AI məsləhətçi
+- İnternetsiz işləyir: hər şey telefonda saxlanılır, dəyişikliklər internet gələndə göndərilir
 
 **Quraşdırma:** köhnə Openly tətbiqini sil, sonra `openly.apk` faylını telefonda yüklə və aç. Telefon soruşsa, brauzerə "bu mənbədən quraşdırma" icazəsi ver.

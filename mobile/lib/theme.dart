@@ -107,14 +107,8 @@ ThemeData buildTheme(Brightness brightness) {
     error: look.urgent,
   );
 
-  TextStyle style(double size, FontWeight weight, double height, {double spacing = 0, Color? color}) => TextStyle(
-    fontFamily: 'Onest',
-    fontSize: size,
-    fontWeight: weight,
-    height: height,
-    letterSpacing: spacing,
-    color: color ?? ink,
-  );
+  TextStyle style(double size, FontWeight weight, double height, {double spacing = 0, Color? color}) =>
+      TextStyle(fontFamily: 'Onest', fontSize: size, fontWeight: weight, height: height, letterSpacing: spacing, color: color ?? ink);
   final text = TextTheme(
     headlineSmall: style(24, FontWeight.w700, 1.25, spacing: -0.3),
     titleLarge: style(20, FontWeight.w700, 1.3, spacing: -0.2),
@@ -129,8 +123,10 @@ ThemeData buildTheme(Brightness brightness) {
   );
 
   final rounded = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
-  OutlineInputBorder field(Color color, [double width = 1]) =>
-      OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: color, width: width));
+  OutlineInputBorder field(Color color, [double width = 1]) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: BorderSide(color: color, width: width),
+  );
 
   return ThemeData(
     brightness: brightness,
@@ -192,6 +188,16 @@ ThemeData buildTheme(Brightness brightness) {
       errorBorder: field(look.urgent),
       focusedErrorBorder: field(look.urgent, 2),
     ),
+    tabBarTheme: TabBarThemeData(
+      labelColor: Colors.white,
+      unselectedLabelColor: const Color(0xFFD6E6FF),
+      indicatorColor: sun,
+      dividerColor: Colors.transparent,
+      labelStyle: text.labelLarge,
+      unselectedLabelStyle: text.labelLarge,
+    ),
+    listTileTheme: ListTileThemeData(iconColor: look.muted),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(backgroundColor: action, foregroundColor: onAction, extendedTextStyle: text.labelLarge),
     bottomSheetTheme: BottomSheetThemeData(backgroundColor: look.card, showDragHandle: true),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   );
