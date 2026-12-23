@@ -27,5 +27,5 @@ body = sys.stdin.read().split(".")[1]
 print(json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))).get("role"))')
   [ "$role" = anon ] || { echo '::error::The key on the site is not the public one' >&2; exit 1; }
 fi
-printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_ANON_KEY=%s\nGOOGLE_SIGN_IN=%s\n' "$url" "$key" "${GOOGLE_SIGN_IN:-false}" > "$out"
+printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_ANON_KEY=%s\n' "$url" "$key" > "$out"
 echo "Written: $out"

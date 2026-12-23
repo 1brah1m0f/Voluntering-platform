@@ -39,8 +39,6 @@ jobs:
           flutter test
 
       - name: Settings
-        env:
-          GOOGLE_SIGN_IN: ${{ vars.APP_GOOGLE_SIGN_IN }}
         run: bash tool/site_env.sh "$RUNNER_TEMP/app.env"
 
       - name: Signing key

@@ -35,6 +35,9 @@ class Store extends ChangeNotifier {
   /// Why the last refresh failed; null after a good one.
   String? loadError;
 
+  /// Why the last sign-in in the browser failed. The sign-in page shows it and clears it.
+  String? signInError;
+
   StreamSubscription<void>? _auth;
   String? _savedFor;
 
@@ -63,7 +66,13 @@ class Store extends ChangeNotifier {
     _readList();
     _savedFor = backend.userId;
     saved = _readSaved(_savedFor);
-    _auth = backend.authChanges.listen((_) => _accountChanged());
+    _auth = backend.authChanges.listen(
+      (_) => _accountChanged(),
+      onError: (Object e) {
+        signInError = e is AppError ? e.message : null;
+        notifyListeners();
+      },
+    );
     await refresh();
   }
 

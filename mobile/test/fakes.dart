@@ -93,6 +93,8 @@ class FakeBackend implements Backend {
     _auth.add(null);
   }
 
+  void failGoogle() => _auth.addError(const AppError('Google ilə giriş tamamlanmadı. Yenidən cəhd et.'));
+
   Future<void> _call(String name) async {
     calls.add(name);
     if (offline) throw const AppError(offlineMessage);

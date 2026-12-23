@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../backend.dart';
-import '../config.dart';
 import '../store.dart';
 import '../theme.dart';
 import 'common.dart';
@@ -39,21 +38,28 @@ class _AuthPageState extends State<AuthPage> {
   void initState() {
     super.initState();
     // Signing in with Google finishes in the browser, outside this page's own calls.
-    _store.addListener(_closeWhenSignedIn);
+    _store
+      ..signInError = null
+      ..addListener(_storeChanged);
   }
 
   @override
   void dispose() {
-    _store.removeListener(_closeWhenSignedIn);
+    _store.removeListener(_storeChanged);
     _name.dispose();
     _email.dispose();
     _password.dispose();
     super.dispose();
   }
 
-  void _closeWhenSignedIn() {
-    if (!_store.signedIn || !mounted) return;
-    _store.removeListener(_closeWhenSignedIn);
+  void _storeChanged() {
+    if (!mounted) return;
+    if (_store.signInError case final error?) {
+      _store.signInError = null;
+      setState(() => _error = error);
+    }
+    if (!_store.signedIn) return;
+    _store.removeListener(_storeChanged);
     // The password reset dialog may be open above this page.
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
@@ -115,10 +121,23 @@ class _AuthPageState extends State<AuthPage> {
                       style: context.text.bodyMedium!.copyWith(color: context.look.muted),
                     ),
                     const SizedBox(height: 24),
-                    if (googleSignIn) ...[
-                      OutlinedButton(onPressed: _busy ? null : () => _run(_store.backend.signInWithGoogle), child: const Text('Google ilə davam et')),
-                      const SizedBox(height: 20),
-                    ],
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : () => _run(_store.backend.signInWithGoogle),
+                      icon: Image.asset('assets/brand/google.png', width: 20, height: 20, excludeFromSemantics: true),
+                      label: const Text('Google ilə davam et'),
+                    ),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        const Expanded(child: Divider()),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text('və ya e-poçtla', style: context.text.bodySmall),
+                        ),
+                        const Expanded(child: Divider()),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
                     if (_register) ...[
                       _Labelled(
                         'Ad Soyad',
@@ -186,15 +205,7 @@ class _AuthPageState extends State<AuthPage> {
                       }),
                       child: Text(_register ? 'Artıq hesabım var' : 'Hesab yarat'),
                     ),
-                    if (!_register) ...[
-                      TextButton(onPressed: _forgotten, child: const Text('Şifrəmi unutmuşam')),
-                      if (!googleSignIn)
-                        Text(
-                          'Saytda Google ilə daxil olursansa, yuxarıdakı düymə ilə eyni hesaba şifrə təyin et.',
-                          textAlign: TextAlign.center,
-                          style: context.text.bodySmall,
-                        ),
-                    ],
+                    if (!_register) TextButton(onPressed: _forgotten, child: const Text('Şifrəmi unutmuşam')),
                   ],
                 ),
               ),

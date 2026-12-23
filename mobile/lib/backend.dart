@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -24,7 +25,8 @@ abstract class Backend {
   String get email;
   String get fullName;
 
-  /// Sends an event after every sign-in and sign-out.
+  /// Sends an event after every sign-in and sign-out, and an [AppError] when signing in with Google
+  /// could not be finished.
   Stream<void> get authChanges;
 
   /// Rows as they are in the database, so they can be kept for offline use.
@@ -65,9 +67,16 @@ class SupabaseBackend implements Backend {
     _ => '',
   };
 
-  // Errors here only mean "no connection while renewing the session"; the next call shows them.
   @override
-  Stream<void> get authChanges => _sb.auth.onAuthStateChange.handleError((Object _) {});
+  Stream<void> get authChanges => _sb.auth.onAuthStateChange.transform(
+    StreamTransformer.fromHandlers(
+      handleError: (error, _, sink) {
+        // No connection while renewing the session: the next call says so by itself.
+        if (error is AuthRetryableFetchException) return;
+        sink.addError(const AppError('Google ilə giriş tamamlanmadı. Yenidən cəhd et.'));
+      },
+    ),
+  );
 
   @override
   Future<List<Map<String, dynamic>>> opportunities() =>
@@ -118,7 +127,7 @@ class SupabaseBackend implements Backend {
   Future<void> signInWithGoogle() => _run(
     () => _sb.auth.signInWithOAuth(
       OAuthProvider.google,
-      redirectTo: loginLink,
+      redirectTo: loginPage,
       authScreenLaunchMode: LaunchMode.externalApplication,
     ),
   );

@@ -109,6 +109,23 @@ void main() {
     expect(s.store.signedIn, isFalse);
   });
 
+  testWidgets('signs in with Google, and says when it was not finished', (tester) async {
+    final s = await open(tester);
+    await tester.tap(find.text('Profil'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Daxil ol və ya hesab yarat'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Google ilə davam et'));
+    await tester.pumpAndSettle();
+    expect(s.backend.calls, contains('google'));
+    s.backend.failGoogle();
+    await tester.pumpAndSettle();
+    expect(find.text('Google ilə giriş tamamlanmadı. Yenidən cəhd et.'), findsOneWidget);
+    s.backend.switchUser('u1');
+    await tester.pumpAndSettle();
+    expect(find.text('Aysel Məmmədova'), findsOneWidget);
+  });
+
   testWidgets('a new account waits for the e-mail', (tester) async {
     final s = await open(tester);
     await tester.tap(find.text('Profil'));
