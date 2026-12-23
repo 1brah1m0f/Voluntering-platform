@@ -112,7 +112,10 @@ class Filters {
     final words = plain(query).split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
     final found = [
       for (final o in all)
-        if (_matches(o, daysUntil(o.deadline, now)) && (!mine || interests.isEmpty || o.interests.any(interests.contains)) && (words.isEmpty || _hasAll(o, words))) o,
+        if (_matches(o, daysUntil(o.deadline, now)) &&
+            (!mine || interests.isEmpty || o.interests.any(interests.contains)) &&
+            (words.isEmpty || _hasAll(o, words)))
+          o,
     ];
     return sortByDeadline(found, now);
   }
@@ -159,5 +162,4 @@ const _online = '__online__';
 const _plain = {'ə': 'e', 'ı': 'i', 'ö': 'o', 'ü': 'u', 'ğ': 'g', 'ş': 's', 'ç': 'c'};
 
 /// Lower case without Azerbaijani marks, so "italiya", "İtaliya" and "ITALIYA" are the same word.
-String plain(String s) =>
-    s.replaceAll(RegExp('[İI]'), 'i').toLowerCase().replaceAllMapped(RegExp('[əıöüğşç]'), (m) => _plain[m[0]]!);
+String plain(String s) => s.replaceAll(RegExp('[İI]'), 'i').toLowerCase().replaceAllMapped(RegExp('[əıöüğşç]'), (m) => _plain[m[0]]!);

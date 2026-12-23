@@ -126,7 +126,12 @@ class _Prep extends StatelessWidget {
           Text('Hazırlıq: ${steps.length} addımdan $done hazırdır', style: context.text.bodySmall),
           const SizedBox(height: 6),
           ExcludeSemantics(
-            child: LinearProgressIndicator(value: done / steps.length, minHeight: 6, borderRadius: BorderRadius.circular(3), backgroundColor: context.look.line),
+            child: LinearProgressIndicator(
+              value: done / steps.length,
+              minHeight: 6,
+              borderRadius: BorderRadius.circular(3),
+              backgroundColor: context.look.line,
+            ),
           ),
         ],
       ),
@@ -155,7 +160,10 @@ class _Searches extends StatelessWidget {
                 return ListTile(
                   contentPadding: const EdgeInsets.only(left: 16, right: 4),
                   title: Text(s.name, style: context.text.titleSmall),
-                  subtitle: Text('${found.length} fürsət${fresh > 0 ? ', $fresh yeni' : ''}', style: context.text.bodySmall!.copyWith(color: fresh > 0 ? context.look.good : null)),
+                  subtitle: Text(
+                    '${found.length} fürsət${fresh > 0 ? ', $fresh yeni' : ''}',
+                    style: context.text.bodySmall!.copyWith(color: fresh > 0 ? context.look.good : null),
+                  ),
                   trailing: IconButton(
                     tooltip: 'Axtarışı sil',
                     icon: Icon(Icons.close_rounded, color: context.look.muted),

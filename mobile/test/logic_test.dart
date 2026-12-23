@@ -93,13 +93,30 @@ void main() {
   group('fits the person', () {
     final a = all.firstWhere((o) => o.id == 'a');
     test('score, reasons and age', () {
-      final p = Profile({'interests': ['digital'], 'country': 'Azərbaycan', 'prefs': {'kinds': ['training'], 'destinations': ['İtaliya'], 'birth_year': 2005}});
+      final p = Profile({
+        'interests': ['digital'],
+        'country': 'Azərbaycan',
+        'prefs': {
+          'kinds': ['training'],
+          'destinations': ['İtaliya'],
+          'birth_year': 2005,
+        },
+      });
       final m = matchScore(a, p);
       expect(m.score, 90);
       expect(m.reasons.first, 'maraqların');
       expect(ageFit(a, 2005), AgeFit.ok);
       expect(ageFit(a, 2012), AgeFit.young);
-      expect(matchScore(a, Profile({'interests': ['digital'], 'prefs': {'birth_year': 2012}})).score, 20);
+      expect(
+        matchScore(
+          a,
+          Profile({
+            'interests': ['digital'],
+            'prefs': {'birth_year': 2012},
+          }),
+        ).score,
+        20,
+      );
     });
     test('steps before applying and before the trip', () {
       expect(checklistFor(a, accepted: false).keys, ['cv', 'letter', 'passport', 'sending_org', 'form']);
@@ -127,7 +144,11 @@ void main() {
     test('fits the plan', () {
       final tum = University(sampleUniversities.first);
       expect(tum.yearlyCost, (min: 16000, max: 18000));
-      expect(universityMisses(tum, const StudentPrefs({'level': 'phd', 'budget': 10000, 'ielts': 6})), ['Səviyyən üçün deyil', 'Büdcədən bahadır', 'IELTS 6.5 lazımdır']);
+      expect(universityMisses(tum, const StudentPrefs({'level': 'phd', 'budget': 10000, 'ielts': 6})), [
+        'Səviyyən üçün deyil',
+        'Büdcədən bahadır',
+        'IELTS 6.5 lazımdır',
+      ]);
       expect(universityMisses(tum, const StudentPrefs({'level': 'master', 'field': 'cs', 'budget': 16000, 'ielts': 6.5})), isEmpty);
       expect(euros(1234567), '1 234 567 €');
     });
@@ -135,7 +156,9 @@ void main() {
 
   test('reads the text of a .docx', () {
     const w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
-    final xml = utf8.encode('<w:document $w><w:body><w:p><w:r><w:t>Salam</w:t><w:tab/><w:t>dünya</w:t></w:r></w:p><w:p><w:r><w:t>İkinci</w:t></w:r></w:p></w:body></w:document>');
+    final xml = utf8.encode(
+      '<w:document $w><w:body><w:p><w:r><w:t>Salam</w:t><w:tab/><w:t>dünya</w:t></w:r></w:p><w:p><w:r><w:t>İkinci</w:t></w:r></w:p></w:body></w:document>',
+    );
     final zip = ZipEncoder().encode(Archive()..addFile(ArchiveFile.bytes('word/document.xml', xml)));
     expect(docxText(Uint8List.fromList(zip)), 'Salam\tdünya\nİkinci');
   });

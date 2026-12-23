@@ -29,13 +29,23 @@ class ProfilePage extends StatelessWidget {
           bottom: profile == null
               ? null
               : const TabBar(
-                  tabs: [Tab(text: 'Profil'), Tab(text: 'Tərcihlər'), Tab(text: 'Mənim yolum')],
+                  tabs: [
+                    Tab(text: 'Profil'),
+                    Tab(text: 'Tərcihlər'),
+                    Tab(text: 'Mənim yolum'),
+                  ],
                 ),
         ),
         body: profile == null
             ? Center(
                 child: store.signedIn
-                    ? EmptyNote(icon: Icons.person_outline_rounded, title: 'Profil yüklənmədi', text: store.loadError, button: 'Yenidən cəhd et', onPressed: store.refresh)
+                    ? EmptyNote(
+                        icon: Icons.person_outline_rounded,
+                        title: 'Profil yüklənmədi',
+                        text: store.loadError,
+                        button: 'Yenidən cəhd et',
+                        onPressed: store.refresh,
+                      )
                     : EmptyNote(
                         icon: Icons.person_outline_rounded,
                         title: 'Profil üçün daxil ol',
@@ -128,7 +138,9 @@ class _FormState extends State<_Form> with AutomaticKeepAliveClientMixin {
       'school': text(_school),
       'field': text(_field),
       'linkedin': text(_linkedin),
-      'languages': [for (final l in _languages) {'name': l.name, 'level': l.level}],
+      'languages': [
+        for (final l in _languages) {'name': l.name, 'level': l.level},
+      ],
       'skills': _skills,
       'experiences': [for (final e in _experiences) e.toJson()],
     }..removeWhere((_, v) => v == null);
@@ -195,8 +207,7 @@ class _FormState extends State<_Form> with AutomaticKeepAliveClientMixin {
                               onPressed: _photoBusy ? null : _photo,
                               child: Text(_photoBusy ? 'Yüklənir…' : (p.avatarUrl.isEmpty ? 'Şəkil əlavə et' : 'Şəkli dəyiş')),
                             ),
-                            if (p.avatarUrl.isNotEmpty && !_photoBusy)
-                              TextButton(style: flatButton, onPressed: _removePhoto, child: const Text('Sil')),
+                            if (p.avatarUrl.isNotEmpty && !_photoBusy) TextButton(style: flatButton, onPressed: _removePhoto, child: const Text('Sil')),
                           ],
                         ),
                       ],
@@ -209,7 +220,12 @@ class _FormState extends State<_Form> with AutomaticKeepAliveClientMixin {
                 Text('Profilin ${p.percent}% hazırdır. Qalıb: ${p.missing.join(', ')}.', style: context.text.bodySmall),
                 const SizedBox(height: 8),
                 ExcludeSemantics(
-                  child: LinearProgressIndicator(value: p.percent / 100, minHeight: 6, borderRadius: BorderRadius.circular(3), backgroundColor: context.look.line),
+                  child: LinearProgressIndicator(
+                    value: p.percent / 100,
+                    minHeight: 6,
+                    borderRadius: BorderRadius.circular(3),
+                    backgroundColor: context.look.line,
+                  ),
                 ),
               ],
               const Heading('Maraq sahələri'),
@@ -219,7 +235,12 @@ class _FormState extends State<_Form> with AutomaticKeepAliveClientMixin {
               _gap,
               _text('Qısa təqdimat', _headline, 80, hint: 'Məs.: ADA Universitetində tələbə, ekologiya könüllüsü'),
               _gap,
-              PickField(label: 'Yaşadığın ölkə', options: {for (final c in Content.all.countries) c: c, ?_country: ?_country}, value: _country, onChanged: (c) => _set(() => _country = c)),
+              PickField(
+                label: 'Yaşadığın ölkə',
+                options: {for (final c in Content.all.countries) c: c, ?_country: ?_country},
+                value: _country,
+                onChanged: (c) => _set(() => _country = c),
+              ),
               _gap,
               PickField(
                 label: 'Doğum ili',
@@ -248,7 +269,9 @@ class _FormState extends State<_Form> with AutomaticKeepAliveClientMixin {
               ),
               Heading('Dillər', link: 'Əlavə et', onLink: _addLanguage, top: 14),
               if (_languages.isEmpty) Text('Hələ dil yoxdur.', style: context.text.bodySmall),
-              _removable([for (final l in _languages) '${l.name}, ${languageLevels[l.level] ?? l.level}'], (i) => _set(() => _languages = [..._languages]..removeAt(i))),
+              _removable([
+                for (final l in _languages) '${l.name}, ${languageLevels[l.level] ?? l.level}',
+              ], (i) => _set(() => _languages = [..._languages]..removeAt(i))),
               Heading('Bacarıqlar', link: 'Əlavə et', onLink: _addSkill, top: 14),
               if (_skills.isEmpty) Text('Hələ bacarıq yoxdur.', style: context.text.bodySmall),
               _removable(_skills, (i) => _set(() => _skills = [..._skills]..removeAt(i))),
@@ -276,7 +299,10 @@ class _FormState extends State<_Form> with AutomaticKeepAliveClientMixin {
               top: false,
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: sideMargin(context), vertical: 10),
-                child: SizedBox(width: double.infinity, child: FilledButton(onPressed: _save, child: const Text('Yadda saxla'))),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(onPressed: _save, child: const Text('Yadda saxla')),
+                ),
               ),
             ),
           ),
@@ -362,7 +388,14 @@ class ChoiceWrap extends StatelessWidget {
         FilterChip(
           label: Text(name),
           selected: chosen.contains(id),
-          onSelected: (on) => onChanged(on ? [...chosen, id] : [for (final c in chosen) if (c != id) c]),
+          onSelected: (on) => onChanged(
+            on
+                ? [...chosen, id]
+                : [
+                    for (final c in chosen)
+                      if (c != id) c,
+                  ],
+          ),
         ),
     ],
   );
@@ -390,9 +423,18 @@ class _LanguageSheetState extends State<_LanguageSheet> {
   Widget build(BuildContext context) => _Sheet(
     title: 'Dil əlavə et',
     children: [
-      TextField(controller: _name, maxLength: 40, textCapitalization: TextCapitalization.words, onChanged: (_) => setState(() {}), decoration: const InputDecoration(hintText: 'Dil', counterText: '')),
+      TextField(
+        controller: _name,
+        maxLength: 40,
+        textCapitalization: TextCapitalization.words,
+        onChanged: (_) => setState(() {}),
+        decoration: const InputDecoration(hintText: 'Dil', counterText: ''),
+      ),
       const SizedBox(height: 6),
-      Wrap(spacing: 8, children: [for (final l in _common) ActionChip(label: Text(l), onPressed: () => setState(() => _name.text = l))]),
+      Wrap(
+        spacing: 8,
+        children: [for (final l in _common) ActionChip(label: Text(l), onPressed: () => setState(() => _name.text = l))],
+      ),
       const SizedBox(height: 10),
       Text('Səviyyə', style: context.text.titleSmall),
       Wrap(
@@ -436,11 +478,7 @@ class _ExperienceSheetState extends State<_ExperienceSheet> {
   Widget build(BuildContext context) => _Sheet(
     title: 'Təcrübə əlavə et',
     children: [
-      for (final (label, controller, max) in [
-        ('Nə idi? Məs.: Gənclər mübadiləsi "Green Minds"', _title, 120),
-        ('Təşkilat', _org, 120),
-        ('Ölkə', _country, 60),
-      ])
+      for (final (label, controller, max) in [('Nə idi? Məs.: Gənclər mübadiləsi "Green Minds"', _title, 120), ('Təşkilat', _org, 120), ('Ölkə', _country, 60)])
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: TextField(
@@ -462,7 +500,8 @@ class _ExperienceSheetState extends State<_ExperienceSheet> {
       FilledButton(
         onPressed: _title.text.trim().isEmpty
             ? null
-            : () => Navigator.pop(context, Experience(_title.text.trim(), org: _org.text.trim(), country: _country.text.trim(), year: int.tryParse(_year.text))),
+            : () =>
+                  Navigator.pop(context, Experience(_title.text.trim(), org: _org.text.trim(), country: _country.text.trim(), year: int.tryParse(_year.text))),
         child: const Text('Əlavə et'),
       ),
     ],
@@ -479,7 +518,11 @@ class _Sheet extends StatelessWidget {
     padding: EdgeInsets.fromLTRB(20, 0, 20, 16 + MediaQuery.viewInsetsOf(context).bottom + MediaQuery.paddingOf(context).bottom),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [Text(title, style: context.text.titleLarge), const SizedBox(height: 14), ...children],
+      children: [
+        Text(title, style: context.text.titleLarge),
+        const SizedBox(height: 14),
+        ...children,
+      ],
     ),
   );
 }
@@ -506,7 +549,9 @@ class _Wishes extends StatelessWidget {
             ButtonSegment(value: 'long', label: Text('Uzun')),
             ButtonSegment(value: 'any', label: Text('Fərq etmir')),
           ],
-          selected: {const {'short', 'long'}.contains(p.duration) ? p.duration : 'any'},
+          selected: {
+            const {'short', 'long'}.contains(p.duration) ? p.duration : 'any',
+          },
           onSelectionChanged: (d) => set('duration', d.first),
         ),
         const SizedBox(height: 6),
@@ -532,7 +577,10 @@ class _Wishes extends StatelessWidget {
         ),
         const Heading('Getmək istədiyin ölkələr'),
         ChoiceWrap(
-          options: {for (final c in Content.all.countries) if (c != 'Azərbaycan') c: c},
+          options: {
+            for (final c in Content.all.countries)
+              if (c != 'Azərbaycan') c: c,
+          },
           chosen: p.destinations,
           onChanged: (list) => set('destinations', list),
         ),
@@ -559,7 +607,11 @@ class _Journey extends StatelessWidget {
         Panel(
           child: Row(
             children: [
-              for (final (value, label) in [('$sent', 'Müraciət'), ('$accepted', 'Qəbul'), (sent == 0 ? '–' : '${(accepted / sent * 100).round()}%', 'Qəbul faizi')])
+              for (final (value, label) in [
+                ('$sent', 'Müraciət'),
+                ('$accepted', 'Qəbul'),
+                (sent == 0 ? '–' : '${(accepted / sent * 100).round()}%', 'Qəbul faizi'),
+              ])
                 Expanded(
                   child: MergeSemantics(
                     child: Column(
@@ -581,7 +633,10 @@ class _Journey extends StatelessWidget {
               for (final b in list)
                 ListTile(
                   leading: ExcludeSemantics(
-                    child: Opacity(opacity: b.earned ? 1 : 0.35, child: Text(b.emoji, style: const TextStyle(fontSize: 26))),
+                    child: Opacity(
+                      opacity: b.earned ? 1 : 0.35,
+                      child: Text(b.emoji, style: const TextStyle(fontSize: 26)),
+                    ),
                   ),
                   title: Text(b.name, style: context.text.titleSmall!.copyWith(color: b.earned ? null : context.look.muted)),
                   subtitle: Text(b.how, style: context.text.bodySmall),
@@ -592,7 +647,10 @@ class _Journey extends StatelessWidget {
         ),
         const Heading('Səyahət pasportum'),
         if (countries.isEmpty)
-          Text('Qəbul olunduğun proqramlar və "Təcrübə" bölməsindəki xarici ölkələr burada görünəcək.', style: context.text.bodyMedium!.copyWith(color: context.look.muted))
+          Text(
+            'Qəbul olunduğun proqramlar və "Təcrübə" bölməsindəki xarici ölkələr burada görünəcək.',
+            style: context.text.bodyMedium!.copyWith(color: context.look.muted),
+          )
         else
           Wrap(
             spacing: 8,

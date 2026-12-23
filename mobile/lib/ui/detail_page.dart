@@ -92,9 +92,8 @@ class _DetailPageState extends State<DetailPage> {
           IconButton(
             tooltip: 'Paylaş',
             icon: const Icon(Icons.share_rounded),
-            onPressed: () => SharePlus.instance.share(
-              ShareParams(text: '${o.title}\nSon tarix: ${formatDate(o.deadline)}\n$siteUrl/o/${o.id}', subject: o.title),
-            ),
+            onPressed: () =>
+                SharePlus.instance.share(ShareParams(text: '${o.title}\nSon tarix: ${formatDate(o.deadline)}\n$siteUrl/o/${o.id}', subject: o.title)),
           ),
           SaveButton(o.id, color: Colors.white),
           const SizedBox(width: 4),
@@ -116,18 +115,12 @@ class _DetailPageState extends State<DetailPage> {
           Text(o.title, style: context.text.headlineSmall),
           const SizedBox(height: 16),
           _Deadline(o.deadline, days),
-          if (saved != null) ...[
-            const SizedBox(height: 12),
-            _MyApplication(key: ValueKey(o.id), item: o, entry: saved),
-          ],
+          if (saved != null) ...[const SizedBox(height: 12), _MyApplication(key: ValueKey(o.id), item: o, entry: saved)],
           const SizedBox(height: 12),
           _Facts(o),
           _AgeHint(o),
           if (saved?.status == 'accepted') ...[const SizedBox(height: 12), _Peers(o.id, sharing: saved!.shareContact)],
-          if (o.sendingOrg.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            _SendingOrg(o),
-          ],
+          if (o.sendingOrg.isNotEmpty) ...[const SizedBox(height: 12), _SendingOrg(o)],
           if (o.description.isNotEmpty) ...[
             const SizedBox(height: 24),
             Text('Haqqında', style: context.text.titleLarge),
@@ -142,8 +135,14 @@ class _DetailPageState extends State<DetailPage> {
               subtitle: store.letter(o.id) == null ? 'Özün yaz və ya AI ilə hazırla' : 'Yadda saxlanılıb: ${formatMoment(store.letter(o.id)!.updatedAt)}',
               onTap: () => openPage<void>(context, LetterPage(o)),
             ),
-            LinkRow(icon: Icons.fact_check_rounded, title: 'Müraciəti yoxlat', subtitle: 'AI məktubunu və ya CV-ni elana görə qiymətləndirir', onTap: () => openPage<void>(context, ReviewPage(o))),
-            if (days >= 0) LinkRow(icon: Icons.edit_calendar_rounded, title: 'Son tarixi təqvimə əlavə et', outside: true, onTap: () => openLink(context, _calendarLink(o))),
+            LinkRow(
+              icon: Icons.fact_check_rounded,
+              title: 'Müraciəti yoxlat',
+              subtitle: 'AI məktubunu və ya CV-ni elana görə qiymətləndirir',
+              onTap: () => openPage<void>(context, ReviewPage(o)),
+            ),
+            if (days >= 0)
+              LinkRow(icon: Icons.edit_calendar_rounded, title: 'Son tarixi təqvimə əlavə et', outside: true, onTap: () => openLink(context, _calendarLink(o))),
           ]),
           const Heading('Faydalı oxu'),
           GuideLinks(kind: o.kind),
@@ -151,11 +150,7 @@ class _DetailPageState extends State<DetailPage> {
           if (similar.isNotEmpty) ...[
             const Heading('Oxşar fürsətlər'),
             for (final other in similar)
-              Padding(
-                key: ValueKey(other.id),
-                padding: const EdgeInsets.only(bottom: 10),
-                child: OpportunityCard(other, showDeadline: true),
-              ),
+              Padding(key: ValueKey(other.id), padding: const EdgeInsets.only(bottom: 10), child: OpportunityCard(other, showDeadline: true)),
           ],
         ],
       ),
@@ -218,7 +213,12 @@ class _AgeHint extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: fit == null
-          ? Notice('Doğum ilini yaz, yaşına uyğun olub-olmadığını yoxlayaq.', icon: Icons.cake_outlined, button: 'Profili aç', onPressed: () => openPage<void>(context, const ProfilePage()))
+          ? Notice(
+              'Doğum ilini yaz, yaşına uyğun olub-olmadığını yoxlayaq.',
+              icon: Icons.cake_outlined,
+              button: 'Profili aç',
+              onPressed: () => openPage<void>(context, const ProfilePage()),
+            )
           : Notice(
               'Bu növ proqramlar adətən ${range.$2 == null ? '${range.$1}+' : '${range.$1}–${range.$2}'} yaş üçündür. Şərtləri rəsmi səhifədə yoxla.',
               icon: Icons.warning_amber_rounded,
@@ -287,10 +287,7 @@ class _Deadline extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = context.look.deadline(days);
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(color.withValues(alpha: 0.1), context.look.card),
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: BoxDecoration(color: Color.alphaBlend(color.withValues(alpha: 0.1), context.look.card), borderRadius: BorderRadius.circular(16)),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
@@ -349,10 +346,7 @@ class _Facts extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(label, style: context.text.bodySmall),
-                          Text(
-                            value,
-                            style: context.text.titleSmall!.copyWith(color: label == 'Xərclər' && o.fullyFunded ? context.look.good : null),
-                          ),
+                          Text(value, style: context.text.titleSmall!.copyWith(color: label == 'Xərclər' && o.fullyFunded ? context.look.good : null)),
                         ],
                       ),
                     ),
@@ -418,54 +412,64 @@ class _MyApplicationState extends State<_MyApplication> {
     final ticked = widget.entry.checklist;
     final done = steps.keys.where(ticked.contains).length;
     return PopScope(
-    // Going back also keeps what was typed.
-    onPopInvokedWithResult: (_, _) => _saveNote(),
-    child: Panel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Müraciətin statusu', style: context.text.titleSmall),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final MapEntry(key: id, value: name) in statuses.entries)
-                ChoiceChip(
-                  label: Text(name),
-                  selected: widget.entry.status == id,
-                  onSelected: (_) => attempt(context, () => StoreScope.read(context).setStatus(widget.item.id, id)),
-                ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text('${accepted ? 'Səfərə hazırlıq' : 'Müraciət hazırlığı'}: $done/${steps.length}', style: context.text.titleSmall),
-          for (final MapEntry(key: id, value: name) in steps.entries)
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              visualDensity: VisualDensity.compact,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: ticked.contains(id),
-              title: Text(name, style: context.text.bodyMedium),
-              onChanged: (on) => attempt(context, () => _update({'checklist': on! ? [...ticked, id] : [for (final t in ticked) if (t != id) t]})),
+      // Going back also keeps what was typed.
+      onPopInvokedWithResult: (_, _) => _saveNote(),
+      child: Panel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Müraciətin statusu', style: context.text.titleSmall),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final MapEntry(key: id, value: name) in statuses.entries)
+                  ChoiceChip(
+                    label: Text(name),
+                    selected: widget.entry.status == id,
+                    onSelected: (_) => attempt(context, () => StoreScope.read(context).setStatus(widget.item.id, id)),
+                  ),
+              ],
             ),
-          const SizedBox(height: 10),
-          Text('Qeydlərim', style: context.text.titleSmall),
-          const SizedBox(height: 6),
-          TextField(
-            controller: _note,
-            focusNode: _focus,
-            maxLength: 1000,
-            minLines: 2,
-            maxLines: 6,
-            textCapitalization: TextCapitalization.sentences,
-            style: context.text.bodyMedium,
-            onTapOutside: (_) => _focus.unfocus(),
-            decoration: const InputDecoration(hintText: 'Qeydin: lazım olan sənədlər, suallar…', counterText: ''),
-          ),
-        ],
+            const SizedBox(height: 14),
+            Text('${accepted ? 'Səfərə hazırlıq' : 'Müraciət hazırlığı'}: $done/${steps.length}', style: context.text.titleSmall),
+            for (final MapEntry(key: id, value: name) in steps.entries)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                visualDensity: VisualDensity.compact,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: ticked.contains(id),
+                title: Text(name, style: context.text.bodyMedium),
+                onChanged: (on) => attempt(
+                  context,
+                  () => _update({
+                    'checklist': on!
+                        ? [...ticked, id]
+                        : [
+                            for (final t in ticked)
+                              if (t != id) t,
+                          ],
+                  }),
+                ),
+              ),
+            const SizedBox(height: 10),
+            Text('Qeydlərim', style: context.text.titleSmall),
+            const SizedBox(height: 6),
+            TextField(
+              controller: _note,
+              focusNode: _focus,
+              maxLength: 1000,
+              minLines: 2,
+              maxLines: 6,
+              textCapitalization: TextCapitalization.sentences,
+              style: context.text.bodyMedium,
+              onTapOutside: (_) => _focus.unfocus(),
+              decoration: const InputDecoration(hintText: 'Qeydin: lazım olan sənədlər, suallar…', counterText: ''),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
   }
 }
 
@@ -496,12 +500,11 @@ class _SendingOrg extends StatelessWidget {
           Text('Bu proqrama birbaşa yox, bu təşkilat vasitəsilə müraciət olunur.', style: context.text.bodyMedium),
           if (o.sendingOrgContact.isNotEmpty)
             link == null
-                ? Padding(padding: const EdgeInsets.only(top: 6), child: SelectableText(o.sendingOrgContact, style: context.text.titleSmall))
-                : TextButton(
-                    style: flatButton,
-                    onPressed: () => openLink(context, link),
-                    child: Text(o.sendingOrgContact),
-                  ),
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: SelectableText(o.sendingOrgContact, style: context.text.titleSmall),
+                  )
+                : TextButton(style: flatButton, onPressed: () => openLink(context, link), child: Text(o.sendingOrgContact)),
         ],
       ),
     );

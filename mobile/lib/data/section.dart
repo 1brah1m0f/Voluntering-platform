@@ -57,7 +57,10 @@ class Change {
     final at = rows.indexWhere((r) => r[section.key] == id);
     final stamp = section.columns.contains('updated_at') ? {'updated_at': now.toUtc().toIso8601String()} : const <String, dynamic>{};
     return switch (action) {
-      'delete' => [for (final r in rows) if (r[section.key] != id) r],
+      'delete' => [
+        for (final r in rows)
+          if (r[section.key] != id) r,
+      ],
       _ when at >= 0 => [...rows]..[at] = {...rows[at], ...values, ...stamp},
       'update' => rows,
       _ => [

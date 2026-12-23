@@ -15,8 +15,7 @@ const _colors = {
   'lilac': ('Bənövşəyi', Color(0xFF7A45D6)),
 };
 
-Color _background(BuildContext context, String color) =>
-    Color.alphaBlend((_colors[color] ?? _colors['yellow']!).$2.withValues(alpha: 0.13), context.look.card);
+Color _background(BuildContext context, String color) => Color.alphaBlend((_colors[color] ?? _colors['yellow']!).$2.withValues(alpha: 0.13), context.look.card);
 
 /// Private notes. Written without internet too.
 class NotesPage extends StatelessWidget {
@@ -53,7 +52,9 @@ class NoteTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => note == null
-      ? LinkPanel([LinkRow(icon: Icons.edit_note_rounded, title: 'Yeni qeyd yaz', subtitle: 'Məs.: Cümə günü pasport üçün ASAN-a get', onTap: () => editNote(context))])
+      ? LinkPanel([
+          LinkRow(icon: Icons.edit_note_rounded, title: 'Yeni qeyd yaz', subtitle: 'Məs.: Cümə günü pasport üçün ASAN-a get', onTap: () => editNote(context)),
+        ])
       : _NoteCard(note!);
 }
 
@@ -87,7 +88,11 @@ class _NoteCard extends StatelessWidget {
                   IconButton(
                     tooltip: note.pinned ? 'Sancağı götür' : 'Sanc',
                     onPressed: () => attempt(context, () => store.change(Change.update(Section.notes, note.id, {'pinned': !note.pinned}))),
-                    icon: Icon(note.pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined, size: 20, color: note.pinned ? context.colors.primary : context.look.muted),
+                    icon: Icon(
+                      note.pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
+                      size: 20,
+                      color: note.pinned ? context.colors.primary : context.look.muted,
+                    ),
                   ),
                   IconButton(
                     tooltip: 'Qeydi sil',
@@ -172,12 +177,12 @@ class _NoteEditorState extends State<_NoteEditor> {
         ),
         const SizedBox(height: 8),
         ListenableBuilder(
-              listenable: _body,
-              builder: (context, _) => FilledButton(
-                onPressed: _body.text.trim().isEmpty ? null : () => Navigator.pop(context, (_body.text.trim(), _color)),
-                child: const Text('Yadda saxla'),
-              ),
-            ),
+          listenable: _body,
+          builder: (context, _) => FilledButton(
+            onPressed: _body.text.trim().isEmpty ? null : () => Navigator.pop(context, (_body.text.trim(), _color)),
+            child: const Text('Yadda saxla'),
+          ),
+        ),
       ],
     ),
   );

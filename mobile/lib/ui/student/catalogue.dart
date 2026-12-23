@@ -83,7 +83,12 @@ class _Bar extends StatelessWidget {
         for (final MapEntry(key: id, value: name) in options.entries) PopupMenuItem(value: (id,), child: Text(name)),
       ],
       child: IgnorePointer(
-        child: InputChip(label: Text(value == null ? label : options[value] ?? value), selected: value != null, onPressed: () {}, avatar: const Icon(Icons.expand_more_rounded, size: 18)),
+        child: InputChip(
+          label: Text(value == null ? label : options[value] ?? value),
+          selected: value != null,
+          onPressed: () {},
+          avatar: const Icon(Icons.expand_more_rounded, size: 18),
+        ),
       ),
     );
     return Column(
@@ -127,7 +132,12 @@ class _Empty extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     if (loaded) return const EmptyNote(icon: Icons.search_off_rounded, title: 'Bu filtrlərə uyğun nəticə yoxdur.');
-    if (store.loading) return const Padding(padding: EdgeInsets.all(48), child: Center(child: CircularProgressIndicator()));
+    if (store.loading) {
+      return const Padding(
+        padding: EdgeInsets.all(48),
+        child: Center(child: CircularProgressIndicator()),
+      );
+}
     return EmptyNote(icon: Icons.cloud_off_rounded, title: 'Məlumat yüklənmədi', text: store.loadError, button: 'Yenidən cəhd et', onPressed: store.refresh);
   }
 }
@@ -196,7 +206,12 @@ class _ScholarshipListState extends State<ScholarshipList> with AutomaticKeepAli
                           runSpacing: 6,
                           children: [
                             ClosingLine(closingOf(s, store.now)),
-                            if (s.funding.isNotEmpty) IconLine(Icons.payments_rounded, s.funding == 'full' ? 'Tam təqaüd' : 'Qismən təqaüd', color: s.funding == 'full' ? context.look.good : null),
+                            if (s.funding.isNotEmpty)
+                              IconLine(
+                                Icons.payments_rounded,
+                                s.funding == 'full' ? 'Tam təqaüd' : 'Qismən təqaüd',
+                                color: s.funding == 'full' ? context.look.good : null,
+                              ),
                             IconLine(Icons.school_rounded, s.levels.map((l) => Content.all.levels[l] ?? l).join(', ')),
                             _Fit(scholarshipMisses(s, prefs)),
                           ],
@@ -264,7 +279,10 @@ class _UniversityListState extends State<UniversityList> with AutomaticKeepAlive
       if (_choice.byName) return plain(a.name).compareTo(plain(b.name));
       return cost(a) != cost(b) ? cost(a).compareTo(cost(b)) : a.sort - b.sort;
     });
-    final chosen = [for (final u in store.universities) if (_compare.contains(u.id)) u];
+    final chosen = [
+      for (final u in store.universities)
+        if (_compare.contains(u.id)) u,
+    ];
     return Column(
       children: [
         Expanded(
@@ -308,7 +326,9 @@ class _UniversityListState extends State<UniversityList> with AutomaticKeepAlive
                               TextButton.icon(
                                 style: flatButton,
                                 onPressed: () {
-                                  if (!_compare.contains(u.id) && _compare.length == 3) return showMessage(context, 'Ən çox 3 universitet müqayisə etmək olar.');
+                                  if (!_compare.contains(u.id) && _compare.length == 3) {
+                                    return showMessage(context, 'Ən çox 3 universitet müqayisə etmək olar.');
+}
                                   setState(() => _compare.contains(u.id) ? _compare.remove(u.id) : _compare.add(u.id));
                                 },
                                 icon: Icon(_compare.contains(u.id) ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, size: 20),
@@ -361,7 +381,12 @@ class ScholarshipPage extends StatelessWidget {
     final store = StoreScope.of(context);
     final closes = closingOf(s, store.now);
     return Scaffold(
-      appBar: AppBar(actions: [_Mark(section: Section.savedScholarships, id: s.id, color: Colors.white), const SizedBox(width: 4)]),
+      appBar: AppBar(
+        actions: [
+          _Mark(section: Section.savedScholarships, id: s.id, color: Colors.white),
+          const SizedBox(width: 4),
+        ],
+      ),
       bottomNavigationBar: _Official(s.url),
       body: PageList(
         children: [
@@ -384,7 +409,14 @@ class ScholarshipPage extends StatelessWidget {
           _Text('Son tarix', s.deadlineNote),
           if (closes.date != null) ...[
             const SizedBox(height: 12),
-            LinkPanel([LinkRow(icon: Icons.edit_calendar_rounded, title: 'Son tarixi təqvimə əlavə et', outside: true, onTap: () => openLink(context, _calendar(s, closes.date!)))]),
+            LinkPanel([
+              LinkRow(
+                icon: Icons.edit_calendar_rounded,
+                title: 'Son tarixi təqvimə əlavə et',
+                outside: true,
+                onTap: () => openLink(context, _calendar(s, closes.date!)),
+              ),
+            ]),
           ],
           const SizedBox(height: 18),
           Text(_disclaimer, style: context.text.bodySmall),
@@ -412,7 +444,12 @@ class UniversityPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     return Scaffold(
-      appBar: AppBar(actions: [_Mark(section: Section.shortlist, id: u.id, color: Colors.white), const SizedBox(width: 4)]),
+      appBar: AppBar(
+        actions: [
+          _Mark(section: Section.shortlist, id: u.id, color: Colors.white),
+          const SizedBox(width: 4),
+        ],
+      ),
       bottomNavigationBar: _Official(u.url),
       body: PageList(
         children: [
@@ -451,7 +488,14 @@ List<(String, String)> universityFacts(University u) => [
     },
   ),
   ('Yaşayış, aylıq', u.living == null ? '–' : '~${euros(u.living!)}'),
-  ('Müraciət haqqı', switch (u.fee) { null => '–', 0 => 'Pulsuz', final fee => '~${euros(fee)}' }),
+  (
+    'Müraciət haqqı',
+    switch (u.fee) {
+      null => '–',
+      0 => 'Pulsuz',
+      final fee => '~${euros(fee)}',
+    },
+  ),
   ('IELTS', u.minIelts == null ? '–' : '${shortNumber(u.minIelts!)}+'),
   ('Tədris dili', u.language),
   ('Səviyyə', u.levels.map((l) => Content.all.levels[l] ?? l).join(', ')),
@@ -469,7 +513,11 @@ class _Official extends StatelessWidget {
       minimum: const EdgeInsets.only(bottom: 10),
       child: Padding(
         padding: EdgeInsets.fromLTRB(sideMargin(context), 10, sideMargin(context), 0),
-        child: FilledButton.icon(onPressed: () => openLink(context, url), icon: const Icon(Icons.open_in_new_rounded, size: 20), label: const Text('Rəsmi səhifə')),
+        child: FilledButton.icon(
+          onPressed: () => openLink(context, url),
+          icon: const Icon(Icons.open_in_new_rounded, size: 20),
+          label: const Text('Rəsmi səhifə'),
+        ),
       ),
     ),
   );
@@ -481,7 +529,10 @@ class _Table extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shown = [for (final r in rows) if (r.$2.isNotEmpty) r];
+    final shown = [
+      for (final r in rows)
+        if (r.$2.isNotEmpty) r,
+    ];
     return Panel(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Column(
@@ -518,7 +569,10 @@ class _Text extends StatelessWidget {
       ? const SizedBox.shrink()
       : Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [Heading(title, top: 20), Text(text, style: context.text.bodyLarge)],
+          children: [
+            Heading(title, top: 20),
+            Text(text, style: context.text.bodyLarge),
+          ],
         );
 }
 
@@ -536,7 +590,10 @@ class _AiFitState extends State<_AiFit> with AiCalls {
   Map<String, dynamic>? _result;
 
   Future<void> _check() async {
-    final reply = await askAi({'action': 'student_fit', 'target': {'kind': widget.kind, 'id': widget.id}});
+    final reply = await askAi({
+      'action': 'student_fit',
+      'target': {'kind': widget.kind, 'id': widget.id},
+    });
     if (reply != null && mounted) setState(() => _result = reply);
   }
 
@@ -546,13 +603,22 @@ class _AiFitState extends State<_AiFit> with AiCalls {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (r == null) OutlinedButton.icon(onPressed: aiBusy ? null : _check, icon: const Icon(Icons.auto_awesome_rounded), label: const Text('AI: mən uyğunammı?')),
+        if (r == null)
+          OutlinedButton.icon(onPressed: aiBusy ? null : _check, icon: const Icon(Icons.auto_awesome_rounded), label: const Text('AI: mən uyğunammı?')),
         ...aiStatus(),
         if (r != null) ...[
           Notice(
-            '${switch (r['verdict']) { 'likely' => 'Böyük ehtimalla uyğunsan', 'unlikely' => 'Çətin görünür', _ => 'Ola bilər, yoxla' }}. ${r['summary'] ?? ''}',
+            '${switch (r['verdict']) {
+              'likely' => 'Böyük ehtimalla uyğunsan',
+              'unlikely' => 'Çətin görünür',
+              _ => 'Ola bilər, yoxla',
+            }}. ${r['summary'] ?? ''}',
             icon: Icons.auto_awesome_rounded,
-            color: switch (r['verdict']) { 'likely' => context.look.good, 'unlikely' => context.look.urgent, _ => context.look.soon },
+            color: switch (r['verdict']) {
+              'likely' => context.look.good,
+              'unlikely' => context.look.urgent,
+              _ => context.look.soon,
+            },
           ),
           Points('', texts(r['reasons'])),
           Points('Hazırlamalı olduqların', texts(r['prepare']), icon: Icons.checklist_rounded),
@@ -587,7 +653,12 @@ class ComparePage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(text, style: head ? context.text.titleSmall : context.text.bodyMedium!.copyWith(color: good ? context.look.good : null, fontWeight: good ? FontWeight.w600 : null)),
+            Text(
+              text,
+              style: head
+                  ? context.text.titleSmall
+                  : context.text.bodyMedium!.copyWith(color: good ? context.look.good : null, fontWeight: good ? FontWeight.w600 : null),
+            ),
             if (good) Text('Ən sərfəli', style: context.text.labelSmall!.copyWith(color: context.look.good)),
           ],
         ),
@@ -623,8 +694,7 @@ class ComparePage extends StatelessWidget {
                   row('Son tarix', [for (final u in universities) cell(u.deadlineNote.isEmpty ? '–' : u.deadlineNote)]),
                   if (prefs.any)
                     row('Mənim planıma görə', [
-                      for (final u in universities)
-                        cell(universityMisses(u, prefs).isEmpty ? 'Uyğundur' : universityMisses(u, prefs).join(', ')),
+                      for (final u in universities) cell(universityMisses(u, prefs).isEmpty ? 'Uyğundur' : universityMisses(u, prefs).join(', ')),
                     ]),
                 ],
               ),

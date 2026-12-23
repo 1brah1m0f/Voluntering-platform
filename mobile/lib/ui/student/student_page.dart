@@ -35,7 +35,13 @@ class StudentPageState extends State<StudentPage> with SingleTickerProviderState
         controller: tabs,
         isScrollable: true,
         tabAlignment: TabAlignment.start,
-        tabs: const [Tab(text: 'Yol xəritəsi'), Tab(text: 'Təqaüdlər'), Tab(text: 'Universitetlər'), Tab(text: 'Mənim planım'), Tab(text: 'AI məsləhətçi')],
+        tabs: const [
+          Tab(text: 'Yol xəritəsi'),
+          Tab(text: 'Təqaüdlər'),
+          Tab(text: 'Universitetlər'),
+          Tab(text: 'Mənim planım'),
+          Tab(text: 'AI məsləhətçi'),
+        ],
       ),
     ),
     body: TabBarView(
@@ -55,8 +61,10 @@ class StudentPageState extends State<StudentPage> with SingleTickerProviderState
 Set<String> doneSteps(Store store) {
   final auto = autoSteps(store.profile!.studentPrefs, store.shortlist.values, store.savedScholarships.values);
   return {
-    for (final id in store.profile!.roadmap) if (!auto.containsKey(id)) id,
-    for (final MapEntry(key: id, value: met) in auto.entries) if (met) id,
+    for (final id in store.profile!.roadmap)
+      if (!auto.containsKey(id)) id,
+    for (final MapEntry(key: id, value: met) in auto.entries)
+      if (met) id,
   };
 }
 
@@ -65,7 +73,18 @@ class _Roadmap extends StatelessWidget {
   final ValueChanged<int> onTab;
 
   /// The tab where a step is done.
-  static const _tabs = {'goal': 3, 'language': 3, 'budget': 3, 'submit': 3, 'shortlist': 2, 'decide': 2, 'scholarships': 1, 'essay': 4, 'cv': 4, 'interview': 4};
+  static const _tabs = {
+    'goal': 3,
+    'language': 3,
+    'budget': 3,
+    'submit': 3,
+    'shortlist': 2,
+    'decide': 2,
+    'scholarships': 1,
+    'essay': 4,
+    'cv': 4,
+    'interview': 4,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -81,10 +100,18 @@ class _Roadmap extends StatelessWidget {
         Text('${done.length}/${steps.length} addım tamamlanıb', style: context.text.titleLarge),
         const SizedBox(height: 10),
         ExcludeSemantics(
-          child: LinearProgressIndicator(value: done.length / steps.length, minHeight: 8, borderRadius: BorderRadius.circular(4), backgroundColor: context.look.line),
+          child: LinearProgressIndicator(
+            value: done.length / steps.length,
+            minHeight: 8,
+            borderRadius: BorderRadius.circular(4),
+            backgroundColor: context.look.line,
+          ),
         ),
         const SizedBox(height: 8),
-        Text(next == null ? 'Hamısı tamamlandı, uğurlar!' : 'Növbəti addım: ${next.title}', style: context.text.bodyMedium!.copyWith(color: context.look.muted)),
+        Text(
+          next == null ? 'Hamısı tamamlandı, uğurlar!' : 'Növbəti addım: ${next.title}',
+          style: context.text.bodyMedium!.copyWith(color: context.look.muted),
+        ),
         const SizedBox(height: 16),
         for (final (i, phase) in phases.indexed)
           Padding(
@@ -111,7 +138,17 @@ class _Roadmap extends StatelessWidget {
     final tab = _tabs[s.id];
     Future<void> tick() {
       final ticked = store.profile!.roadmap;
-      return attempt(context, () => store.updateProfile({'roadmap': ticked.contains(s.id) ? [for (final t in ticked) if (t != s.id) t] : [...ticked, s.id]}));
+      return attempt(
+        context,
+        () => store.updateProfile({
+          'roadmap': ticked.contains(s.id)
+              ? [
+                  for (final t in ticked)
+                    if (t != s.id) t,
+                ]
+              : [...ticked, s.id],
+        }),
+      );
     }
 
     return Padding(
@@ -124,7 +161,11 @@ class _Roadmap extends StatelessWidget {
           else
             SizedBox.square(
               dimension: 48,
-              child: Icon(done ? Icons.check_circle_rounded : Icons.motion_photos_auto_outlined, color: done ? context.look.good : context.look.muted, semanticLabel: done ? 'Tamamlanıb' : 'Avtomatik'),
+              child: Icon(
+                done ? Icons.check_circle_rounded : Icons.motion_photos_auto_outlined,
+                color: done ? context.look.good : context.look.muted,
+                semanticLabel: done ? 'Tamamlanıb' : 'Avtomatik',
+              ),
             ),
           Expanded(
             child: Column(
@@ -171,11 +212,21 @@ class _PlanState extends State<_Plan> {
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     final prefs = store.profile!.studentPrefs;
-    Future<void> set(String key, Object? value) =>
-        attempt(context, () => store.updateProfile({'student_prefs': {...prefs.row, key: value}..removeWhere((_, v) => v == null)}));
+    Future<void> set(String key, Object? value) => attempt(
+      context,
+      () => store.updateProfile({
+        'student_prefs': {...prefs.row, key: value}..removeWhere((_, v) => v == null),
+      }),
+    );
 
-    final universities = [for (final u in store.universities) if (store.shortlist.containsKey(u.id)) u];
-    final scholarships = [for (final s in store.scholarships) if (store.savedScholarships.containsKey(s.id)) s];
+    final universities = [
+      for (final u in store.universities)
+        if (store.shortlist.containsKey(u.id)) u,
+    ];
+    final scholarships = [
+      for (final s in store.scholarships)
+        if (store.savedScholarships.containsKey(s.id)) s,
+    ];
     final list = [
       for (final s in scholarships) (closes: closingOf(s, store.now), scholarship: s, university: null as University?),
       for (final u in universities) (closes: ClosingTime.of(closes: u.closesMonth, now: store.now), scholarship: null as Scholarship?, university: u),
@@ -196,7 +247,9 @@ class _PlanState extends State<_Plan> {
         const SizedBox(height: 14),
         PickField(
           label: 'IELTS balın',
-          options: {for (final n in const [5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0]) '$n': n.toStringAsFixed(1)},
+          options: {
+            for (final n in const [5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0]) '$n': n.toStringAsFixed(1),
+          },
           value: prefs.ielts == 0 ? null : '${prefs.ielts}',
           none: 'Hələ yoxdur',
           onChanged: (v) => set('ielts', v == null ? null : double.parse(v)),
@@ -205,7 +258,10 @@ class _PlanState extends State<_Plan> {
         Row(
           children: [
             Expanded(child: Text('İllik büdcə', style: context.text.titleSmall)),
-            Text(budget == 0 ? 'Seçilməyib' : euros(budget.round()), style: context.text.titleSmall!.copyWith(color: budget == 0 ? context.look.muted : context.colors.primary)),
+            Text(
+              budget == 0 ? 'Seçilməyib' : euros(budget.round()),
+              style: context.text.titleSmall!.copyWith(color: budget == 0 ? context.look.muted : context.colors.primary),
+            ),
           ],
         ),
         Slider(
@@ -274,24 +330,26 @@ class _MineCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Align(
-                alignment: Alignment.centerLeft,
-                child: PopupMenuButton<String>(
-                tooltip: 'Statusu dəyiş',
-                initialValue: status,
-                onSelected: (s) => attempt(context, () => store.change(Change.update(section, id, {'status': s}))),
-                itemBuilder: (_) => [for (final MapEntry(key: s, value: label) in studentStatuses.entries) PopupMenuItem(value: s, child: Text(label))],
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(child: Text(studentStatuses[status]!, style: context.text.labelLarge!.copyWith(color: context.colors.primary))),
-                      Icon(Icons.expand_more_rounded, color: context.colors.primary),
-                    ],
+                  alignment: Alignment.centerLeft,
+                  child: PopupMenuButton<String>(
+                    tooltip: 'Statusu dəyiş',
+                    initialValue: status,
+                    onSelected: (s) => attempt(context, () => store.change(Change.update(section, id, {'status': s}))),
+                    itemBuilder: (_) => [for (final MapEntry(key: s, value: label) in studentStatuses.entries) PopupMenuItem(value: s, child: Text(label))],
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(studentStatuses[status]!, style: context.text.labelLarge!.copyWith(color: context.colors.primary)),
+                          ),
+                          Icon(Icons.expand_more_rounded, color: context.colors.primary),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              ),
               ),
               IconButton(
                 tooltip: 'Siyahıdan çıxar',

@@ -106,7 +106,9 @@ class SettingsPage extends StatelessWidget {
         children: [
           Panel(
             padding: EdgeInsets.zero,
-            child: toggle('Son tarix xatırlatmaları', 'Siyahındakı fürsətin bağlanmasına 7, 3 və 1 gün qalanda telefona bildiriş gəlir.', store.remindersOn, (on) async {
+            child: toggle('Son tarix xatırlatmaları', 'Siyahındakı fürsətin bağlanmasına 7, 3 və 1 gün qalanda telefona bildiriş gəlir.', store.remindersOn, (
+              on,
+            ) async {
               if (await store.setReminders(on) || !context.mounted) return;
               showMessage(context, 'Telefon bildirişlərə icazə vermir. Tənzimləmələr → Tətbiqlər → Openly bölməsində aç.');
             }),
@@ -117,9 +119,19 @@ class SettingsPage extends StatelessWidget {
               padding: EdgeInsets.zero,
               child: Column(
                 children: [
-                  toggle('Yeni fürsətlər', 'Maraqlarına uyğun yeni fürsətlərin xülasəsi.', !profile.digestOff, (on) => attempt(context, () => store.updateProfile({'digest_opt_out': !on}))),
+                  toggle(
+                    'Yeni fürsətlər',
+                    'Maraqlarına uyğun yeni fürsətlərin xülasəsi.',
+                    !profile.digestOff,
+                    (on) => attempt(context, () => store.updateProfile({'digest_opt_out': !on})),
+                  ),
                   const Divider(indent: 16),
-                  toggle('Son tarixlər', 'Saxladığın fürsətin son tarixinə 7, 3 və 1 gün qalanda.', !profile.remindersOff, (on) => attempt(context, () => store.updateProfile({'reminders_opt_out': !on}))),
+                  toggle(
+                    'Son tarixlər',
+                    'Saxladığın fürsətin son tarixinə 7, 3 və 1 gün qalanda.',
+                    !profile.remindersOff,
+                    (on) => attempt(context, () => store.updateProfile({'reminders_opt_out': !on})),
+                  ),
                 ],
               ),
             ),
@@ -138,8 +150,19 @@ class SettingsPage extends StatelessWidget {
           if (store.signedIn) ...[
             const Heading('Hesab'),
             LinkPanel([
-              LinkRow(icon: Icons.key_rounded, title: 'Şifrəni dəyiş', subtitle: 'Google ilə daxil olursansa, e-poçtla giriş üçün şifrə təyin et', onTap: () => _password(context)),
-              LinkRow(icon: Icons.logout_rounded, title: 'Hesabdan çıx', subtitle: store.backend.email, color: context.look.urgent, onTap: () => _signOut(context)),
+              LinkRow(
+                icon: Icons.key_rounded,
+                title: 'Şifrəni dəyiş',
+                subtitle: 'Google ilə daxil olursansa, e-poçtla giriş üçün şifrə təyin et',
+                onTap: () => _password(context),
+              ),
+              LinkRow(
+                icon: Icons.logout_rounded,
+                title: 'Hesabdan çıx',
+                subtitle: store.backend.email,
+                color: context.look.urgent,
+                onTap: () => _signOut(context),
+              ),
             ]),
           ],
         ],
@@ -195,7 +218,12 @@ class _PasswordDialogState extends State<_PasswordDialog> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          TextField(controller: _first, obscureText: true, autofillHints: const [AutofillHints.newPassword], decoration: const InputDecoration(hintText: 'Yeni şifrə')),
+          TextField(
+            controller: _first,
+            obscureText: true,
+            autofillHints: const [AutofillHints.newPassword],
+            decoration: const InputDecoration(hintText: 'Yeni şifrə'),
+          ),
           const SizedBox(height: 12),
           TextField(
             controller: _second,

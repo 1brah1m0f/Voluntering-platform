@@ -55,8 +55,7 @@ class _SavedPageState extends State<SavedPage> {
                 children: [
                   ChoiceChip(label: Text('Hamısı ${mine.length}'), selected: status == null, onSelected: (_) => setState(() => _status = null)),
                   for (final MapEntry(key: id, value: name) in statuses.entries)
-                    if (count(id) > 0)
-                      ChoiceChip(label: Text('$name ${count(id)}'), selected: status == id, onSelected: (_) => setState(() => _status = id)),
+                    if (count(id) > 0) ChoiceChip(label: Text('$name ${count(id)}'), selected: status == id, onSelected: (_) => setState(() => _status = id)),
                 ],
               ),
               const SizedBox(height: 10),
@@ -64,7 +63,11 @@ class _SavedPageState extends State<SavedPage> {
                 Padding(
                   key: ValueKey(o.id),
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: OpportunityCard(o, showDeadline: true, footer: _Footer(item: o, entry: store.saved[o.id]!)),
+                  child: OpportunityCard(
+                    o,
+                    showDeadline: true,
+                    footer: _Footer(item: o, entry: store.saved[o.id]!),
+                  ),
                 ),
             ],
           ],
@@ -84,30 +87,28 @@ class _Footer extends StatelessWidget {
     final steps = checklistFor(item, accepted: false);
     final done = steps.keys.where(entry.checklist.contains).length;
     return Padding(
-    padding: const EdgeInsets.only(top: 12),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (entry.status == 'saved') ...[
-          Text('Hazırlıq: ${steps.length} addımdan $done hazırdır', style: context.text.bodySmall),
-          const SizedBox(height: 10),
-        ],
-        PopupMenuButton<String>(
-          tooltip: 'Statusu dəyiş',
-          initialValue: entry.status,
-          onSelected: (status) => attempt(context, () => StoreScope.read(context).setStatus(item.id, status)),
-          itemBuilder: (_) => [
-            for (final MapEntry(key: id, value: name) in statuses.entries) PopupMenuItem(value: id, child: Text(name)),
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (entry.status == 'saved') ...[
+            Text('Hazırlıq: ${steps.length} addımdan $done hazırdır', style: context.text.bodySmall),
+            const SizedBox(height: 10),
           ],
-          child: _StatusLabel(entry.status),
-        ),
-        if (entry.note.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Text(entry.note, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.text.bodySmall),
+          PopupMenuButton<String>(
+            tooltip: 'Statusu dəyiş',
+            initialValue: entry.status,
+            onSelected: (status) => attempt(context, () => StoreScope.read(context).setStatus(item.id, status)),
+            itemBuilder: (_) => [for (final MapEntry(key: id, value: name) in statuses.entries) PopupMenuItem(value: id, child: Text(name))],
+            child: _StatusLabel(entry.status),
+          ),
+          if (entry.note.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(entry.note, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.text.bodySmall),
+          ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
   }
 }
 
@@ -127,14 +128,13 @@ class _StatusLabel extends StatelessWidget {
       // The whole height a finger needs.
       constraints: const BoxConstraints(minHeight: 48),
       padding: const EdgeInsets.only(left: 14, right: 8),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(color.withValues(alpha: 0.08), context.look.card),
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: BoxDecoration(color: Color.alphaBlend(color.withValues(alpha: 0.08), context.look.card), borderRadius: BorderRadius.circular(12)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Flexible(child: Text(statuses[status]!, style: context.text.labelMedium!.copyWith(color: color))),
+          Flexible(
+            child: Text(statuses[status]!, style: context.text.labelMedium!.copyWith(color: color)),
+          ),
           const SizedBox(width: 4),
           Icon(Icons.expand_more_rounded, size: 20, color: color),
         ],

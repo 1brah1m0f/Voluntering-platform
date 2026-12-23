@@ -171,9 +171,17 @@ class Store extends ChangeNotifier {
       }
     }
 
-    await Future.wait([for (final s in Section.values) if (s.needsAccount && !s.studentOnly) load(s)]);
+    await Future.wait([
+      for (final s in Section.values)
+        if (s.needsAccount && !s.studentOnly) load(s),
+    ]);
     if (account == _account) _moveGuestRows();
-    if (canStudent) await Future.wait([for (final s in Section.values) if (s.studentOnly) load(s)]);
+    if (canStudent) {
+      await Future.wait([
+        for (final s in Section.values)
+          if (s.studentOnly) load(s),
+      ]);
+}
   }
 
   Future<void> _accountChanged() async {
@@ -307,7 +315,8 @@ class Store extends ChangeNotifier {
   Future<void> unsave(String id) => change(Change.delete(Section.saved, id));
 
   /// Sharing the contact was agreed to for one status, so a new one ends it.
-  Future<void> setStatus(String id, String status) => change(Change.update(Section.saved, id, {'status': status, if (saved[id]?.shareContact ?? false) 'share_contact': false}));
+  Future<void> setStatus(String id, String status) =>
+      change(Change.update(Section.saved, id, {'status': status, if (saved[id]?.shareContact ?? false) 'share_contact': false}));
 
   Future<void> updateProfile(Map<String, dynamic> values) => change(Change.update(Section.profile, _account!, values));
 
@@ -331,7 +340,10 @@ class Store extends ChangeNotifier {
 
   // ---- Settings of this phone ----
 
-  T _setting<T>(String name, T otherwise) => switch (_local.read('settings/$name')) { final T v => v, _ => otherwise };
+  T _setting<T>(String name, T otherwise) => switch (_local.read('settings/$name')) {
+    final T v => v,
+    _ => otherwise,
+  };
 
   ThemeMode get themeMode => ThemeMode.values.asNameMap()[_setting('theme', '')] ?? ThemeMode.system;
   void setTheme(ThemeMode mode) {

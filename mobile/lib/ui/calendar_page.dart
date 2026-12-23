@@ -38,7 +38,8 @@ class _CalendarPageState extends State<CalendarPage> {
       if (_monthOf(o.deadline) == _month) byDay.putIfAbsent(o.deadline.day, () => []).add(o);
     }
     final next = sortByDeadline(all.where(store.isOpen), now).firstOrNull;
-    final shown = sortByDeadline(_day == null ? byDay.values.expand((l) => l) : byDay[_day!.day] ?? const [], now)..sort((a, b) => a.deadline.compareTo(b.deadline));
+    final shown = sortByDeadline(_day == null ? byDay.values.expand((l) => l) : byDay[_day!.day] ?? const [], now)
+      ..sort((a, b) => a.deadline.compareTo(b.deadline));
     final days = DateTime(_month.year, _month.month + 1, 0).day;
     final name = '${monthName(_month)[0].toUpperCase().replaceAll('I', 'İ')}${monthName(_month).substring(1)} ${_month.year}';
 
@@ -65,7 +66,11 @@ class _CalendarPageState extends State<CalendarPage> {
                     children: [
                       for (final d in const ['B.e', 'Ç.a', 'Ç', 'C.a', 'C', 'Ş', 'B'])
                         Expanded(
-                          child: Text(d, textAlign: TextAlign.center, style: context.text.labelSmall!.copyWith(color: context.look.muted)),
+                          child: Text(
+                            d,
+                            textAlign: TextAlign.center,
+                            style: context.text.labelSmall!.copyWith(color: context.look.muted),
+                          ),
                         ),
                     ],
                   ),
@@ -95,7 +100,8 @@ class _CalendarPageState extends State<CalendarPage> {
           Wrap(
             spacing: 8,
             children: [
-              if (store.saved.isNotEmpty) FilterChip(label: const Text('Yalnız saxladıqlarım'), selected: _mine, onSelected: (on) => setState(() => _mine = on)),
+              if (store.saved.isNotEmpty)
+                FilterChip(label: const Text('Yalnız saxladıqlarım'), selected: _mine, onSelected: (on) => setState(() => _mine = on)),
               if (next != null && _monthOf(next.deadline) != _month)
                 ActionChip(
                   label: Text('Növbəti: ${next.deadline.day} ${monthName(next.deadline)}'),
@@ -108,12 +114,7 @@ class _CalendarPageState extends State<CalendarPage> {
           ),
           Heading(_day == null ? 'Bu ay' : '${_day!.day} ${monthName(_day!)}, ${weekday(_day!)}', top: 14),
           if (shown.isEmpty) Text('Son tarixi olan fürsət yoxdur.', style: context.text.bodyMedium!.copyWith(color: context.look.muted)),
-          for (final o in shown)
-            Padding(
-              key: ValueKey(o.id),
-              padding: const EdgeInsets.only(bottom: 10),
-              child: OpportunityCard(o, showDeadline: true),
-            ),
+          for (final o in shown) Padding(key: ValueKey(o.id), padding: const EdgeInsets.only(bottom: 10), child: OpportunityCard(o, showDeadline: true)),
         ],
       ),
     );

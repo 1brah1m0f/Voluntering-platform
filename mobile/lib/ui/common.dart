@@ -58,7 +58,12 @@ class ProgramMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final logo = programLogo(program);
     if (logo == null) {
-      return Text(program, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.labelMedium!.copyWith(color: context.look.muted));
+      return Text(
+        program,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: context.text.labelMedium!.copyWith(color: context.look.muted),
+      );
     }
     final image = Image.asset(logo, height: height, fit: BoxFit.contain, alignment: Alignment.centerLeft, semanticLabel: program);
     // Most logos are drawn for a white background.
@@ -91,7 +96,9 @@ class IconLine extends StatelessWidget {
       children: [
         Icon(icon, size: 17, color: color),
         const SizedBox(width: 6),
-        Flexible(child: Text(label, style: context.text.bodySmall!.copyWith(color: color))),
+        Flexible(
+          child: Text(label, style: context.text.bodySmall!.copyWith(color: color)),
+        ),
       ],
     );
   }
@@ -146,9 +153,7 @@ Future<void> removeFromList(BuildContext context, String id) async {
       label: 'Geri qaytar',
       onPressed: () async {
         try {
-          await store.change(
-            Change.insert(Section.saved, id, {'status': before.status, 'note': before.note, 'checklist': before.checklist}),
-          );
+          await store.change(Change.insert(Section.saved, id, {'status': before.status, 'note': before.note, 'checklist': before.checklist}));
         } on AppError catch (e) {
           messenger.showSnackBar(SnackBar(content: Text(e.message)));
         }
@@ -177,12 +182,13 @@ class EmptyNote extends StatelessWidget {
         Text(title, style: context.text.titleMedium, textAlign: TextAlign.center),
         if (text != null) ...[
           const SizedBox(height: 6),
-          Text(text!, style: context.text.bodyMedium!.copyWith(color: context.look.muted), textAlign: TextAlign.center),
+          Text(
+            text!,
+            style: context.text.bodyMedium!.copyWith(color: context.look.muted),
+            textAlign: TextAlign.center,
+          ),
         ],
-        if (button != null) ...[
-          const SizedBox(height: 20),
-          FilledButton(onPressed: onPressed, child: Text(button!)),
-        ],
+        if (button != null) ...[const SizedBox(height: 20), FilledButton(onPressed: onPressed, child: Text(button!))],
       ],
     ),
   );
@@ -249,7 +255,10 @@ class Heading extends StatelessWidget {
           flex: 2,
           child: Semantics(header: true, child: Text(title, style: context.text.titleLarge)),
         ),
-        if (link != null) Flexible(child: TextButton(onPressed: onLink, child: Text(link!))),
+        if (link != null)
+          Flexible(
+            child: TextButton(onPressed: onLink, child: Text(link!)),
+          ),
       ],
     ),
   );
@@ -268,10 +277,7 @@ class Notice extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = this.color ?? context.colors.primary;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(color.withValues(alpha: 0.09), context.look.card),
-        borderRadius: BorderRadius.circular(14),
-      ),
+      decoration: BoxDecoration(color: Color.alphaBlend(color.withValues(alpha: 0.09), context.look.card), borderRadius: BorderRadius.circular(14)),
       child: Padding(
         padding: EdgeInsets.fromLTRB(14, 12, 14, button == null ? 12 : 2),
         child: Row(
@@ -284,12 +290,7 @@ class Notice extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(text, style: context.text.bodyMedium),
-                  if (button != null)
-                    TextButton(
-                      style: flatButton,
-                      onPressed: onPressed,
-                      child: Text(button!),
-                    ),
+                  if (button != null) TextButton(style: flatButton, onPressed: onPressed, child: Text(button!)),
                 ],
               ),
             ),
@@ -358,7 +359,15 @@ Future<bool> confirm(BuildContext context, String question, String action) async
 
 /// One of several values, chosen from a list that opens from below.
 class PickField extends StatelessWidget {
-  const PickField({super.key, required this.label, required this.options, required this.value, required this.onChanged, this.none = 'Seçilməyib', this.canClear = true});
+  const PickField({
+    super.key,
+    required this.label,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+    this.none = 'Seçilməyib',
+    this.canClear = true,
+  });
   final String label;
 
   /// Names by value.
@@ -545,10 +554,7 @@ class Avatar extends StatelessWidget {
 
 /// Asks for one line of text; null when closed or left empty.
 Future<String?> askText(BuildContext context, {required String title, required String label, String text = '', required String action, int max = 100}) async {
-  final answer = await showDialog<String>(
-    context: context,
-    builder: (_) => _TextDialog(title, label, text, action, max),
-  );
+  final answer = await showDialog<String>(context: context, builder: (_) => _TextDialog(title, label, text, action, max));
   return (answer ?? '').trim().isEmpty ? null : answer!.trim();
 }
 
@@ -596,6 +602,9 @@ class WaitingNote extends StatelessWidget {
   const WaitingNote({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      Notice('${StoreScope.of(context).waiting} dəyişiklik telefonda saxlanılıb. İnternet gələndə göndəriləcək.', icon: Icons.cloud_upload_outlined, color: context.look.soon);
+  Widget build(BuildContext context) => Notice(
+    '${StoreScope.of(context).waiting} dəyişiklik telefonda saxlanılıb. İnternet gələndə göndəriləcək.',
+    icon: Icons.cloud_upload_outlined,
+    color: context.look.soon,
+  );
 }

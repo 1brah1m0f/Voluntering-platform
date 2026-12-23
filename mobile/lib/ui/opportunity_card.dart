@@ -57,7 +57,9 @@ class OpportunityCard extends StatelessWidget {
                     if (showDeadline)
                       IconLine(
                         Icons.event_rounded,
-                        days < 0 ? 'Bağlanıb, ${formatDate(item.deadline)}' : '${item.deadline.day} ${monthName(item.deadline)}, ${daysLeft(days).toLowerCase()}',
+                        days < 0
+                            ? 'Bağlanıb, ${formatDate(item.deadline)}'
+                            : '${item.deadline.day} ${monthName(item.deadline)}, ${daysLeft(days).toLowerCase()}',
                         color: context.look.deadline(days),
                       ),
                     if (item.place.isNotEmpty) IconLine(item.isOnline ? Icons.wifi_rounded : Icons.place_rounded, item.place),

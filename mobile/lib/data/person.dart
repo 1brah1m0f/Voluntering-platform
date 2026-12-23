@@ -27,7 +27,10 @@ class Profile {
   bool get digestOff => row['digest_opt_out'] == true;
   bool get remindersOff => row['reminders_opt_out'] == true;
 
-  int? get birthYear => switch (prefs['birth_year']) { final num y => y.toInt(), _ => null };
+  int? get birthYear => switch (prefs['birth_year']) {
+    final num y => y.toInt(),
+    _ => null,
+  };
   String get occupation => _text(prefs['occupation']);
   String get school => _text(prefs['school']);
   String get field => _text(prefs['field']);
@@ -49,7 +52,15 @@ class Profile {
     if (prefs['experiences'] case final List<dynamic> list)
       for (final e in list)
         if (e is Map && _text(e['title']).isNotEmpty)
-          Experience(_text(e['title']), org: _text(e['org']), country: _text(e['country']), year: switch (e['year']) { final num y => y.toInt(), _ => null }),
+          Experience(
+            _text(e['title']),
+            org: _text(e['org']),
+            country: _text(e['country']),
+            year: switch (e['year']) {
+              final num y => y.toInt(),
+              _ => null,
+            },
+          ),
   ];
 
   /// What is still missing, by name.
@@ -72,21 +83,10 @@ class Experience {
   final String country;
   final int? year;
 
-  Map<String, dynamic> toJson() => {
-    'title': title,
-    if (org.isNotEmpty) 'org': org,
-    if (country.isNotEmpty) 'country': country,
-    'year': ?year,
-  };
+  Map<String, dynamic> toJson() => {'title': title, if (org.isNotEmpty) 'org': org, if (country.isNotEmpty) 'country': country, 'year': ?year};
 }
 
-const occupations = {
-  'school': 'Məktəbliyəm',
-  'student': 'Tələbəyəm',
-  'graduate': 'Məzunam',
-  'working': 'İşləyirəm',
-  'other': 'Digər',
-};
+const occupations = {'school': 'Məktəbliyəm', 'student': 'Tələbəyəm', 'graduate': 'Məzunam', 'working': 'İşləyirəm', 'other': 'Digər'};
 
 const languageLevels = {'A1': 'A1', 'A2': 'A2', 'B1': 'B1', 'B2': 'B2', 'C1': 'C1', 'C2': 'C2', 'native': 'Ana dili'};
 
@@ -96,8 +96,14 @@ class StudentPrefs {
   final Map<String, dynamic> row;
   String? get level => _text(row['level']).isEmpty ? null : _text(row['level']);
   String? get field => _text(row['field']).isEmpty ? null : _text(row['field']);
-  double get ielts => switch (row['ielts']) { final num n => n.toDouble(), _ => 0 };
-  int get budget => switch (row['budget']) { final num n => n.toInt(), _ => 0 };
+  double get ielts => switch (row['ielts']) {
+    final num n => n.toDouble(),
+    _ => 0,
+  };
+  int get budget => switch (row['budget']) {
+    final num n => n.toInt(),
+    _ => 0,
+  };
   bool get any => level != null || field != null || ielts > 0 || budget > 0;
 }
 
@@ -210,10 +216,7 @@ Map<String, String> checklistFor(Opportunity o, {required bool accepted}) {
   if (accepted) {
     return {
       'infopack': 'İnfo-paket oxunub, təşkilatçıya cavab verilib',
-      if (!o.isOnline && o.country != 'Azərbaycan') ...{
-        'visa': 'Viza üçün sənədlər verilib / viza alınıb',
-        'insurance': 'Səyahət sığortası alınıb',
-      },
+      if (!o.isOnline && o.country != 'Azərbaycan') ...{'visa': 'Viza üçün sənədlər verilib / viza alınıb', 'insurance': 'Səyahət sığortası alınıb'},
       if (!o.isOnline) 'tickets': 'Biletlər alınıb, qəbzlər saxlanılıb (geri ödəniş üçün)',
       if (const {'Erasmus+', 'European Solidarity Corps', 'SALTO-Youth'}.contains(o.program)) 'youthpass': 'Sonda Youthpass sertifikatı alınacaq',
     };
@@ -229,7 +232,8 @@ Map<String, String> checklistFor(Opportunity o, {required bool accepted}) {
 
 /// Countries of programmes the person was accepted to and of past experience abroad.
 List<String> visitedCountries(Profile? p, Iterable<Opportunity> accepted) => {
-  for (final o in accepted) if (!o.isOnline) o.country,
+  for (final o in accepted)
+    if (!o.isOnline) o.country,
   for (final e in p?.experiences ?? const <Experience>[]) e.country,
 }.where((c) => c.isNotEmpty && c != 'Azərbaycan').toList();
 

@@ -81,56 +81,110 @@ def note(text):
     print(f"::notice::{text}")
 
 
+def back():
+    adb("shell", "input", "keyevent", "BACK")
+    time.sleep(1.5)
+
+
+def scroll_to(pattern):
+    for _ in range(12):
+        for item in screen():
+            if re.search(pattern, item[0]) and item[2] < 2000:
+                return item
+        adb("shell", "input", "swipe", "540", "1700", "540", "900", "300")
+        time.sleep(1)
+    return wait_for(pattern, 1)
+
+
 print(adb("install", "-r", apk))
 adb("logcat", "-c")
 start()
 time.sleep(1)
-picture("0-splash")
-count = wait_for(r"\d+ açıq fürsət", 90)
+picture("00-splash")
+count = wait_for(r"\d+ açıq fürsət var", 90)
 if on_top() != PACKAGE:
     fail(f"another app is in front: {on_top()}")
 note(f"Opened by itself, not in a browser. {count[0]}")
 time.sleep(3)
-picture("1-list")
+picture("01-today")
+tap(wait_for(TAB % "Fürsətlər"))
+wait_for(r"\d+ açıq fürsət")
+picture("02-list")
 
 # Save the first opening, and allow notifications when the phone asks.
 tap(wait_for("Siyahıma əlavə et"))
 allow = wait_for(r"(?i)^allow$|Siyahıdan çıxar", 20)
 if re.search("(?i)allow", allow[0]):
-    picture("2-permission")
     tap(allow)
 wait_for("Siyahıdan çıxar")
 time.sleep(3)
 alarms = adb("shell", "dumpsys", "alarm").count(f"{PACKAGE}/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver")
 note(f"Saved; reminders in the phone's alarm list: {'yes' if alarms else 'none'}")
 
+tap(wait_for(r"^Xəritə"))
+wait_for(r"\d+ fürsət")
+time.sleep(8)
+picture("03-map")
+back()
 tap(wait_for(TAB % "Siyahım"))
 wait_for(r"Hamısı 1")
-picture("3-saved")
 tap(wait_for(r"(?s)gün qalıb|bitir"))
 wait_for("Rəsmi səhifədə müraciət et")
-picture("4-detail")
-adb("shell", "input", "keyevent", "BACK")
-time.sleep(1)
-tap(wait_for(TAB % "Profil"))
-wait_for("Son tarix xatırlatmaları")
-picture("5-profile")
+picture("04-detail")
+scroll_to("Sual-cavab")
+wait_for("Hələ sual yoxdur|cavab", 30)
+picture("05-questions")
+back()
+
+# Google opens in the browser, and the site's page brings the answer back to the app.
+tap(wait_for(TAB % "Menyu"))
+picture("06-menu")
+tap(wait_for("Daxil ol və ya hesab yarat"))
+tap(wait_for("Google ilə davam et"))
+time.sleep(12)
+picture("07-google")
+opened = on_top()
+address = " ".join(i[0] for i in screen())[:300]
+if opened == PACKAGE:
+    fail("Google did not open")
+note(f"Google sign-in opened in {opened}: {address}")
+adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "'https://www.openlyapply.com/app-login?error=access_denied&error_description=cancelled'")
+time.sleep(12)
+if on_top() != PACKAGE:
+    picture("08-return-page")
+    # Browsers may ask for a tap before opening an app.
+    tap(wait_for("Openly tətbiqini aç", 40))
+    time.sleep(3)
+wait_for("Google ilə giriş tamamlanmadı", 30)
+picture("08-back-in-app")
+note("The site's sign-in page returns to the app")
+back()
 
 # Dark theme, chosen by hand.
+tap(scroll_to("^Parametrlər"))
 tap(wait_for(r"^Tünd"))
-tap(wait_for(TAB % "Fürsətlər"))
-wait_for(r"\d+ açıq fürsət")
-picture("6-dark")
+picture("09-settings")
+back()
 
-# Without internet the list is still there after a restart.
+# Without internet everything is still there after a restart, and a note can be written.
 adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
 time.sleep(3)
 adb("shell", "am", "force-stop", PACKAGE)
 start()
-wait_for(r"\d+ açıq fürsət", 40)
+wait_for(r"\d+ açıq fürsət var", 40)
+tap(wait_for(TAB % "Menyu"))
+tap(scroll_to("^Qeydlərim"))
+tap(wait_for("^Yeni qeyd"))
+adb("shell", "input", "text", "Pasport")
+time.sleep(1)
+tap(wait_for("^Yadda saxla"))
+wait_for("Pasport")
+picture("10-offline-note")
+back()
+tap(wait_for(TAB % "Fürsətlər"))
 wait_for("Yenilənmədi", 60)
-picture("7-offline")
-note("Without internet the kept list opens")
+picture("11-offline-list")
+note("Without internet the kept list opens and a note is saved")
 adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
 
 crash = adb("logcat", "-d", "-b", "crash")
@@ -138,6 +192,8 @@ if PACKAGE in crash:
     print(crash)
     fail("the app crashed")
 errors = adb("logcat", "-d", "flutter:V", "*:S")
+# Map tiles can't load without internet, which is expected.
+errors = "\n".join(line for line in errors.splitlines() if "tile" not in line.lower())
 if "Exception" in errors or "Reminders were not planned" in errors:
     print(errors)
     fail("the app reported an error")

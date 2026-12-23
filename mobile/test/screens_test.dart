@@ -68,12 +68,19 @@ void main() {
         await s.store.save('a');
         await s.store.save('c');
         await s.store.setStatus('c', 'applied');
-        await s.store.change(const Change.update(Section.saved, 'a', {'checklist': ['cv', 'passport'], 'note': 'CV qalıb.'}));
+        await s.store.change(
+          const Change.update(Section.saved, 'a', {
+            'checklist': ['cv', 'passport'],
+            'note': 'CV qalıb.',
+          }),
+        );
         await s.store.addNote('Cümə günü pasport üçün ASAN-a get', 'yellow');
         if (student) {
           await s.store.change(const Change.insert(Section.shortlist, 'v1'));
           await s.store.change(const Change.insert(Section.savedScholarships, 's1'));
-          await s.store.updateProfile({'student_prefs': {'level': 'master', 'field': 'cs', 'ielts': 6, 'budget': 15000}});
+          await s.store.updateProfile({
+            'student_prefs': {'level': 'master', 'field': 'cs', 'ielts': 6, 'budget': 15000},
+          });
         }
         await tester.pumpWidget(s.app);
         await tester.pumpAndSettle();

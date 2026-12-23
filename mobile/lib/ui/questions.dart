@@ -30,11 +30,7 @@ class Questions extends StatelessWidget {
             else if (list.isEmpty)
               Text('Hələ sual yoxdur.', style: context.text.bodyMedium!.copyWith(color: context.look.muted)),
             for (final q in list ?? const <Map<String, dynamic>>[])
-              Padding(
-                key: ValueKey(q['id']),
-                padding: const EdgeInsets.only(bottom: 10),
-                child: _Question(q, reload),
-              ),
+              Padding(key: ValueKey(q['id']), padding: const EdgeInsets.only(bottom: 10), child: _Question(q, reload)),
           ],
         );
       },
@@ -59,7 +55,10 @@ class _Question extends StatelessWidget {
   final Map<String, dynamic> q;
   final Future<void> Function() reload;
 
-  static String _when(Object? at) => switch (DateTime.tryParse('$at')) { final DateTime t => formatDate(t.toLocal()), _ => '' };
+  static String _when(Object? at) => switch (DateTime.tryParse('$at')) {
+    final DateTime t => formatDate(t.toLocal()),
+    _ => '',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -183,10 +182,8 @@ class _WriteSheetState extends State<_WriteSheet> {
         const SizedBox(height: 12),
         ListenableBuilder(
           listenable: Listenable.merge([_title, _body]),
-          builder: (context, _) => FilledButton(
-            onPressed: _ready ? () => Navigator.pop(context, (_title.text.trim(), _body.text.trim())) : null,
-            child: Text(widget.action),
-          ),
+          builder: (context, _) =>
+              FilledButton(onPressed: _ready ? () => Navigator.pop(context, (_title.text.trim(), _body.text.trim())) : null, child: Text(widget.action)),
         ),
       ],
     ),

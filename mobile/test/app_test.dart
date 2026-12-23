@@ -225,7 +225,13 @@ void main() {
     await tester.back();
     await tester.menu('CV-m');
     expect(find.text('PDF kimi göndər və ya saxla'), findsOneWidget);
-    final p = Profile({'full_name': 'Aysel Məmmədova', 'about': 'Könüllü. ' * 200, 'prefs': {'skills': ['Liderlik']}});
+    final p = Profile({
+      'full_name': 'Aysel Məmmədova',
+      'about': 'Könüllü. ' * 200,
+      'prefs': {
+        'skills': ['Liderlik'],
+      },
+    });
     final pdf = await tester.runAsync(() => cvPdf(p, cvParts(p, const [])));
     expect(String.fromCharCodes(pdf!.take(5)), '%PDF-');
   });
@@ -335,7 +341,9 @@ void main() {
       });
       final s = await open(tester, size: size, textScale: scale, backend: backend);
       await s.store.save('a');
-      await s.store.change(const Change.update(Section.saved, 'a', {'status': 'accepted', 'note': 'Uzun bir qeyd, iki sətrə də keçə bilər, çünki sənədlər çoxdur'}));
+      await s.store.change(
+        const Change.update(Section.saved, 'a', {'status': 'accepted', 'note': 'Uzun bir qeyd, iki sətrə də keçə bilər, çünki sənədlər çoxdur'}),
+      );
       await s.store.addNote('Bir qeyd', 'pink');
       await tester.pumpAndSettle();
       Future<void> scrollThrough() async {
@@ -385,7 +393,12 @@ void main() {
   testWidgets('buttons are named, large enough and readable in both themes', (tester) async {
     final handle = tester.ensureSemantics();
     for (final theme in [ThemeMode.light, ThemeMode.dark]) {
-      for (final backend in [signedIn({'interests': ['digital']}), studentBackend()]) {
+      for (final backend in [
+        signedIn({
+          'interests': ['digital'],
+        }),
+        studentBackend(),
+      ]) {
         final s = await open(tester, backend: backend);
         s.store.setTheme(theme);
         await s.store.save('a');

@@ -14,7 +14,12 @@ const _online = 'Onlayn';
 
 /// The free tile servers the site uses too (src/app/geo.ts).
 const _maps = {
-  'clean': ('Sadə', 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', '© Esri, HERE, © OpenStreetMap contributors', 16),
+  'clean': (
+    'Sadə',
+    'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    '© Esri, HERE, © OpenStreetMap contributors',
+    16,
+  ),
   'standard': ('Standart', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', '© OpenStreetMap contributors', 19),
   'satellite': ('Peyk', 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', '© Esri World Imagery', 18),
 };
@@ -46,7 +51,8 @@ class _MapPageState extends State<MapPage> {
       final where = o.isOnline ? _online : o.country;
       if (where.isNotEmpty) byCountry.putIfAbsent(where, () => []).add(o);
     }
-    final countries = byCountry.keys.toList()..sort((a, b) => byCountry[a]!.length != byCountry[b]!.length ? byCountry[b]!.length - byCountry[a]!.length : plain(a).compareTo(plain(b)));
+    final countries = byCountry.keys.toList()
+      ..sort((a, b) => byCountry[a]!.length != byCountry[b]!.length ? byCountry[b]!.length - byCountry[a]!.length : plain(a).compareTo(plain(b)));
     final (_, url, credit, maxZoom) = _maps[_kind]!;
     final dark = Theme.of(context).brightness == Brightness.dark;
 
@@ -95,7 +101,12 @@ class _MapPageState extends State<MapPage> {
                               point: LatLng(place.lat, place.lng),
                               width: 72,
                               height: 48,
-                              child: _Pin(country: country, flag: place.flag, count: byCountry[country]!.length, onTap: () => _show(country, byCountry[country]!)),
+                              child: _Pin(
+                                country: country,
+                                flag: place.flag,
+                                count: byCountry[country]!.length,
+                                onTap: () => _show(country, byCountry[country]!),
+                              ),
                             ),
                       ],
                     ),
@@ -118,7 +129,9 @@ class _MapPageState extends State<MapPage> {
           Expanded(
             flex: 2,
             child: countries.isEmpty
-                ? const Center(child: EmptyNote(icon: Icons.public_off_rounded, title: 'Hazırda açıq fürsət yoxdur'))
+                ? const Center(
+                    child: EmptyNote(icon: Icons.public_off_rounded, title: 'Hazırda açıq fürsət yoxdur'),
+                  )
                 : ListView.separated(
                     padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
                     itemCount: countries.length,
@@ -156,11 +169,7 @@ class _MapPageState extends State<MapPage> {
         children: [
           Text(country, style: context.text.titleLarge),
           const SizedBox(height: 12),
-          for (final o in items)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: OpportunityCard(o, showDeadline: true),
-            ),
+          for (final o in items) Padding(padding: const EdgeInsets.only(bottom: 10), child: OpportunityCard(o, showDeadline: true)),
         ],
       ),
     );

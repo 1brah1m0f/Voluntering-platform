@@ -68,7 +68,10 @@ class Opportunity {
 
   /// Null when the row has no usable id, title or deadline, so one bad row can't hide the rest.
   static Opportunity? fromJson(Map<String, dynamic> j) {
-    String text(String key) => switch (j[key]) { final String s => s.trim(), _ => '' };
+    String text(String key) => switch (j[key]) {
+      final String s => s.trim(),
+      _ => '',
+    };
     final deadline = parseDay(j['deadline']);
     if (text('id').isEmpty || text('title').isEmpty || deadline == null) return null;
     return Opportunity(
@@ -80,9 +83,7 @@ class Opportunity {
       country: text('country'),
       city: text('city'),
       isOnline: j['is_online'] == true,
-      interests: [
-        if (j['interests'] case final List<dynamic> list) ...list.whereType<String>(),
-      ],
+      interests: [if (j['interests'] case final List<dynamic> list) ...list.whereType<String>()],
       deadline: deadline,
       startDate: parseDay(j['start_date']),
       endDate: parseDay(j['end_date']),
@@ -120,8 +121,14 @@ class SavedEntry {
 
   static SavedEntry fromJson(Map<String, dynamic> j) => SavedEntry(
     status: statuses.containsKey(j['status']) ? j['status'] as String : 'saved',
-    note: switch (j['note']) { final String s => s, _ => '' },
-    checklist: switch (j['checklist']) { final List<dynamic> l => l.whereType<String>().toList(), _ => const [] },
+    note: switch (j['note']) {
+      final String s => s,
+      _ => '',
+    },
+    checklist: switch (j['checklist']) {
+      final List<dynamic> l => l.whereType<String>().toList(),
+      _ => const [],
+    },
     shareContact: j['share_contact'] == true,
   );
 }
@@ -150,19 +157,9 @@ const topics = {
   'peace': 'Sülh və dialoq',
 };
 
-const costNames = {
-  'full': 'Tam qarşılanır',
-  'partial': 'Qismən qarşılanır',
-  'none': 'Öz hesabına',
-  'unknown': 'Göstərilməyib, rəsmi səhifədə yoxla',
-};
+const costNames = {'full': 'Tam qarşılanır', 'partial': 'Qismən qarşılanır', 'none': 'Öz hesabına', 'unknown': 'Göstərilməyib, rəsmi səhifədə yoxla'};
 
-const statuses = {
-  'saved': 'Saxlanılıb',
-  'applied': 'Müraciət edilib',
-  'accepted': 'Qəbul olunub',
-  'rejected': 'İmtina',
-};
+const statuses = {'saved': 'Saxlanılıb', 'applied': 'Müraciət edilib', 'accepted': 'Qəbul olunub', 'rejected': 'İmtina'};
 
 /// Official logos in assets/logos, by the programme name used in the data (src/lib/programs.ts).
 /// Without one, the name is shown.

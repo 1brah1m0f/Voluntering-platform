@@ -5,8 +5,7 @@ import '../data/store.dart';
 import '../theme.dart';
 import 'common.dart';
 
-Future<void> openAuth(BuildContext context) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => const AuthPage()));
+Future<void> openAuth(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => const AuthPage()));
 
 final _emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
 
@@ -127,7 +126,10 @@ class _AuthPageState extends State<AuthPage> {
                     if (_register) ...[
                       SegmentedButton<bool>(
                         showSelectedIcon: false,
-                        segments: const [ButtonSegment(value: false, label: Text('Könüllülük')), ButtonSegment(value: true, label: Text('Xaricdə təhsil'))],
+                        segments: const [
+                          ButtonSegment(value: false, label: Text('Könüllülük')),
+                          ButtonSegment(value: true, label: Text('Xaricdə təhsil')),
+                        ],
                         selected: {_student},
                         onSelectionChanged: (s) => setState(() => _student = s.first),
                       ),
@@ -285,7 +287,10 @@ class _ResetDialogState extends State<_ResetDialog> {
   Widget build(BuildContext context) => AlertDialog(
     title: Text(_sent ? 'E-poçtuna bax' : 'Şifrəni bərpa et', style: context.text.titleLarge),
     content: _sent
-        ? Text('${_email.text.trim()} ünvanında hesab varsa, yeni şifrə üçün link göndərdik. Şifrəni saytda təyin et, sonra bura qayıt.', style: context.text.bodyMedium)
+        ? Text(
+            '${_email.text.trim()} ünvanında hesab varsa, yeni şifrə üçün link göndərdik. Şifrəni saytda təyin et, sonra bura qayıt.',
+            style: context.text.bodyMedium,
+          )
         : Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

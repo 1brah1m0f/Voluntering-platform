@@ -150,9 +150,8 @@ class SupabaseBackend implements Backend {
   });
 
   @override
-  Future<void> signInWithGoogle() => _run(
-    () => _sb.auth.signInWithOAuth(OAuthProvider.google, redirectTo: loginPage, authScreenLaunchMode: LaunchMode.externalApplication),
-  );
+  Future<void> signInWithGoogle() =>
+      _run(() => _sb.auth.signInWithOAuth(OAuthProvider.google, redirectTo: loginPage, authScreenLaunchMode: LaunchMode.externalApplication));
 
   @override
   Future<void> claimStudentAccount() => _run(() => _sb.rpc<dynamic>('claim_student_account'));
@@ -199,7 +198,10 @@ class SupabaseBackend implements Backend {
       final reply = await _sb.functions.invoke('ai', body: request).timeout(const Duration(seconds: 120));
       return (reply.data as Map).cast<String, dynamic>();
     } on FunctionException catch (e) {
-      final code = switch (e.details) { {'error': final String code} => code, _ => '' };
+      final code = switch (e.details) {
+        {'error': final String code} => code,
+        _ => '',
+      };
       throw AppError(_aiErrors[code] ?? 'AI köməkçi hazırda əlçatan deyil. Bir az sonra yenidən cəhd et.');
     } catch (_) {
       throw offlineError;

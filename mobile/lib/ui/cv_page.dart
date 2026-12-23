@@ -28,7 +28,12 @@ class _CvPageState extends State<CvPage> {
     try {
       final bytes = await cvPdf(p, parts);
       final name = 'CV ${plain(p.fullName).replaceAll(RegExp('[^a-z0-9 ]'), '')}'.trim();
-      await SharePlus.instance.share(ShareParams(files: [XFile.fromData(bytes, mimeType: 'application/pdf')], fileNameOverrides: ['$name.pdf']));
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile.fromData(bytes, mimeType: 'application/pdf')],
+          fileNameOverrides: ['$name.pdf'],
+        ),
+      );
     } on Exception {
       if (mounted) showMessage(context, 'PDF hazırlanmadı. Yenidən cəhd et.');
     } finally {
@@ -40,12 +45,21 @@ class _CvPageState extends State<CvPage> {
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     final p = store.profile;
-    if (p == null) return Scaffold(appBar: AppBar(title: const Text('CV-m')), body: const Center(child: EmptyNote(icon: Icons.badge_outlined, title: 'Profil hələ yüklənməyib')));
+    if (p == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('CV-m')),
+        body: const Center(
+          child: EmptyNote(icon: Icons.badge_outlined, title: 'Profil hələ yüklənməyib'),
+        ),
+      );
+}
     final parts = cvParts(p, sortByDeadline(store.opportunities.where((o) => store.saved[o.id]?.status == 'accepted'), store.now));
     return Scaffold(
       appBar: AppBar(
         title: const Text('CV-m'),
-        actions: [IconButton(tooltip: 'Profili redaktə et', icon: const Icon(Icons.edit_rounded), onPressed: () => openPage<void>(context, const ProfilePage()))],
+        actions: [
+          IconButton(tooltip: 'Profili redaktə et', icon: const Icon(Icons.edit_rounded), onPressed: () => openPage<void>(context, const ProfilePage())),
+        ],
       ),
       body: PageList(
         children: [
@@ -130,7 +144,8 @@ List<String> cvContact(Profile p) => [
 
 List<CvPart> cvParts(Profile p, List<Opportunity> accepted) => [
   if (p.about.isNotEmpty) (title: 'Haqqımda', lines: [('', p.about)]),
-  if (p.school.isNotEmpty || p.occupation.isNotEmpty) (title: 'Təhsil / məşğuliyyət', lines: [(p.school.isEmpty ? occupations[p.occupation] ?? '' : p.school, p.field)]),
+  if (p.school.isNotEmpty || p.occupation.isNotEmpty)
+    (title: 'Təhsil / məşğuliyyət', lines: [(p.school.isEmpty ? occupations[p.occupation] ?? '' : p.school, p.field)]),
   if (p.experiences.isNotEmpty)
     (
       title: 'Təcrübə',
@@ -140,7 +155,12 @@ List<CvPart> cvParts(Profile p, List<Opportunity> accepted) => [
       ],
     ),
   if (accepted.isNotEmpty)
-    (title: 'Openly vasitəsilə qəbul olunduğum proqramlar', lines: [for (final o in accepted) (o.title, [o.program, kinds[o.kind]!, o.place].where((s) => s.isNotEmpty).join(', '))]),
+    (
+      title: 'Openly vasitəsilə qəbul olunduğum proqramlar',
+      lines: [
+        for (final o in accepted) (o.title, [o.program, kinds[o.kind]!, o.place].where((s) => s.isNotEmpty).join(', ')),
+      ],
+    ),
   if (p.languages.isNotEmpty) (title: 'Dillər', lines: [('', p.languages.map((l) => '${l.name}: ${languageLevels[l.level] ?? l.level}').join('\n'))]),
   if (p.skills.isNotEmpty) (title: 'Bacarıqlar', lines: [('', p.skills.join(', '))]),
   if (p.interests.isNotEmpty) (title: 'Maraq sahələri', lines: [('', p.interests.map((i) => topics[i] ?? i).join(', '))]),
@@ -157,17 +177,24 @@ Future<Uint8List> cvPdf(Profile p, List<CvPart> parts) async {
       margin: const pw.EdgeInsets.all(44),
       theme: pw.ThemeData.withFont(base: regular, bold: bold),
       build: (_) => [
-        pw.Text(p.fullName, style: pw.TextStyle(fontSize: 24, font: bold, color: blue)),
+        pw.Text(
+          p.fullName,
+          style: pw.TextStyle(fontSize: 24, font: bold, color: blue),
+        ),
         if (p.headline.isNotEmpty) pw.Text(p.headline, style: const pw.TextStyle(fontSize: 12)),
         pw.SizedBox(height: 6),
         pw.Text(cvContact(p).join('   '), style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700)),
         for (final part in parts) ...[
           pw.SizedBox(height: 16),
-          pw.Text(part.title, style: pw.TextStyle(fontSize: 12.5, font: bold, color: blue)),
+          pw.Text(
+            part.title,
+            style: pw.TextStyle(fontSize: 12.5, font: bold, color: blue),
+          ),
           pw.Divider(height: 8, thickness: 0.6, color: PdfColors.grey400),
           for (final (title, text) in part.lines) ...[
             if (title.isNotEmpty) pw.Text(title, style: pw.TextStyle(fontSize: 11, font: bold)),
-            if (text.isNotEmpty) pw.Paragraph(text: text, margin: const pw.EdgeInsets.only(bottom: 5), style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 2.5)),
+            if (text.isNotEmpty)
+              pw.Paragraph(text: text, margin: const pw.EdgeInsets.only(bottom: 5), style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 2.5)),
           ],
         ],
       ],

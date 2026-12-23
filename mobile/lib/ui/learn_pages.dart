@@ -133,12 +133,7 @@ class ProgramPage extends StatelessWidget {
           const SizedBox(height: 16),
           LinkPanel([LinkRow(icon: Icons.public_rounded, title: 'Rəsmi sayt', outside: true, onTap: () => openLink(context, program.url))]),
           Heading(_openText(open.length)),
-          for (final o in open)
-            Padding(
-              key: ValueKey(o.id),
-              padding: const EdgeInsets.only(bottom: 10),
-              child: OpportunityCard(o, showDeadline: true),
-            ),
+          for (final o in open) Padding(key: ValueKey(o.id), padding: const EdgeInsets.only(bottom: 10), child: OpportunityCard(o, showDeadline: true)),
           Questions(scope: 'program:${program.slug}'),
         ],
       ),

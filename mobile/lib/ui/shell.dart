@@ -73,7 +73,9 @@ class _ShellState extends State<Shell> {
           ],
         ),
         bottomNavigationBar: DecoratedBox(
-          decoration: BoxDecoration(border: Border(top: BorderSide(color: context.look.line))),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: context.look.line)),
+          ),
           child: NavigationBar(
             selectedIndex: tab,
             onDestinationSelected: store.openTab,

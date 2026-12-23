@@ -16,7 +16,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     await loader.load();
   }
 
-  await font('Onest', [for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) 'assets/fonts/Onest-$w.ttf']);
+  await font('Onest', [
+    for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) 'assets/fonts/Onest-$w.ttf',
+  ]);
   final icons = '${File(Platform.resolvedExecutable).parent.parent.parent.path}/material_fonts/MaterialIcons-Regular.otf';
   if (File(icons).existsSync()) await font('MaterialIcons', [icons]);
   await testMain();

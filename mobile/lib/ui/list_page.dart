@@ -159,10 +159,9 @@ class _ListPageState extends State<ListPage> {
               padding: EdgeInsets.fromLTRB(margin, 4, margin, 12),
               sliver: SliverToBoxAdapter(
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(
-                      child: Text(_filtered ? '${found.length} nəticə' : '${found.length} açıq fürsət', style: context.text.bodySmall),
-                    ),
+                    Flexible(child: Text(_filtered ? '${found.length} nəticə' : '${found.length} açıq fürsət', style: context.text.bodySmall)),
                     if (_filtered && store.signedIn && !store.searches.any((s) => s.params == _filters.toParams()))
                       TextButton(onPressed: _saveSearch, child: const Text('Axtarışı saxla')),
                   ],
@@ -202,6 +201,7 @@ class _ListPageState extends State<ListPage> {
   }
 
   static const _logoHeight = 52.0;
+
   /// The field grows with the text size of the phone.
   double get _searchHeight => 18 + max(52, 26 + MediaQuery.textScalerOf(context).scale(16) * 1.3);
 }
@@ -358,7 +358,10 @@ class _DayGroup extends StatelessWidget {
                     Text('${day.day}', style: context.text.headlineSmall!.copyWith(height: 1.1, color: days < 0 ? context.look.muted : null)),
                     Text(monthName(day), style: context.text.bodySmall),
                     const SizedBox(height: 4),
-                    Text(daysLeft(days), style: context.text.labelSmall!.copyWith(color: color, fontWeight: FontWeight.w600)),
+                    Text(
+                      daysLeft(days),
+                      style: context.text.labelSmall!.copyWith(color: color, fontWeight: FontWeight.w600),
+                    ),
                   ],
                 ),
               ),
@@ -369,10 +372,7 @@ class _DayGroup extends StatelessWidget {
         Expanded(
           child: Column(
             children: [
-              for (final (i, o) in items.indexed) ...[
-                if (i > 0) const SizedBox(height: 10),
-                OpportunityCard(o, key: ValueKey(o.id)),
-              ],
+              for (final (i, o) in items.indexed) ...[if (i > 0) const SizedBox(height: 10), OpportunityCard(o, key: ValueKey(o.id))],
             ],
           ),
         ),

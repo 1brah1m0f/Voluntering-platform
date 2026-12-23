@@ -114,7 +114,11 @@ class _PeopleState extends State<_People> {
       if (!mounted || request != _request) return;
       final known = {for (final p in _people) p['id']};
       setState(() {
-        _people = [..._people, for (final p in next) if (!known.contains(p['id'])) p];
+        _people = [
+          ..._people,
+          for (final p in next)
+            if (!known.contains(p['id'])) p,
+        ];
         _more = next.length == _page;
       });
     });
@@ -146,7 +150,12 @@ class _PeopleState extends State<_People> {
           Text('Dostlarını, könüllüləri və təşkilatları tap, əlaqədə qal.', style: context.text.bodyMedium!.copyWith(color: context.look.muted)),
           const SizedBox(height: 12),
           if (_meKnown && _me == null)
-            Notice('İzləmək və icmada görünmək üçün əvvəlcə icma profilini yarat.', icon: Icons.person_add_alt_rounded, button: 'İcma profilini yarat', onPressed: _edit)
+            Notice(
+              'İzləmək və icmada görünmək üçün əvvəlcə icma profilini yarat.',
+              icon: Icons.person_add_alt_rounded,
+              button: 'İcma profilini yarat',
+              onPressed: _edit,
+            )
           else if (_me != null)
             Align(
               alignment: Alignment.centerLeft,
@@ -179,7 +188,11 @@ class _PeopleState extends State<_People> {
         ),
         const SizedBox(height: 8),
         if (_error != null) Notice(_error!, icon: Icons.cloud_off_rounded, color: context.look.soon, button: 'Yenidən yoxla', onPressed: _load),
-        if (_loading && _people.isEmpty) const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
+        if (_loading && _people.isEmpty)
+          const Padding(
+            padding: EdgeInsets.all(40),
+            child: Center(child: CircularProgressIndicator()),
+          ),
         if (!_loading && _people.isEmpty && _error == null) const EmptyNote(icon: Icons.groups_outlined, title: 'Hələ burada profil yoxdur.'),
         for (final p in _people)
           Padding(
@@ -187,7 +200,13 @@ class _PeopleState extends State<_People> {
             padding: const EdgeInsets.only(top: 10),
             child: Panel(
               padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-              onTap: () => openPage<void>(context, Scaffold(appBar: AppBar(), body: _People(of: p))),
+              onTap: () => openPage<void>(
+                context,
+                Scaffold(
+                  appBar: AppBar(),
+                  body: _People(of: p),
+                ),
+              ),
               child: Row(
                 children: [
                   Avatar(url: '${p['avatar_url'] ?? ''}', name: '${p['display_name']}', size: 46),
@@ -302,13 +321,31 @@ class _EditMemberState extends State<_EditMember> {
     appBar: AppBar(title: const Text('İcma profili')),
     body: PageList(
       children: [
-        const Notice('Adın, seçdiyin şəklin, qısa məlumatın və izləmə əlaqələrin daxil olmuş üzvlərə görünəcək. E-poçtun və müraciətlərin paylaşılmır.', icon: Icons.lock_outline_rounded),
+        const Notice(
+          'Adın, seçdiyin şəklin, qısa məlumatın və izləmə əlaqələrin daxil olmuş üzvlərə görünəcək. E-poçtun və müraciətlərin paylaşılmır.',
+          icon: Icons.lock_outline_rounded,
+        ),
         const SizedBox(height: 18),
-        Labelled('Görünən ad', TextField(controller: _name, maxLength: 80, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(counterText: ''))),
+        Labelled(
+          'Görünən ad',
+          TextField(
+            controller: _name,
+            maxLength: 80,
+            textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(counterText: ''),
+          ),
+        ),
         const SizedBox(height: 16),
         Labelled(
           'Qısa məlumat',
-          TextField(controller: _bio, maxLength: 500, minLines: 3, maxLines: 6, textCapitalization: TextCapitalization.sentences, decoration: const InputDecoration(counterText: '')),
+          TextField(
+            controller: _bio,
+            maxLength: 500,
+            minLines: 3,
+            maxLines: 6,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(counterText: ''),
+          ),
         ),
         const SizedBox(height: 16),
         Text('Profil növü', style: context.text.titleSmall),
@@ -334,7 +371,9 @@ class _EditMemberState extends State<_EditMember> {
             onPressed: _busy
                 ? null
                 : () async {
-                    if (await confirm(context, 'İcma profilin və bütün izləmə əlaqələrin silinəcək. Davam edilsin?', 'Sil')) await _run(_store.backend.removeMember);
+                    if (await confirm(context, 'İcma profilin və bütün izləmə əlaqələrin silinəcək. Davam edilsin?', 'Sil')) {
+                      await _run(_store.backend.removeMember);
+}
                   },
             child: const Text('İcma profilini sil'),
           ),

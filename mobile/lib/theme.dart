@@ -107,14 +107,8 @@ ThemeData buildTheme(Brightness brightness) {
     error: look.urgent,
   );
 
-  TextStyle style(double size, FontWeight weight, double height, {double spacing = 0, Color? color}) => TextStyle(
-    fontFamily: 'Onest',
-    fontSize: size,
-    fontWeight: weight,
-    height: height,
-    letterSpacing: spacing,
-    color: color ?? ink,
-  );
+  TextStyle style(double size, FontWeight weight, double height, {double spacing = 0, Color? color}) =>
+      TextStyle(fontFamily: 'Onest', fontSize: size, fontWeight: weight, height: height, letterSpacing: spacing, color: color ?? ink);
   final text = TextTheme(
     headlineSmall: style(24, FontWeight.w700, 1.25, spacing: -0.3),
     titleLarge: style(20, FontWeight.w700, 1.3, spacing: -0.2),
@@ -129,8 +123,10 @@ ThemeData buildTheme(Brightness brightness) {
   );
 
   final rounded = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
-  OutlineInputBorder field(Color color, [double width = 1]) =>
-      OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: color, width: width));
+  OutlineInputBorder field(Color color, [double width = 1]) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: BorderSide(color: color, width: width),
+  );
 
   return ThemeData(
     brightness: brightness,

@@ -32,7 +32,11 @@ class _AdvisorState extends State<Advisor> with AutomaticKeepAliveClientMixin {
       children: [
         SegmentedButton<String>(
           showSelectedIcon: false,
-          segments: const [ButtonSegment(value: 'plan', label: Text('Plan')), ButtonSegment(value: 'ask', label: Text('Sual')), ButtonSegment(value: 'review', label: Text('Esse'))],
+          segments: const [
+            ButtonSegment(value: 'plan', label: Text('Plan')),
+            ButtonSegment(value: 'ask', label: Text('Sual')),
+            ButtonSegment(value: 'review', label: Text('Esse')),
+          ],
           selected: {_mode},
           onSelectionChanged: (m) => setState(() => _mode = m.first),
         ),
@@ -69,7 +73,10 @@ class _PlanMode extends StatefulWidget {
 
 class _PlanModeState extends State<_PlanMode> with AiCalls {
   /// The last plan is kept, so opening it again costs no request and works offline.
-  late Map<String, dynamic>? _last = switch (StoreScope.read(context).kept('plan')) { final Map<String, dynamic> m => m, _ => null };
+  late Map<String, dynamic>? _last = switch (StoreScope.read(context).kept('plan')) {
+    final Map<String, dynamic> m => m,
+    _ => null,
+  };
 
   Future<void> _build() async {
     final store = StoreScope.read(context);
@@ -85,7 +92,10 @@ class _PlanModeState extends State<_PlanMode> with AiCalls {
     final plan = (_last?['plan'] as Map?)?.cast<String, dynamic>();
     final at = DateTime.tryParse('${_last?['at']}');
     Widget picks(String title, String kind) {
-      final list = [for (final r in maps(plan?[kind == 'scholarship' ? 'scholarships' : 'universities'])) if (_target(context, kind, r['id']) case final t?) (t, '${r['why'] ?? ''}')];
+      final list = [
+        for (final r in maps(plan?[kind == 'scholarship' ? 'scholarships' : 'universities']))
+          if (_target(context, kind, r['id']) case final t?) (t, '${r['why'] ?? ''}'),
+      ];
       if (list.isEmpty) return const SizedBox.shrink();
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -120,7 +130,11 @@ class _PlanModeState extends State<_PlanMode> with AiCalls {
           Notice('Daha dəqiq nəticə üçün əvvəlcə "Mənim planım"ı doldur.', button: 'Mənim planım', onPressed: widget.onPlan),
           const SizedBox(height: 12),
         ],
-        FilledButton.icon(onPressed: aiBusy ? null : _build, icon: const Icon(Icons.auto_awesome_rounded), label: Text(plan == null ? 'Planımı qur' : 'Yenidən')),
+        FilledButton.icon(
+          onPressed: aiBusy ? null : _build,
+          icon: const Icon(Icons.auto_awesome_rounded),
+          label: Text(plan == null ? 'Planımı qur' : 'Yenidən'),
+        ),
         ...aiStatus(),
         if (plan != null && !aiBusy) ...[
           const SizedBox(height: 16),
@@ -202,8 +216,7 @@ class _AskModeState extends State<_AskMode> with AiCalls {
             children: [
               SelectableText('${a['answer'] ?? ''}', style: context.text.bodyMedium),
               for (final r in maps(a['related']))
-                if (_target(context, '${r['kind']}', r['id']) case final t?)
-                  TextButton(style: flatButton, onPressed: t.open, child: Text(t.name)),
+                if (_target(context, '${r['kind']}', r['id']) case final t?) TextButton(style: flatButton, onPressed: t.open, child: Text(t.name)),
             ],
           ),
         ),
@@ -225,11 +238,7 @@ class _AskModeState extends State<_AskMode> with AiCalls {
       for (final example in _thread.isEmpty ? _examples : texts(_thread.last.$2['follow_up']))
         Align(
           alignment: Alignment.centerLeft,
-          child: TextButton(
-            style: flatButton,
-            onPressed: aiBusy ? null : () => setState(() => _question.text = example),
-            child: Text(example),
-          ),
+          child: TextButton(style: flatButton, onPressed: aiBusy ? null : () => setState(() => _question.text = example), child: Text(example)),
         ),
     ],
   );

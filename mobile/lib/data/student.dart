@@ -73,7 +73,10 @@ class University {
       living = _int(r['living_eur_month']),
       fee = _int(r['app_fee_eur']),
       feeNote = _text(r['app_fee_note']),
-      minIelts = switch (r['min_ielts']) { final num n => n.toDouble(), _ => null },
+      minIelts = switch (r['min_ielts']) {
+        final num n => n.toDouble(),
+        _ => null,
+      },
       exams = _text(r['exams']),
       requirements = _text(r['requirements']),
       deadlineNote = _text(r['deadline_note']),

@@ -168,7 +168,9 @@ class _LetterPageState extends State<LetterPage> with AiCalls {
       'action': 'draft',
       'opportunityId': widget.item.id,
       'letterLang': _language,
-      'answers': [for (final (i, q) in _questions!.indexed) {'question': q['question'], 'answer': _answers[i].text.trim()}],
+      'answers': [
+        for (final (i, q) in _questions!.indexed) {'question': q['question'], 'answer': _answers[i].text.trim()},
+      ],
     });
     if (reply == null || !mounted) return;
     setState(() {
@@ -265,7 +267,10 @@ class _LetterPageState extends State<LetterPage> with AiCalls {
               const SizedBox(height: 8),
               SegmentedButton<String>(
                 showSelectedIcon: false,
-                segments: const [ButtonSegment(value: 'en', label: Text('İngilis')), ButtonSegment(value: 'az', label: Text('Azərbaycan'))],
+                segments: const [
+                  ButtonSegment(value: 'en', label: Text('İngilis')),
+                  ButtonSegment(value: 'az', label: Text('Azərbaycan')),
+                ],
                 selected: {_language},
                 onSelectionChanged: (l) => setState(() => _language = l.first),
               ),
@@ -365,7 +370,10 @@ class _ReviewPageState extends State<ReviewPage> with AiCalls {
           else ...[
             SegmentedButton<String>(
               showSelectedIcon: false,
-              segments: const [ButtonSegment(value: 'letter', label: Text('Motivasiya məktubu')), ButtonSegment(value: 'cv', label: Text('CV'))],
+              segments: const [
+                ButtonSegment(value: 'letter', label: Text('Motivasiya məktubu')),
+                ButtonSegment(value: 'cv', label: Text('CV')),
+              ],
               selected: {_type},
               onSelectionChanged: (t) => setState(() => _type = t.first),
             ),
@@ -455,7 +463,13 @@ class ReviewResult extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      CircularProgressIndicator(value: score / 10, strokeWidth: 7, color: color, backgroundColor: context.look.line, strokeCap: StrokeCap.round),
+                      CircularProgressIndicator(
+                        value: score / 10,
+                        strokeWidth: 7,
+                        color: color,
+                        backgroundColor: context.look.line,
+                        strokeCap: StrokeCap.round,
+                      ),
                       Center(
                         child: Text('$score/10', textScaler: TextScaler.noScaling, style: context.text.titleMedium),
                       ),
@@ -469,10 +483,7 @@ class ReviewResult extends StatelessWidget {
           ),
         ),
         Points('Güclü tərəflər', texts(review['strengths']), color: context.look.good),
-        if (maps(review['issues']).isNotEmpty) ...[
-          const SizedBox(height: 18),
-          Text('Düzəltməli olduğun yerlər', style: context.text.titleSmall),
-        ],
+        if (maps(review['issues']).isNotEmpty) ...[const SizedBox(height: 18), Text('Düzəltməli olduğun yerlər', style: context.text.titleSmall)],
         for (final issue in maps(review['issues']))
           Padding(
             padding: const EdgeInsets.only(top: 10),
@@ -573,7 +584,10 @@ class _Quota extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 10),
         child: Text('Bu gün ${limit.toInt()}-dən ${left.toInt()} AI istifadəsi qalıb', style: context.text.titleSmall),
       ),
-      {'configured': false} => const Padding(padding: EdgeInsets.only(bottom: 10), child: Notice('AI köməkçi tezliklə aktiv olacaq.', icon: Icons.schedule_rounded)),
+      {'configured': false} => const Padding(
+        padding: EdgeInsets.only(bottom: 10),
+        child: Notice('AI köməkçi tezliklə aktiv olacaq.', icon: Icons.schedule_rounded),
+      ),
       _ => const SizedBox.shrink(),
     },
   );
@@ -590,12 +604,16 @@ class _Answers extends StatefulWidget {
 class _AnswersState extends State<_Answers> {
   String _query = '';
 
-  static int _score(Answer a, List<String> words) => a.keywords.toSet().where((k) => words.contains(k) || (k.length >= 4 && words.any((w) => w.startsWith(k)))).length;
+  static int _score(Answer a, List<String> words) =>
+      a.keywords.toSet().where((k) => words.contains(k) || (k.length >= 4 && words.any((w) => w.startsWith(k)))).length;
 
   @override
   Widget build(BuildContext context) {
     final words = plain(_query).split(RegExp('[^a-z0-9]+')).where((w) => w.isNotEmpty).toList();
-    final list = [for (final a in Content.all.answers) if (words.isEmpty || _score(a, words) > 0) a];
+    final list = [
+      for (final a in Content.all.answers)
+        if (words.isEmpty || _score(a, words) > 0) a,
+    ];
     if (words.isNotEmpty) list.sort((a, b) => _score(b, words) - _score(a, words));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -620,12 +638,7 @@ class _AnswersState extends State<_Answers> {
                     title: Text(a.question, style: context.text.titleSmall),
                     children: [
                       Text(a.answer, style: context.text.bodyMedium),
-                      if (a.page != null)
-                        TextButton(
-                          style: flatButton,
-                          onPressed: () => openSitePage(context, a.page!),
-                          child: Text(a.pageLabel!),
-                        ),
+                      if (a.page != null) TextButton(style: flatButton, onPressed: () => openSitePage(context, a.page!), child: Text(a.pageLabel!)),
                     ],
                   ),
               ],
