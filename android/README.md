@@ -18,7 +18,7 @@ Locally: Android Studio, or `./gradlew assembleDebug` with JDK 17 and the Androi
 
     git tag android-v1.1 && git push origin android-v1.1
 
-builds the app, opens it on an emulator and, if that works, puts `openly.apk` under Releases with the
+(or GitHub → Releases → Draft a new release with such a tag) builds the app, opens it on an emulator and, if that works, puts `openly.apk` under Releases with the
 text of `RELEASE_NOTES.md`. Raise `versionName` in `app/build.gradle` first.
 
 ## Signing key

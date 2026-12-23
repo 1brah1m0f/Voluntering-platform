@@ -91,4 +91,9 @@ jobs:
           else
             cp out/openly-test.apk openly.apk; kind=(--prerelease)
           fi
-          gh release create "$TAG" openly.apk --title "Openly Android ${TAG#android-v}" --notes-file android/RELEASE_NOTES.md "${kind[@]}"
+          # The release may already exist when the tag was made on GitHub's "New release" page.
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" openly.apk --clobber
+          else
+            gh release create "$TAG" openly.apk --title "Openly Android ${TAG#android-v}" --notes-file android/RELEASE_NOTES.md "${kind[@]}"
+          fi
