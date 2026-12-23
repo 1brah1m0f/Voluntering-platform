@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/backend.dart';
 import '../data/config.dart';
+import '../data/filters.dart';
 import '../data/store.dart';
 import '../theme.dart';
 import 'ai_pages.dart';
@@ -13,7 +15,6 @@ import 'learn_pages.dart';
 import 'map_page.dart';
 import 'notes_page.dart';
 import 'profile_page.dart';
-import 'student/student_page.dart';
 
 /// Everything that has no tab of its own.
 class MenuPage extends StatelessWidget {
@@ -68,12 +69,10 @@ class MenuPage extends StatelessWidget {
             LinkRow(icon: Icons.calendar_month_rounded, title: 'Təqvim', onTap: () => go(const CalendarPage())),
             LinkRow(icon: Icons.menu_book_rounded, title: 'Bələdçilər və proqramlar', onTap: () => go(const LearnPage())),
             LinkRow(icon: Icons.groups_rounded, title: 'İcma', onTap: () => go(const CommunityPage())),
-            // Student accounts have it as their first tab.
-            if (store.canStudent && !store.student) LinkRow(icon: Icons.school_rounded, title: 'Tələbə bölməsi', onTap: () => go(const StudentPage())),
           ]),
           const Heading('Mənim'),
           LinkPanel([
-            LinkRow(icon: Icons.auto_awesome_rounded, title: 'AI köməkçi', onTap: () => go(const AiPage())),
+            LinkRow(icon: Icons.edit_note_rounded, title: 'Məktub və yoxlama', onTap: () => go(const AiPage())),
             LinkRow(icon: Icons.badge_rounded, title: 'CV-m', onTap: () => store.signedIn ? go(const CvPage()) : openAuth(context)),
             LinkRow(icon: Icons.sticky_note_2_rounded, title: 'Qeydlərim', onTap: () => go(const NotesPage())),
             LinkRow(icon: Icons.settings_rounded, title: 'Parametrlər', onTap: () => go(const SettingsPage())),
@@ -160,8 +159,14 @@ class SettingsPage extends StatelessWidget {
                 icon: Icons.logout_rounded,
                 title: 'Hesabdan çıx',
                 subtitle: store.backend.email,
-                color: context.look.urgent,
                 onTap: () => _signOut(context),
+              ),
+              LinkRow(
+                icon: Icons.delete_forever_rounded,
+                title: 'Hesabı sil',
+                subtitle: 'Profilin və bütün məlumatların həmişəlik silinir',
+                color: context.look.urgent,
+                onTap: () => openPage<void>(context, const DeleteAccountPage()),
               ),
             ]),
           ],
@@ -238,5 +243,86 @@ class _PasswordDialogState extends State<_PasswordDialog> {
       TextButton(onPressed: () => Navigator.pop(context), child: const Text('Ləğv et')),
       TextButton(onPressed: _done, child: const Text('Yadda saxla')),
     ],
+  );
+}
+
+/// Says what is lost, and asks to type a word, because it can't be taken back.
+class DeleteAccountPage extends StatefulWidget {
+  const DeleteAccountPage({super.key});
+
+  @override
+  State<DeleteAccountPage> createState() => _DeleteAccountPageState();
+}
+
+class _DeleteAccountPageState extends State<DeleteAccountPage> {
+  static const _word = 'sil';
+  final _text = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _delete() async {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await StoreScope.read(context).deleteAccount();
+      if (!mounted) return;
+      showMessage(context, 'Hesabın silindi');
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } on AppError catch (e) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = e.message;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_busy,
+    child: Scaffold(
+      appBar: AppBar(title: const Text('Hesabı sil')),
+      body: PageList(
+        children: [
+          Text('Hesabın həmişəlik silinəcək', style: context.text.headlineSmall),
+          const SizedBox(height: 6),
+          Text(StoreScope.of(context).backend.email, style: context.text.bodyMedium!.copyWith(color: context.look.muted)),
+          Points('Bunlar tətbiqdən də, saytdan da silinir', const [
+            'Profilin, şəklin və CV məlumatların',
+            'Siyahın, qeydlərin, məktubların və axtarışların',
+            'Sual-cavabda yazdıqların, icma profilin və izləmələrin',
+          ], icon: Icons.remove_circle_outline_rounded, color: context.look.urgent),
+          const SizedBox(height: 14),
+          Text('Geri qaytarmaq mümkün olmayacaq. Müraciət etdiyin proqramlara təsir etmir.', style: context.text.bodyMedium),
+          const SizedBox(height: 24),
+          Labelled(
+            'Təsdiq üçün "$_word" yaz',
+            TextField(controller: _text, enabled: !_busy, autocorrect: false, decoration: const InputDecoration(hintText: _word)),
+          ),
+          if (_error != null) ...[const SizedBox(height: 14), Notice(_error!, icon: Icons.error_outline_rounded, color: context.look.urgent)],
+          const SizedBox(height: 18),
+          ListenableBuilder(
+            listenable: _text,
+            builder: (context, _) => FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: context.look.urgent, foregroundColor: context.look.card),
+              onPressed: _busy || plain(_text.text.trim()) != _word ? null : _delete,
+              child: Text(_busy ? 'Silinir…' : 'Hesabımı sil'),
+            ),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton(onPressed: _busy ? null : () => Navigator.pop(context), child: const Text('Saxla')),
+        ],
+      ),
+    ),
   );
 }

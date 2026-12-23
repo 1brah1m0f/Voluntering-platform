@@ -6,10 +6,7 @@ import { GUIDES } from '../../src/content/guides.ts';
 import { PROGRAM_PAGES } from '../../src/content/programs.ts';
 import { answers } from '../../src/app/chat/answers.ts';
 import { COUNTRY_COORDS } from '../../src/app/geo.ts';
-import { FIELDS, LEVELS, ROADMAP } from '../../src/app/student/roadmap.ts';
 import { COUNTRIES } from '../../src/app/taxonomy.ts';
-
-const az = (names) => Object.fromEntries(Object.entries(names).map(([id, name]) => [id, name.az]));
 
 // personal.ts imports other modules without extensions, which node can't follow, so its table is read as text.
 const personal = readFileSync(new URL('../../src/app/personal.ts', import.meta.url), 'utf8');
@@ -22,12 +19,7 @@ const content = {
     sections: text.az.sections.map(({ h, p }) => ({ h, p })),
   })),
   programs: PROGRAM_PAGES.map(({ slug, name, href, text }) => ({ slug, name, href, ...text.az })),
-  answers: answers.map(({ id, keywords, question, answer, link }) => ({
-    id, keywords, question: question.az, answer: answer.az, ...(link ? { to: link.to, label: link.label.az } : {}),
-  })),
-  roadmap: ROADMAP.az,
-  fields: az(FIELDS),
-  levels: az(LEVELS),
+  answers: answers.map(({ id, keywords, question, answer }) => ({ id, keywords, question: question.az, answer: answer.az })),
   countries: COUNTRIES,
   places: Object.fromEntries(Object.entries(COUNTRY_COORDS).map(([name, { lat, lng }]) => [name, [lat, lng, codes[name] ?? '']])),
 };

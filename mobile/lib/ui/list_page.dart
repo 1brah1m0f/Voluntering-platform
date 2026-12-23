@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/dates.dart';
@@ -15,7 +17,7 @@ import 'filter_sheet.dart';
 import 'map_page.dart';
 import 'opportunity_card.dart';
 
-/// The openings as a timeline of deadlines.
+/// All openings, grouped by how soon they close.
 class ListPage extends StatefulWidget {
   const ListPage({super.key});
 
@@ -26,6 +28,8 @@ class ListPage extends StatefulWidget {
 class _ListPageState extends State<ListPage> {
   final _search = TextEditingController();
   final _scroll = ScrollController();
+  final _focus = FocusNode();
+  _Order _order = _Order.deadline;
   late final Store _store = StoreScope.read(context);
   Filters get _filters => _store.filters;
 
@@ -33,6 +37,7 @@ class _ListPageState extends State<ListPage> {
   void dispose() {
     _search.dispose();
     _scroll.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -66,15 +71,23 @@ class _ListPageState extends State<ListPage> {
       });
     }
 
-    // Openings with the same last day stand next to one date.
-    final days = <DateTime, List<Opportunity>>{};
-    for (final o in found) {
-      days.putIfAbsent(o.deadline, () => []).add(o);
+    if (store.startSearch) {
+      store.startSearch = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus.requestFocus();
+      });
     }
-    final groups = days.entries.toList();
-    final best = _filters.mine ? sortByMatch(found, store.matches) : const <Opportunity>[];
 
-    return RefreshIndicator(
+    final canMatch = profile?.interests.isNotEmpty ?? false;
+    final order = _filters.mine ? _Order.match : (_order == _Order.match && !canMatch ? _Order.deadline : _order);
+    final groups = switch (order) {
+      _Order.deadline => _byTime(found, store.now),
+      _Order.newest => [(name: '', items: [...found]..sort((a, b) => b.createdAt.compareTo(a.createdAt)))],
+      // Best match first.
+      _Order.match => [(name: '', items: sortByMatch(found, store.matches))],
+    };
+
+    final list = RefreshIndicator(
       onRefresh: store.refresh,
       edgeOffset: MediaQuery.paddingOf(context).top + _searchHeight,
       child: CustomScrollView(
@@ -98,11 +111,6 @@ class _ListPageState extends State<ListPage> {
                         Image.asset('assets/brand/logo-white.png', height: 30, semanticLabel: 'Openly'),
                         const Spacer(),
                         IconButton(
-                          tooltip: 'Xəritə',
-                          onPressed: () => openPage<void>(context, const MapPage()),
-                          icon: const Icon(Icons.map_outlined, color: Colors.white),
-                        ),
-                        IconButton(
                           tooltip: 'Təqvim',
                           onPressed: () => openPage<void>(context, const CalendarPage()),
                           icon: const Icon(Icons.calendar_month_outlined, color: Colors.white),
@@ -119,11 +127,20 @@ class _ListPageState extends State<ListPage> {
                 padding: EdgeInsets.fromLTRB(margin, 6, margin, 12),
                 child: _SearchField(
                   controller: _search,
+                  focus: _focus,
                   filterCount: _filters.count,
                   onChanged: (text) => _set(_filters.copyWith(query: text)),
                   onFilters: _openFilters,
                 ),
               ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: _Kinds(
+              filters: _filters,
+              margin: margin,
+              open: store.opportunities.where(store.isOpen),
+              onChanged: (kind) => _set(_filters.copyWith(kind: () => kind)),
             ),
           ),
           SliverToBoxAdapter(
@@ -156,37 +173,108 @@ class _ListPageState extends State<ListPage> {
             )
           else ...[
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(margin, 4, margin, 12),
+              padding: EdgeInsets.fromLTRB(margin, 2, margin - 8, 0),
               sliver: SliverToBoxAdapter(
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Flexible(child: Text(_filtered ? '${found.length} nəticə' : '${found.length} açıq fürsət', style: context.text.bodySmall)),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(_filtered ? '${found.length} nəticə' : '${found.length} açıq fürsət', style: context.text.bodySmall),
+                      ),
+                    ),
                     if (_filtered && store.signedIn && !store.searches.any((s) => s.params == _filters.toParams()))
-                      TextButton(onPressed: _saveSearch, child: const Text('Axtarışı saxla')),
+                      Flexible(
+                        child: TextButton(onPressed: _saveSearch, child: const Text('Axtarışı saxla')),
+                      ),
+                    if (!_filters.mine)
+                      PopupMenuButton<_Order>(
+                        tooltip: 'Sırala: ${order.label}',
+                        icon: Icon(Icons.swap_vert_rounded, color: context.colors.primary),
+                        initialValue: order,
+                        onSelected: (o) => setState(() => _order = o),
+                        itemBuilder: (_) => [
+                          for (final o in _Order.values)
+                            if (o != _Order.match || canMatch) PopupMenuItem(value: o, child: Text(o.label)),
+                        ],
+                      ),
                   ],
                 ),
               ),
             ),
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(margin, 0, margin, 24),
-              sliver: _filters.mine
-                  // Best match first, so the dates are on the cards.
-                  ? SliverList.separated(
-                      itemCount: best.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
-                      itemBuilder: (_, i) => OpportunityCard(best[i], key: ValueKey(best[i].id), showDeadline: true, showFit: true),
-                    )
-                  : SliverList.separated(
-                      itemCount: groups.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 14),
-                      itemBuilder: (_, i) => _DayGroup(day: groups[i].key, items: groups[i].value),
+            for (final g in groups)
+              SliverMainAxisGroup(
+                slivers: [
+                  if (g.name.isNotEmpty)
+                    PinnedHeaderSliver(
+                      child: ColoredBox(
+                        color: context.look.page,
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(margin, 8, margin, 8),
+                          child: Semantics(
+                            header: true,
+                            child: Text('${g.name} (${g.items.length})', style: context.text.titleSmall),
+                          ),
+                        ),
+                      ),
                     ),
-            ),
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(margin, 0, margin, 12),
+                    sliver: SliverList.separated(
+                      itemCount: g.items.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      itemBuilder: (_, i) => _SwipeToSave(g.items[i], key: ValueKey(g.items[i].id), showFit: order == _Order.match),
+                    ),
+                  ),
+                ],
+              ),
+            // Room for the map button.
+            const SliverToBoxAdapter(child: SizedBox(height: 72)),
           ],
         ],
       ),
     );
+    return Stack(
+      children: [
+        list,
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 14,
+          child: Center(
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: context.look.band,
+                foregroundColor: Colors.white,
+                shape: const StadiumBorder(),
+                elevation: 4,
+                padding: const EdgeInsets.symmetric(horizontal: 22),
+              ),
+              onPressed: () => openPage<void>(context, const MapPage()),
+              icon: const Icon(Icons.map_rounded, size: 20),
+              label: const Text('Xəritə'),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// "7 gün içində", "30 gün içində", then month by month.
+  static List<({String name, List<Opportunity> items})> _byTime(List<Opportunity> found, DateTime now) {
+    final groups = <String, List<Opportunity>>{};
+    for (final o in found) {
+      final days = daysUntil(o.deadline, now);
+      final month = monthName(o.deadline);
+      final name = switch (days) {
+        < 0 => 'Bağlananlar',
+        <= 7 => '7 gün içində bağlanır',
+        <= 30 => '30 gün içində bağlanır',
+        _ => '${month[0].toUpperCase()}${month.substring(1)} ${o.deadline.year}',
+      };
+      groups.putIfAbsent(name, () => []).add(o);
+    }
+    return [for (final MapEntry(key: name, value: items) in groups.entries) (name: name, items: items)];
   }
 
   bool get _filtered => _filters.count > 0 || _filters.query.trim().isNotEmpty;
@@ -207,8 +295,9 @@ class _ListPageState extends State<ListPage> {
 }
 
 class _SearchField extends StatelessWidget {
-  const _SearchField({required this.controller, required this.filterCount, required this.onChanged, required this.onFilters});
+  const _SearchField({required this.controller, required this.focus, required this.filterCount, required this.onChanged, required this.onFilters});
   final TextEditingController controller;
+  final FocusNode focus;
   final int filterCount;
   final ValueChanged<String> onChanged;
   final VoidCallback onFilters;
@@ -221,6 +310,7 @@ class _SearchField extends StatelessWidget {
     );
     return TextField(
       controller: controller,
+      focusNode: focus,
       onChanged: onChanged,
       textInputAction: TextInputAction.search,
       style: context.text.bodyLarge!.copyWith(height: 1.3),
@@ -295,7 +385,7 @@ class _QuickFilters extends StatelessWidget {
     );
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: EdgeInsets.fromLTRB(margin, 10, margin - 8, 6),
+      padding: EdgeInsets.fromLTRB(margin, 2, margin - 8, 2),
       child: Row(
         children: [
           if (f.country != null) chosen(f.country!, f.copyWith(country: () => null)),
@@ -306,9 +396,6 @@ class _QuickFilters extends StatelessWidget {
           chip('7 gün içində bağlanır', f.soon, f.copyWith(soon: !f.soon)),
           chip('Xərclər tam qarşılanır', f.funded, f.copyWith(funded: !f.funded)),
           chip('Onlayn', f.online, f.copyWith(online: !f.online)),
-          for (final MapEntry(key: id, value: name) in kinds.entries)
-            // "Onlayn" as a kind would be a second chip with the same name.
-            if (id != 'online' && id != 'other') chip(name, f.kind == id, f.copyWith(kind: () => f.kind == id ? null : id)),
         ],
       ),
     );
@@ -330,53 +417,135 @@ class _OldNote extends StatelessWidget {
   }
 }
 
-class _DayGroup extends StatelessWidget {
-  const _DayGroup({required this.day, required this.items});
-  final DateTime day;
-  final List<Opportunity> items;
+enum _Order {
+  deadline('Son tarixə görə'),
+  newest('Əvvəl yenilər'),
+  match('Mənə uyğunluğa görə');
+
+  const _Order(this.label);
+  final String label;
+}
+
+/// Kinds of openings with their pictures and numbers. Touching the chosen one again shows all.
+class _Kinds extends StatelessWidget {
+  const _Kinds({required this.filters, required this.margin, required this.open, required this.onChanged});
+  final Filters filters;
+  final double margin;
+  final Iterable<Opportunity> open;
+  final ValueChanged<String?> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final days = daysUntil(day, StoreScope.of(context).now);
-    final color = context.look.deadline(days);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          // Wide enough for "sentyabr", also with large text.
-          width: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5).scale(64),
-          child: MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 1.5,
-            child: Semantics(
-              label: '${formatDate(day)}, ${daysLeft(days)}',
-              excludeSemantics: true,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('${day.day}', style: context.text.headlineSmall!.copyWith(height: 1.1, color: days < 0 ? context.look.muted : null)),
-                    Text(monthName(day), style: context.text.bodySmall),
-                    const SizedBox(height: 4),
-                    Text(
-                      daysLeft(days),
-                      style: context.text.labelSmall!.copyWith(color: color, fontWeight: FontWeight.w600),
-                    ),
-                  ],
+    final counts = <String, int>{};
+    for (final o in open) {
+      counts[o.kind] = (counts[o.kind] ?? 0) + 1;
+    }
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.fromLTRB(margin, 14, margin - 8, 8),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final MapEntry(key: id, value: name) in kinds.entries)
+              if ((counts[id] ?? 0) > 0 || filters.kind == id)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: _KindButton(id: id, name: name, count: counts[id] ?? 0, chosen: filters.kind == id, onTap: () => onChanged(filters.kind == id ? null : id)),
                 ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _KindButton extends StatelessWidget {
+  const _KindButton({required this.id, required this.name, required this.count, required this.chosen, required this.onTap});
+  final String id;
+  final String name;
+  final int count;
+  final bool chosen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final (color, icon) = kindLook(context, id);
+    return Semantics(
+      button: true,
+      selected: chosen,
+      label: '$name, $count fürsət',
+      excludeSemantics: true,
+      child: Material(
+        color: chosen ? Color.alphaBlend(color.withValues(alpha: 0.14), context.look.card) : context.look.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: chosen ? color : context.look.line, width: chosen ? 1.8 : 1),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: 104, maxWidth: 124 * MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5).scale(1)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 11, 12, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Icon(icon, size: 24, color: color),
+                      Text('$count', style: context.text.labelMedium!.copyWith(color: context.look.muted)),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(name, style: context.text.labelMedium),
+                ],
               ),
             ),
           ),
         ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Column(
-            children: [
-              for (final (i, o) in items.indexed) ...[if (i > 0) const SizedBox(height: 10), OpportunityCard(o, key: ValueKey(o.id))],
-            ],
+      ),
+    );
+  }
+}
+
+/// A card that is saved by pulling it to the right; its button does the same.
+class _SwipeToSave extends StatelessWidget {
+  const _SwipeToSave(this.item, {super.key, required this.showFit});
+  final Opportunity item;
+  final bool showFit;
+
+  @override
+  Widget build(BuildContext context) {
+    final saved = StoreScope.of(context).saved.containsKey(item.id);
+    final color = saved ? context.look.muted : context.colors.primary;
+    return Dismissible(
+      key: ValueKey('swipe ${item.id}'),
+      direction: DismissDirection.startToEnd,
+      dismissThresholds: const {DismissDirection.startToEnd: 0.25},
+      // The card always comes back; only the list changes.
+      confirmDismiss: (_) async {
+        unawaited(HapticFeedback.mediumImpact());
+        unawaited(saved ? removeFromList(context, item.id) : saveToList(context, item.id));
+        return false;
+      },
+      background: DecoratedBox(
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(16)),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 20),
+            child: Icon(saved ? Icons.bookmark_remove_rounded : Icons.bookmark_add_rounded, color: context.look.card, size: 28),
           ),
         ),
-      ],
+      ),
+      child: OpportunityCard(item, showFit: showFit),
     );
   }
 }

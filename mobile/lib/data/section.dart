@@ -5,17 +5,13 @@ enum Section {
   profile(
     'profiles',
     'id',
-    'id, email, full_name, interests, country, account_type, is_admin, digest_opt_out, reminders_opt_out, about, avatar_url, headline, roadmap, student_prefs, prefs',
+    'id, email, full_name, interests, country, account_type, is_admin, digest_opt_out, reminders_opt_out, about, avatar_url, headline, prefs',
   ),
   notes('notes', 'id', 'id, body, color, pinned, created_at, updated_at', order: 'updated_at'),
   searches('saved_searches', 'id', 'id, name, params, last_seen_at, created_at', order: 'created_at'),
-  letters('letters', 'opportunity_id', 'opportunity_id, content, updated_at'),
-  scholarships('scholarships', 'id', '*', order: 'sort', studentOnly: true),
-  universities('universities', 'id', '*', order: 'sort', studentOnly: true),
-  shortlist('student_shortlist', 'university_id', 'university_id, status', studentOnly: true),
-  savedScholarships('student_saved_scholarships', 'scholarship_id', 'scholarship_id, status', studentOnly: true);
+  letters('letters', 'opportunity_id', 'opportunity_id, content, updated_at');
 
-  const Section(this.table, this.key, this.columns, {this.order, this.needsAccount = true, this.studentOnly = false});
+  const Section(this.table, this.key, this.columns, {this.order, this.needsAccount = true});
 
   final String table;
 
@@ -24,9 +20,6 @@ enum Section {
   final String columns;
   final String? order;
   final bool needsAccount;
-
-  /// Readable only by student accounts and admins.
-  final bool studentOnly;
 
   /// What a person without an account can keep on the phone; signing in moves it to the account.
   bool get forGuests => this == saved || this == notes || this == letters;

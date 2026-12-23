@@ -65,7 +65,6 @@ class _SavedPageState extends State<SavedPage> {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: OpportunityCard(
                     o,
-                    showDeadline: true,
                     footer: _Footer(item: o, entry: store.saved[o.id]!),
                   ),
                 ),

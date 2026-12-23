@@ -9,3 +9,5 @@ const siteUrl = 'https://www.openlyapply.com';
 /// own addresses, so this page (public/app-login.html) opens com.openlyapply.app://login, which
 /// AndroidManifest.xml gives to the app.
 const loginPage = '$siteUrl/app-login';
+
+const contactEmail = 'info@openlyapply.com';

@@ -10,8 +10,11 @@ import 'section.dart';
 
 /// An error with a text for the person using the app.
 class AppError implements Exception {
-  const AppError(this.message, {this.offline = false});
+  const AppError(this.message, {this.offline = false, this.code = ''});
   final String message;
+
+  /// The server's own name for the problem, when it gave one.
+  final String code;
 
   /// The server was not reached: the same thing can work later.
   final bool offline;
@@ -39,14 +42,15 @@ abstract class Backend {
   Future<void> signIn(String email, String password);
 
   /// False when the address has to be confirmed by e-mail first.
-  Future<bool> signUp(String fullName, String email, String password, {required bool student});
+  Future<bool> signUp(String fullName, String email, String password);
   Future<void> signInWithGoogle();
 
-  /// Makes a just created account a student account. An older account stays as it is.
-  Future<void> claimStudentAccount();
   Future<void> sendPasswordReset(String email);
   Future<void> changePassword(String password);
   Future<void> signOut();
+
+  /// Deletes the account and everything in it, for good.
+  Future<void> deleteAccount();
 
   /// Saves a JPEG as the profile photo, or removes the photo.
   Future<void> setPhoto(Uint8List? jpeg);
@@ -136,13 +140,13 @@ class SupabaseBackend implements Backend {
   Future<void> signIn(String email, String password) => _run(() => _sb.auth.signInWithPassword(email: email, password: password));
 
   @override
-  Future<bool> signUp(String fullName, String email, String password, {required bool student}) => _run(() async {
+  Future<bool> signUp(String fullName, String email, String password) => _run(() async {
     final result = await _sb.auth.signUp(
       email: email,
       password: password,
       // The sign-up trigger (handle_new_user) reads both.
-      data: {'full_name': fullName, 'account_type': student ? 'student' : 'regular'},
-      emailRedirectTo: student ? '$siteUrl/student' : '$siteUrl/app',
+      data: {'full_name': fullName, 'account_type': 'regular'},
+      emailRedirectTo: '$siteUrl/app',
     );
     // Supabase answers with a user without identities when the address is already registered.
     if (result.user?.identities?.isEmpty ?? false) throw _emailTaken;
@@ -152,9 +156,6 @@ class SupabaseBackend implements Backend {
   @override
   Future<void> signInWithGoogle() =>
       _run(() => _sb.auth.signInWithOAuth(OAuthProvider.google, redirectTo: loginPage, authScreenLaunchMode: LaunchMode.externalApplication));
-
-  @override
-  Future<void> claimStudentAccount() => _run(() => _sb.rpc<dynamic>('claim_student_account'));
 
   // Sent without the client: it would tie the link to this app, and the new password is chosen on the site.
   @override
@@ -173,6 +174,20 @@ class SupabaseBackend implements Backend {
 
   @override
   Future<void> signOut() => _run(() => _sb.auth.signOut());
+
+  @override
+  Future<void> deleteAccount() async {
+    try {
+      await _sb.functions.invoke('account', body: {'action': 'delete', 'confirm': true}).timeout(const Duration(seconds: 30));
+    } on FunctionException catch (e) {
+      throw switch (e.details) {
+        {'error': 'admin_account'} => const AppError('Admin hesabı tətbiqdən silinmir. Əvvəlcə admin hüququnu başqasına ver.', code: 'admin_account'),
+        _ => const AppError('Hesab silinmədi. Bir az sonra yenidən cəhd et və ya $contactEmail ünvanına yaz.', code: 'not_deleted'),
+      };
+    } catch (_) {
+      throw offlineError;
+    }
+  }
 
   @override
   Future<void> setPhoto(Uint8List? jpeg) => _run(() async {
@@ -202,7 +217,7 @@ class SupabaseBackend implements Backend {
         {'error': final String code} => code,
         _ => '',
       };
-      throw AppError(_aiErrors[code] ?? 'AI köməkçi hazırda əlçatan deyil. Bir az sonra yenidən cəhd et.');
+      throw AppError(_aiErrors[code] ?? 'AI köməkçi hazırda əlçatan deyil. Bir az sonra yenidən cəhd et.', code: code.isEmpty ? 'unavailable' : code);
     } catch (_) {
       throw offlineError;
     }
@@ -279,7 +294,6 @@ const _emailTaken = AppError('Bu e-poçtla artıq hesab var. Daxil olmağa çal�
 const _tooMany = AppError('Çox cəhd etdin. Bir neçə dəqiqə sonra yenidən yoxla.');
 const _aiErrors = {
   'premium_required': 'AI köməkçi bu hesab üçün əlçatan deyil.',
-  'student_required': 'AI məsləhətçi üçün tələbə hesabına daxil ol.',
   'question_limit': 'Bu gün sual yaratma limitinə çatdın. Sabah yenidən cəhd et.',
   'rate_limited': 'Çox tez sorğu göndərdin. Bir dəqiqə sonra yenidən cəhd et.',
   'daily_limit': 'Bu günkü 10 AI istifadə limitinə çatdın. Sabah yenidən cəhd et.',

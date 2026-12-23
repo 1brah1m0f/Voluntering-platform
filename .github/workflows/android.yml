@@ -5,7 +5,7 @@ on:
   push:
     branches: ['**']
     tags: ['android-v*']
-    paths: ['mobile/**', 'src/content/**', 'src/app/student/roadmap.ts', 'src/app/chat/answers.ts', '.github/workflows/android.yml']
+    paths: ['mobile/**', 'src/content/**', 'src/app/chat/answers.ts', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: read

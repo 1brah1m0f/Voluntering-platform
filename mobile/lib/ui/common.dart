@@ -104,7 +104,7 @@ class IconLine extends StatelessWidget {
   }
 }
 
-/// Adds to the list or takes from it. The first time, asks to allow reminders.
+/// Adds to the list or takes from it.
 class SaveButton extends StatelessWidget {
   const SaveButton(this.id, {super.key, this.color});
   final String id;
@@ -116,7 +116,7 @@ class SaveButton extends StatelessWidget {
     return IconButton(
       tooltip: saved ? 'Siyahıdan çıxar' : 'Siyahıma əlavə et',
       isSelected: saved,
-      onPressed: () => saved ? removeFromList(context, id) : _save(context),
+      onPressed: () => saved ? removeFromList(context, id) : saveToList(context, id),
       icon: AnimatedSwitcher(
         duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 220),
         switchInCurve: Curves.easeOutBack,
@@ -129,14 +129,15 @@ class SaveButton extends StatelessWidget {
       ),
     );
   }
+}
 
-  Future<void> _save(BuildContext context) async {
-    final store = StoreScope.read(context);
-    if (!await attempt(context, () => store.save(id))) return;
-    if (store.remindersOn && !store.remindersAsked) {
-      final allowed = await store.askForReminders();
-      if (context.mounted && allowed) showMessage(context, 'Bağlanmasına 7, 3 və 1 gün qalanda xatırladacağıq.');
-    }
+/// Adds to the list. The first time, asks to allow reminders.
+Future<void> saveToList(BuildContext context, String id) async {
+  final store = StoreScope.read(context);
+  if (!await attempt(context, () => store.save(id))) return;
+  if (store.remindersOn && !store.remindersAsked) {
+    final allowed = await store.askForReminders();
+    if (context.mounted && allowed) showMessage(context, 'Bağlanmasına 7, 3 və 1 gün qalanda xatırladacağıq.');
   }
 }
 
@@ -236,6 +237,27 @@ class PageList extends StatelessWidget {
     );
     return onRefresh == null ? list : RefreshIndicator(onRefresh: onRefresh!, child: list);
   }
+}
+
+/// Cards side by side that go on past the edge of the screen, all as tall as the tallest.
+class Strip extends StatelessWidget {
+  const Strip({super.key, required this.children, this.gap = 10});
+  final List<Widget> children;
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    clipBehavior: Clip.none,
+    child: IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, child) in children.indexed) ...[if (i > 0) SizedBox(width: gap), child],
+        ],
+      ),
+    ),
+  );
 }
 
 /// Heading of a part of a page, with an optional link on the right.

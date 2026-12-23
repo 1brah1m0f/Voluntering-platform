@@ -6,9 +6,6 @@ class Content {
     : guides = [for (final g in j['guides'] as List) Guide._(g as Map<String, dynamic>)],
       programs = [for (final p in j['programs'] as List) ProgramInfo._(p as Map<String, dynamic>)],
       answers = [for (final a in j['answers'] as List) Answer._(a as Map<String, dynamic>)],
-      roadmap = [for (final p in j['roadmap'] as List) RoadmapPhase._(p as Map<String, dynamic>)],
-      fields = (j['fields'] as Map).cast(),
-      levels = (j['levels'] as Map).cast(),
       countries = (j['countries'] as List).cast(),
       places = {
         for (final MapEntry(:key, :value) in (j['places'] as Map<String, dynamic>).entries)
@@ -22,11 +19,6 @@ class Content {
   final List<Guide> guides;
   final List<ProgramInfo> programs;
   final List<Answer> answers;
-  final List<RoadmapPhase> roadmap;
-
-  /// Fields and levels of study, by the ids used in the database.
-  final Map<String, String> fields;
-  final Map<String, String> levels;
 
   /// To choose from in forms.
   final List<String> countries;
@@ -77,26 +69,10 @@ class Answer {
   Answer._(Map<String, dynamic> j)
     : keywords = (j['keywords'] as List).cast(),
       question = j['question'] as String,
-      answer = j['answer'] as String,
-      page = j['to'] as String?,
-      pageLabel = j['label'] as String?;
+      answer = j['answer'] as String;
   final List<String> keywords;
   final String question;
   final String answer;
-
-  /// Address of the site's page; the app opens its own page for it.
-  final String? page;
-  final String? pageLabel;
-}
-
-class RoadmapPhase {
-  RoadmapPhase._(Map<String, dynamic> j)
-    : when = j['when'] as String,
-      title = j['title'] as String,
-      steps = [for (final s in j['steps'] as List) (id: (s as Map)['id'] as String, title: s['title'] as String, text: s['text'] as String)];
-  final String when;
-  final String title;
-  final List<({String id, String title, String text})> steps;
 }
 
 class Place {

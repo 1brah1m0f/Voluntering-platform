@@ -3,7 +3,7 @@ description: Openly for Android. Volunteering and youth programme openings with 
 publish_to: 'none'
 
 # The part before + is shown to people. The build number after it is set by GitHub.
-version: 2.1.0+1
+version: 2.2.0+1
 
 environment:
   sdk: ^3.14.4
@@ -37,6 +37,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/content.json
+    - assets/world.json
     - assets/fonts/
     - assets/brand/
     - assets/logos/

@@ -10,6 +10,7 @@ import '../data/section.dart';
 import '../data/store.dart';
 import '../theme.dart';
 import 'ai_pages.dart';
+import 'chat_page.dart';
 import 'common.dart';
 import 'learn_pages.dart';
 import 'opportunity_card.dart';
@@ -130,6 +131,12 @@ class _DetailPageState extends State<DetailPage> {
           const Heading('Müraciətə hazırlaş'),
           LinkPanel([
             LinkRow(
+              icon: Icons.auto_awesome_rounded,
+              title: 'Bu fürsət haqqında soruş',
+              subtitle: 'Şərtlər, xərclər, son tarix',
+              onTap: () => openPage<void>(context, ChatPage(about: o)),
+            ),
+            LinkRow(
               icon: Icons.edit_note_rounded,
               title: 'Motivasiya məktubu',
               subtitle: store.letter(o.id) == null ? 'Özün yaz və ya AI ilə hazırla' : 'Yadda saxlanılıb: ${formatMoment(store.letter(o.id)!.updatedAt)}',
@@ -150,7 +157,7 @@ class _DetailPageState extends State<DetailPage> {
           if (similar.isNotEmpty) ...[
             const Heading('Oxşar fürsətlər'),
             for (final other in similar)
-              Padding(key: ValueKey(other.id), padding: const EdgeInsets.only(bottom: 10), child: OpportunityCard(other, showDeadline: true)),
+              Padding(key: ValueKey(other.id), padding: const EdgeInsets.only(bottom: 10), child: OpportunityCard(other)),
           ],
         ],
       ),

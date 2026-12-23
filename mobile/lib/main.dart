@@ -10,6 +10,7 @@ import 'data/content.dart';
 import 'data/local.dart';
 import 'data/reminders.dart';
 import 'data/store.dart';
+import 'data/world.dart';
 import 'theme.dart';
 import 'ui/detail_page.dart';
 import 'ui/shell.dart';
@@ -32,6 +33,7 @@ Future<void> main() async {
   runApp(OpenlyApp(store: store, navigatorKey: _navigator));
   // The screen has to exist before a tapped notification can open a page on it.
   await WidgetsBinding.instance.endOfFrame;
+  World.load(await rootBundle.loadString('assets/world.json'));
   await store.reminders.start((id) {
     _navigator.currentState?.push(MaterialPageRoute<void>(builder: (_) => DetailPage(id: id)));
   });
