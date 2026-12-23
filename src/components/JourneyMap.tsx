@@ -133,7 +133,7 @@ export default function JourneyMap({ open }: { open: Opportunity[] | null }) {
             <svg viewBox={`0 0 ${size.w} ${size.h}`} className="block h-full w-full" role="img" aria-label={t.journey.alt(stops.map((s) => s.country).join(', '))}>
               <g style={{ transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.scale})`, transition: 'transform 1s var(--ease-openly)' }}>
                 <path d={map.LAND} fill="var(--land)" />
-                {map.SHAPES.AZ && <path d={map.SHAPES.AZ} fill="color-mix(in oklab, #13868f 45%, var(--land))" />}
+                {map.SHAPES.AZ && <path d={map.SHAPES.AZ} fill="color-mix(in oklab, #ffb700 75%, var(--land))" />}
                 {stops.map((s) => {
                   const shape = map.SHAPES[countryCode(s.country)];
                   const on = !pinned || s === stop;

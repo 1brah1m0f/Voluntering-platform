@@ -13,12 +13,12 @@ export default function Navbar({ back }: { back?: { from: string } }) {
     { to: '/guides', label: t.nav.guides },
   ];
   return (
-    <header className="sticky top-0 z-50 top-bar print:hidden">
+    <header className="sticky top-0 z-50 band print:hidden">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-10 focus:rounded-md focus:bg-white focus:px-3 focus:py-2">
         {t.nav.skip}
       </a>
       <div className="container-x flex h-16 items-center gap-2 sm:gap-6">
-        <Link to="/" className="logo-link flex shrink-0 items-center text-ink">
+        <Link to="/" className="logo-link flex shrink-0 items-center">
           <Logo />
         </Link>
         <nav aria-label={t.nav.menu} className="hidden items-center gap-1 md:flex">
@@ -27,17 +27,17 @@ export default function Navbar({ back }: { back?: { from: string } }) {
               key={l.to}
               to={l.to}
               end={l.end}
-              className={({ isActive }) => `rounded-full px-3.5 py-2 text-[0.9375rem] font-medium transition-colors ${isActive ? 'nav-on bg-[rgb(20_37_43/0.07)] text-ink' : 'text-slate-600 hover:text-ink'}`}
+              className={({ isActive }) => `rounded-full px-3.5 py-2 text-[0.9375rem] font-medium transition-colors ${isActive ? 'bg-[#fff]/15 text-[#fff] ring-1 ring-[#fff]' : 'text-[#fff]/90 hover:bg-[#fff]/10 hover:text-[#fff]'}`}
             >
               {l.label}
             </NavLink>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
-          <Link to="/login" state={back} className="hidden rounded-lg px-3 py-2 text-[0.9375rem] font-semibold text-slate-700 transition-colors hover:text-brand-700 sm:block">
+          <Link to="/login" state={back} className="hidden rounded-lg px-3 py-2 text-[0.9375rem] font-semibold transition-colors hover:bg-[#fff]/10 sm:block">
             {t.nav.login}
           </Link>
-          <Link to="/register" state={back} className="btn-primary min-h-10! px-4! py-1.5! text-[0.9375rem]">
+          <Link to="/register" state={back} className="btn-band">
             {t.nav.cta}
           </Link>
           <SiteMenu label={t.nav.menu} button={<Menu className="h-6 w-6" aria-hidden="true" />}>

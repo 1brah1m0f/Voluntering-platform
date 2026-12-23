@@ -184,8 +184,9 @@ The canonical URL and `og:url`/`og:image` in `index.html` point to `https://www.
 - **Openly logo:** `Logo` in `src/components/Icons.tsx`; files in `public/brand/`, app icons in `public/icons/`.
 - **Program logos:** `public/logos/` and `src/lib/programs.ts`
 - **All copy (AZ + EN):** `src/i18n.ts`.
-- **Colors:** `src/styles/theme.css`. Colour has a job: `brand` (teal) = what can be pressed or is selected,
-  `coral` (red) = a deadline of 3 days or less, amber = a deadline this week, green = costs covered.
+- **Colors:** `src/styles/theme.css`, after Booking.com: navy band, bright blue (`brand`) = what can be pressed or is
+  selected, yellow = search. `coral` (red) = a deadline of 3 days or less, amber = a deadline this week, green = costs covered.
+  Hues of programme kinds and topics: `src/lib/kinds.ts`.
 - **Font:** Onest, bundled from `@fontsource-variable/onest` (all Azerbaijani letters; nothing loads from Google).
 - **Opportunity lists:** every list uses `src/app/OpportunityRow.tsx`, so a change there applies everywhere.
 

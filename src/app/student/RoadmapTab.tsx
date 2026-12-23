@@ -57,7 +57,7 @@ export function RoadmapTab({ auto, done, savedCount, goTab }: { auto: Record<str
                 <span className="flex items-start gap-1.5 sm:items-center sm:gap-2">
                   <span
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ${
-                      complete ? 'bg-brand-700 text-white' : i === current ? 'bg-sun text-[#14252b]' : shown === i ? 'bg-brand-800 text-white' : 'bg-paper text-slate-600'
+                      complete ? 'bg-brand-700 text-white' : i === current ? 'bg-sun text-[#1a1a1a]' : shown === i ? 'bg-brand-800 text-white' : 'bg-paper text-slate-600'
                     }`}
                   >
                     {complete ? <Check className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" /> : i + 1}
