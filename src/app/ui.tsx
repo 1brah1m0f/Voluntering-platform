@@ -55,7 +55,7 @@ export function Chip({ on, onClick, children, title }: { on: boolean; onClick: (
       onClick={onClick}
       title={title}
       className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-[0.9375rem] font-medium transition duration-150 ease-openly active:scale-[0.97] ${
-        on ? 'bg-brand-700 text-white' : 'bg-white text-slate-700 shadow-card hover:text-ink'
+        on ? 'bg-brand-600 text-white' : 'bg-white text-slate-700 shadow-card hover:text-ink'
       }`}
     >
       {on && <Check className="h-3.5 w-3.5" aria-hidden="true" />}

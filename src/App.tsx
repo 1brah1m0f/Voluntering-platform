@@ -28,7 +28,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="app-surface landing-wash">
+    <div className="app-surface">
       <Navbar />
       <main id="main">
         <Hero />

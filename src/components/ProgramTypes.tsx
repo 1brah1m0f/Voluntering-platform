@@ -29,7 +29,7 @@ export default function ProgramTypes() {
             <article
               key={item.title}
               style={{ ...hueStyle(color), top: `calc(5.5rem + ${i * 1.25}rem)` }}
-              className="tint sticky rounded-3xl p-6 shadow-[0_-10px_30px_-18px_rgb(20_37_43/0.25)] motion-reduce:static sm:p-9 lg:min-h-80"
+              className="tint sticky rounded-3xl p-6 shadow-[0_-10px_30px_-18px_rgb(26_26_26/0.25)] motion-reduce:static sm:p-9 lg:min-h-80"
             >
               <div className="grid h-full gap-6 sm:grid-cols-[1fr_15rem] sm:gap-10">
                 <div className="flex flex-col items-start">

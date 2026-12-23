@@ -18,17 +18,19 @@ function AuthLayout({ title, sub, children }: { title: string; sub: string; chil
   const { t } = useLang();
   const { tx } = useAppText();
   return (
-    <div className="app-surface flex min-h-screen flex-col [--wash-h:36rem]">
-      <header className="container-x flex h-16 items-center justify-between">
-        <Link to="/" className="logo-link flex shrink-0 items-center text-ink">
-          <Logo />
-        </Link>
-        <SiteMenu label={t.nav.menu} button={<Menu className="h-6 w-6" aria-hidden="true" />}>
-          <Link to="/app" className={`${menuItemClass} mb-2`}>
-            {t.nav.opportunities}
+    <div className="app-surface flex min-h-screen flex-col">
+      <header className="band">
+        <div className="container-x flex h-16 items-center justify-between">
+          <Link to="/" className="logo-link flex shrink-0 items-center">
+            <Logo />
           </Link>
-          <DisplaySettings />
-        </SiteMenu>
+          <SiteMenu label={t.nav.menu} button={<Menu className="h-6 w-6" aria-hidden="true" />}>
+            <Link to="/app" className={`${menuItemClass} mb-2`}>
+              {t.nav.opportunities}
+            </Link>
+            <DisplaySettings />
+          </SiteMenu>
+        </div>
       </header>
       <main className="mx-auto w-full max-w-md flex-1 px-4 pb-12 pt-6 sm:pt-14">
         <h1 className="page-title">{title}</h1>

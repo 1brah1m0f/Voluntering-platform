@@ -19,21 +19,32 @@ export default function Hero() {
   };
   const words = t.hero.title.split(' ');
   return (
-    <section className="container-x pb-10 pt-14 text-center sm:pb-14 sm:pt-24">
-      <h1 key={lang} aria-label={t.hero.title} className="mx-auto max-w-4xl text-balance text-[2.5rem] font-bold leading-[1.08] tracking-[-0.035em] sm:text-[4.5rem]">
-        {words.map((w, i) => (
-          <span key={i} aria-hidden="true">
-            <span className="-mb-[0.18em] inline-block overflow-hidden pb-[0.18em] align-bottom">
-              <span className="inline-block" style={{ animation: `word-up 0.7s var(--ease-openly) ${i * 55}ms both` }}>
-                {w}
+    <section className="pb-10 text-center sm:pb-12">
+      <div className="band">
+        <div className="container-x pb-20 pt-12 sm:pb-24 sm:pt-20">
+          <h1
+            key={lang}
+            aria-label={t.hero.title}
+            className="mx-auto max-w-4xl text-balance text-[2.5rem] font-bold leading-[1.08] text-[#fff] tracking-[-0.035em] sm:text-[4.5rem]"
+          >
+            {words.map((w, i) => (
+              <span key={i} aria-hidden="true">
+                <span className="-mb-[0.18em] inline-block overflow-hidden pb-[0.18em] align-bottom">
+                  <span className="inline-block" style={{ animation: `word-up 0.7s var(--ease-openly) ${i * 55}ms both` }}>
+                    {w}
+                  </span>
+                </span>{' '}
               </span>
-            </span>{' '}
-          </span>
-        ))}
-      </h1>
-      <div style={{ animation: `rise 0.6s var(--ease-openly) ${words.length * 55 + 60}ms both` }}>
-        <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate-600 sm:text-xl">{t.hero.subtitle}</p>
-        <form onSubmit={submit} role="search" className="mx-auto mt-8 flex max-w-xl items-center gap-2 rounded-full bg-white p-1.5 pl-5 shadow-soft transition-shadow focus-within:shadow-[0_0_0_2px_var(--color-brand-500),0_16px_40px_-12px_rgb(20_37_43/0.22)]">
+            ))}
+          </h1>
+          <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-[#fff]/90 sm:text-xl" style={{ animation: `rise 0.6s var(--ease-openly) ${words.length * 55}ms both` }}>
+            {t.hero.subtitle}
+          </p>
+        </div>
+      </div>
+      {/* The search sits on the edge of the band. */}
+      <div className="container-x -mt-9" style={{ animation: `rise 0.6s var(--ease-openly) ${words.length * 55 + 80}ms both` }}>
+        <form onSubmit={submit} role="search" className="mx-auto flex max-w-2xl items-center gap-2 rounded-full border-4 border-sun bg-white p-1 pl-5 shadow-soft">
           <Search className="h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />
           <input
             type="search"
@@ -52,7 +63,11 @@ export default function Hero() {
             const { color, Icon } = KIND_LOOK[QUICK[i]];
             return (
               <li key={label}>
-                <Link to={`/app?kind=${QUICK[i]}`} style={hueStyle(color)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/70 px-4 font-medium text-ink transition duration-150 ease-openly hover:bg-white active:scale-[0.97]">
+                <Link
+                  to={`/app?kind=${QUICK[i]}`}
+                  style={hueStyle(color)}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 font-medium text-ink shadow-card transition duration-150 ease-openly hover:shadow-lift active:scale-[0.97]"
+                >
                   <Icon className="hue h-5 w-5" aria-hidden="true" />
                   {label}
                 </Link>

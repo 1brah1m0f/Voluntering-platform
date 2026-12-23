@@ -37,11 +37,11 @@ export function SiteMenu({ label, button, children, className = '' }: { label: s
         aria-label={label}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg text-slate-700 transition-colors hover:bg-slate-100"
+        className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg text-[#fff] transition-colors hover:bg-[#fff]/10"
       >
         {button}
       </button>
-      {open && <div className="absolute right-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-line bg-white p-2 shadow-soft">{children}</div>}
+      {open && <div className="absolute right-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] text-ink rounded-2xl border border-line bg-white p-2 shadow-soft">{children}</div>}
     </div>
   );
 }
@@ -54,7 +54,7 @@ export function DisplaySettings() {
   const { theme, toggleTheme } = useTheme();
   const row = 'flex items-center justify-between gap-3 px-3 py-1.5';
   const group = 'flex rounded-lg border border-line p-0.5';
-  const item = (on: boolean) => `min-h-9 rounded-md px-3 text-sm font-semibold transition-colors ${on ? 'bg-brand-700 text-white' : 'text-slate-600 hover:text-brand-700'}`;
+  const item = (on: boolean) => `min-h-9 rounded-md px-3 text-sm font-semibold transition-colors ${on ? 'bg-brand-600 text-white' : 'text-slate-600 hover:text-brand-700'}`;
   return (
     <div className="border-t border-line pt-2">
       <div className={row}>

@@ -26,27 +26,18 @@
 }
 
 @utility app-surface {
-  background:
-    var(--wash) 0 0 / 100% var(--wash-h, 26rem) no-repeat,
-    var(--page, var(--surface-muted));
+  background: var(--page, var(--surface-muted));
 }
 
-/* The landing page's morning light reaches further down. */
-@utility landing-wash {
-  --wash-h: 58rem;
+/* The navy band: the bar on every page and the top of the landing page. */
+@utility band {
+  background-color: var(--band);
+  color: #fff;
 }
 
-/* The bar at the top: clear over the morning light, solid once content passes under it. */
-@utility top-bar {
-  --bar: color-mix(in oklab, var(--surface-muted) 82%, transparent);
-  background-color: var(--bar);
-  backdrop-filter: blur(16px);
-  @supports (animation-timeline: scroll()) {
-    background-color: transparent;
-    animation: bar-fill linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0 90px;
-  }
+/* The main action on the band. */
+@utility btn-band {
+  @apply inline-flex min-h-10 items-center justify-center rounded-full bg-[#fff] px-4 py-1.5 text-[0.9375rem] font-semibold text-[#0057b8] transition duration-150 ease-openly hover:bg-[#ebf3ff] active:scale-[0.97];
 }
 
 /* A white card on the page. */
@@ -67,7 +58,7 @@
 }
 
 @utility btn-primary {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#14252b] px-5 py-2.5 text-center font-semibold text-white transition duration-150 ease-openly hover:bg-[#2a3f47] active:scale-[0.97] disabled:cursor-not-allowed;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-center font-semibold text-white transition duration-150 ease-openly hover:bg-brand-700 active:scale-[0.97] disabled:cursor-not-allowed;
   /* Disabled: neutral grey, so it reads as "not available". */
   &:disabled {
     @apply bg-slate-200 text-slate-500;
@@ -75,7 +66,7 @@
 }
 
 @utility btn-secondary {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-center font-semibold text-ink shadow-[0_0_0_1px_rgb(20_37_43/0.1)] transition duration-150 ease-openly hover:bg-slate-100 active:scale-[0.97];
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-center font-semibold text-ink shadow-[0_0_0_1px_rgb(26_26_26/0.12)] transition duration-150 ease-openly hover:bg-slate-100 active:scale-[0.97];
 }
 
 @utility field-surface {
@@ -142,9 +133,6 @@
 @keyframes word-up {
   from { transform: translateY(105%); }
   to { transform: none; }
-}
-@keyframes bar-fill {
-  to { background-color: var(--bar); }
 }
 @keyframes pop {
   0% { transform: scale(0.8); }

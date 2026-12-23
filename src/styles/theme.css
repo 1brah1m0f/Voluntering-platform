@@ -20,51 +20,56 @@
   --text-sm: 0.9375rem;
   --text-sm--line-height: 1.4rem;
 
-  /* Light neutral page, white cards, ink buttons. Colour comes from the content:
-     each kind of programme has its own hue (src/lib/kinds.ts), and
-     coral = a deadline that is very close, amber = this week, brand = links and selection. */
-  --color-paper: #f7f9f9;
-  --color-ink: #14252b;
-  --color-line: #e7eced;
+  /* Blue and yellow, after Booking.com: navy band at the top, bright blue for what can be
+     pressed or is selected, yellow for the search and the logo's door. Neutral greys, white cards.
+     Red = a deadline that is very close, amber = this week, green = costs covered.
+     Each kind of programme has its own hue (src/lib/kinds.ts). */
+  --color-paper: #f5f5f5;
+  --color-ink: #1a1a1a;
+  --color-line: #e7e7e7;
 
-  --color-slate-400: #74838c;
-  --color-slate-500: #55656e;
-  --color-slate-600: #43535c;
-  --color-slate-700: #31424a;
-  --color-slate-800: #203138;
-  --color-slate-900: #14252b;
+  --color-slate-50: #fafafa;
+  --color-slate-100: #f2f2f2;
+  --color-slate-200: #e7e7e7;
+  --color-slate-300: #cecece;
+  --color-slate-400: #868686;
+  --color-slate-500: #6b6b6b;
+  --color-slate-600: #595959;
+  --color-slate-700: #474747;
+  --color-slate-800: #2b2b2b;
+  --color-slate-900: #1a1a1a;
 
-  --color-brand-50: #e6f5f5;
-  --color-brand-100: #cdeaeb;
-  --color-brand-200: #a0d6d9;
-  --color-brand-300: #68bbc0;
-  --color-brand-400: #2f9ea6;
-  --color-brand-500: #13868f;
-  --color-brand-600: #0d757e;
-  --color-brand-700: #0b656d;
-  --color-brand-800: #0a5259;
-  --color-brand-900: #0a4148;
-  --color-brand-950: #07282d;
+  --color-brand-50: #ebf3ff;
+  --color-brand-100: #d6e6ff;
+  --color-brand-200: #adcdff;
+  --color-brand-300: #75abf5;
+  --color-brand-400: #3d8bf0;
+  --color-brand-500: #1a79ea;
+  --color-brand-600: #006ce4;
+  --color-brand-700: #0057b8;
+  --color-brand-800: #004a9f;
+  --color-brand-900: #003b95;
+  --color-brand-950: #00224f;
 
-  --color-coral-50: #fff0ed;
-  --color-coral-100: #ffe0da;
-  --color-coral-200: #ffc4b9;
-  --color-coral-300: #ff9c8b;
-  --color-coral-400: #f97461;
-  --color-coral-500: #ea5540;
-  --color-coral-600: #d43f2a;
-  --color-coral-700: #b8321f;
-  --color-coral-800: #96281a;
-  --color-coral-900: #782317;
+  --color-coral-50: #fff0f0;
+  --color-coral-100: #ffe0e0;
+  --color-coral-200: #ffc2c2;
+  --color-coral-300: #ff9696;
+  --color-coral-400: #f55b5f;
+  --color-coral-500: #e21b22;
+  --color-coral-600: #d4111e;
+  --color-coral-700: #a30000;
+  --color-coral-800: #840004;
+  --color-coral-900: #6b0004;
 
   /* Sun yellow from the logo. */
-  --color-sun: #ffc83d;
+  --color-sun: #ffb700;
 
   /* Cards sit on the page by light, not by outlines. */
   --shadow-xs: 0 0 #0000;
-  --shadow-card: 0 0 0 1px rgb(20 37 43 / 0.04), 0 1px 4px rgb(20 37 43 / 0.05);
-  --shadow-lift: 0 0 0 1px rgb(20 37 43 / 0.05), 0 12px 28px -12px rgb(20 37 43 / 0.2);
-  --shadow-soft: 0 0 0 1px rgb(20 37 43 / 0.05), 0 16px 40px -12px rgb(20 37 43 / 0.22);
+  --shadow-card: 0 0 0 1px rgb(26 26 26 / 0.04), 0 1px 4px rgb(26 26 26 / 0.05);
+  --shadow-lift: 0 0 0 1px rgb(26 26 26 / 0.05), 0 12px 28px -12px rgb(26 26 26 / 0.2);
+  --shadow-soft: 0 0 0 1px rgb(26 26 26 / 0.05), 0 16px 40px -12px rgb(26 26 26 / 0.22);
 }
 
 /* Semantic surfaces keep the brand colours independent from the page theme.
@@ -73,36 +78,36 @@
   :root {
     --surface-base: #ffffff;
     --surface-card: #ffffff;
-    --surface-muted: #f7f9f9;
-    --surface-raised: #f7f9f9;
-    --text-primary: #14252b;
-    --text-secondary: #31424a;
-    --text-muted: #55656e;
-    --border-subtle: #e7eced;
-    --accent-teal: #0b656d;
-    --accent-coral: #b8321f;
-    /* Morning light at the top of every page. */
-    --wash: linear-gradient(180deg, #d3e9f5 0%, #e2f1ee 32%, #fbf3e0 66%, rgb(247 249 249 / 0) 100%);
-    --sea: #e4f1f6;
+    --surface-muted: #f5f5f5;
+    --surface-raised: #f5f5f5;
+    --text-primary: #1a1a1a;
+    --text-secondary: #474747;
+    --text-muted: #6b6b6b;
+    --border-subtle: #e7e7e7;
+    --accent-teal: #0057b8;
+    --accent-coral: #a30000;
+    /* The band at the top: white text on it in both themes. */
+    --band: #003b95;
+    --sea: #d7e8fd;
     --land: #ffffff;
   }
 
   @media screen {
     :root[data-theme='dark'] {
-      --surface-base: #0b1720;
-      --surface-card: #13262f;
-      --surface-muted: #10212a;
-      --surface-raised: #1b303a;
-      --text-primary: #edf5f5;
-      --text-secondary: #c5d4da;
-      --text-muted: #99adb8;
-      --border-subtle: #2b414c;
-      --accent-teal: #79d6d8;
+      --surface-base: #0b1320;
+      --surface-card: #131e2f;
+      --surface-muted: #101a2a;
+      --surface-raised: #1b273a;
+      --text-primary: #edf0f5;
+      --text-secondary: #c5cdda;
+      --text-muted: #99a5b8;
+      --border-subtle: #2b384c;
+      --accent-teal: #799fd8;
       --accent-coral: #ffac97;
-      --wash: linear-gradient(180deg, #123243 0%, #10282f 45%, rgb(11 23 32 / 0) 100%);
+      --band: #0a2656;
       --page: var(--surface-base);
-      --sea: #0f2029;
-      --land: #21363f;
+      --sea: #0f1929;
+      --land: #212d3f;
 
       --color-paper: var(--surface-muted);
       --color-ink: var(--text-primary);
