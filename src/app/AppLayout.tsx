@@ -1,9 +1,10 @@
 import { type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { UsersRound, Code2, Bookmark, Compass, BookOpen, CalendarDays, GraduationCap, House, ListChecks, LogOut, Map as MapIcon, Search, Shield, Sparkles, UserRound, type LucideIcon } from 'lucide-react';
+import { BookOpen, Bookmark, Code2, Compass, FileText, GraduationCap, House, ListChecks, LogOut, PenLine, Search, Settings, Shield, UserRound, UsersRound, type LucideIcon } from 'lucide-react';
 import { BRAND } from '../config';
 import { Logo } from '../components/Icons';
-import ThemeToggle from '../components/ThemeToggle';
+import Navbar from '../components/Navbar';
+import { DisplaySettings, SiteMenu, menuItemClass } from '../components/SiteMenu';
 import { useLang } from '../i18n';
 import { backend } from './backend';
 import { useAuth } from './AuthContext';
@@ -52,7 +53,7 @@ export function RequireStudentAuth() {
 /** Shell of the student section (/student, /student/profile): a top bar with the account menu. */
 export function StudentLayout() {
   const { tx } = useAppText();
-  const { lang, setLang } = useLang();
+  const { lang } = useLang();
   const { profile } = useAuth();
   const navigate = useNavigate();
   const logout = async () => {
@@ -61,54 +62,49 @@ export function StudentLayout() {
   };
   return (
     <div className="app-surface min-h-screen">
-      {backend.mode === 'demo' && <p className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs text-amber-800">{tx.demoBanner}</p>}
-      <main className="mx-auto w-full max-w-7xl px-3.5 py-4 sm:px-6 sm:py-6 lg:px-10 lg:py-12">
-        <div className="mb-4 flex items-center justify-between gap-2 rounded-2xl border border-line bg-white px-3 py-2.5 shadow-xs sm:mb-5 sm:gap-3 sm:px-5 sm:py-3">
-          <Link to="/student" className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-ink">
-            <Logo className="h-7 w-7" />
-            {BRAND} <span className="hidden text-sm font-bold text-brand-700 sm:inline">Student</span>
+      {backend.mode === 'demo' && <p className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">{tx.demoBanner}</p>}
+      <header className="sticky top-0 z-40 border-b border-line bg-white print:hidden">
+        <div className="container-x flex h-16 items-center gap-2">
+          <Link to="/student" className="flex items-center gap-2 text-xl font-bold tracking-tight text-ink">
+            <Logo className="h-8 w-8" />
+            {BRAND}
           </Link>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <Link to="/student/community" className="rounded-full px-2 py-2 text-sm font-semibold text-brand-700">{communityText[lang].title}</Link>
-            <ThemeToggle />
-            {/* Admins also use the regular app; students only have this section. */}
-            {profile?.is_admin && (
-              <Link to="/app/home" className="hidden rounded-full px-3 py-2 text-sm font-bold text-slate-600 transition hover:bg-paper hover:text-ink sm:inline-flex">
-                {tx.nav.admin}
-              </Link>
-            )}
-            <button
-              type="button"
-              onClick={() => setLang(lang === 'az' ? 'en' : 'az')}
-              className="rounded-full border border-slate-200 px-2.5 py-1 text-xs font-bold uppercase text-slate-700"
-            >
-              {lang === 'az' ? 'en' : 'az'}
-            </button>
-            <NavLink
-              to="/student/profile"
-              title={tx.nav.profile}
-              className={({ isActive }) =>
-                `flex items-center gap-2 rounded-full py-1 pl-1 pr-1 text-sm font-bold transition sm:pr-3 ${isActive ? 'bg-brand-50 text-brand-900' : 'text-slate-600 hover:bg-paper hover:text-ink'}`
-              }
-            >
-              <Avatar profile={profile} className="h-8 w-8 text-[11px]" />
-              <span className="hidden sm:inline">{tx.nav.profile}</span>
-            </NavLink>
-            <button
-              type="button"
-              onClick={logout}
-              title={tx.nav.logout}
-              aria-label={tx.nav.logout}
-              className="inline-flex items-center gap-2 rounded-full p-2 text-sm font-bold text-slate-600 transition hover:bg-rose-50 hover:text-rose-700 sm:px-3"
-            >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">{tx.nav.logout}</span>
-            </button>
+          <nav aria-label="App" className="ml-2 hidden items-center gap-1 sm:flex">
+            <TopLink to="/student" end label={tx.student.hubTitle} />
+            <TopLink to="/student/community" label={communityText[lang].title} />
+          </nav>
+          <div className="ml-auto">
+            <SiteMenu label={tx.account.menu} button={<Avatar profile={profile} />}>
+              <ul className="pb-2">
+                <li><Link to="/student/profile" className={menuItemClass}><UserRound className="h-5 w-5 text-slate-500" aria-hidden="true" />{tx.nav.profile}</Link></li>
+                <li className="sm:hidden"><Link to="/student/community" className={menuItemClass}><UsersRound className="h-5 w-5 text-slate-500" aria-hidden="true" />{communityText[lang].title}</Link></li>
+                {/* Admins also use the regular app; students only have this section. */}
+                {profile?.is_admin && <li><Link to="/app/home" className={menuItemClass}><Shield className="h-5 w-5 text-slate-500" aria-hidden="true" />{tx.nav.admin}</Link></li>}
+              </ul>
+              <DisplaySettings />
+              <button type="button" onClick={logout} className={`${menuItemClass} mt-2`}><LogOut className="h-5 w-5 text-slate-500" aria-hidden="true" />{tx.nav.logout}</button>
+            </SiteMenu>
           </div>
         </div>
+      </header>
+      <main className="container-x py-5 sm:py-8">
         <Outlet />
       </main>
     </div>
+  );
+}
+
+function TopLink({ to, end = false, label, active }: { to: string; end?: boolean; label: string; active?: boolean }) {
+  return (
+    <NavLink
+      to={to}
+      end={end}
+      className={({ isActive }) =>
+        `flex h-16 items-center border-b-2 px-3 text-[0.9375rem] font-medium transition-colors ${(active ?? isActive) ? 'border-brand-700 text-brand-700' : 'border-transparent text-slate-700 hover:text-brand-700'}`
+      }
+    >
+      {label}
+    </NavLink>
   );
 }
 
@@ -118,10 +114,13 @@ export function OldDetailRedirect() {
   return <Navigate to={`/o/${id}`} replace />;
 }
 
-/** App shell. Guests (on the public list and opportunity pages) get sign-in buttons instead of the account menu. */
+/**
+ * App shell: one top bar on every screen, plus a tab bar on phones for members.
+ * Guests keep the landing page's bar, so moving between the two doesn't feel like another site.
+ */
 export default function AppLayout() {
   const { tx } = useAppText();
-  const { lang, setLang } = useLang();
+  const { lang } = useLang();
   const { loading, userId, profile } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -132,61 +131,7 @@ export default function AppLayout() {
   const discovery = profile?.is_admin ? profile.prefs?.discovery_mode : undefined;
   const hackOnly = discovery === 'hackathons';
   const ht = hackathonText[lang];
-
-  type NavItem = { to: string; end: boolean; label: string; Icon: LucideIcon; also?: string; badge?: string };
-  const volunteeringNav: NavItem[] = [
-    // The dashboard is a page of its own; /app is the search.
-    ...(guest ? [] : [{ to: '/app/home', end: false, label: tx.nav.home, Icon: House }]),
-    { to: '/app', end: true, label: tx.nav.opportunities, Icon: Search },
-    { to: '/app/map', end: false, label: tx.nav.map, Icon: MapIcon },
-    { to: '/app/calendar', end: false, label: tx.nav.calendar, Icon: CalendarDays },
-    // Programme pages belong to the guides section.
-    { to: '/guides', end: false, label: tx.nav.guides, Icon: BookOpen, also: '/programs/' },
-  ];
-  const explore: NavItem[] = hackOnly ? [
-    { to: '/app/hackathons', end: false, label: ht.title, Icon: Code2 },
-  ] : [
-    ...volunteeringNav,
-    ...(profile?.is_admin && discovery === 'both' ? [{ to: '/app/hackathons', end: false, label: ht.title, Icon: Code2 }] : []),
-  ];
-  const mine: NavItem[] = guest
-    ? []
-    : [
-        ...(hackOnly ? [{ to: '/app/hackathons?saved=1', end: false, label: ht.savedOnly, Icon: Bookmark }] : [{ to: '/app/tracker', end: false, label: tx.nav.tracker, Icon: ListChecks }]),
-        // The AI tools live on each opportunity page; this is their visible home.
-        ...(hackOnly ? [] : [{ to: '/app/ai', end: false, label: tx.nav.ai, Icon: Sparkles, badge: '10/24h' }]),
-        { to: '/app/community', end: false, label: communityText[lang].title, Icon: UsersRound },
-        { to: '/app/profile', end: false, label: tx.nav.profile, Icon: UserRound },
-        // Opportunities and Users live under one Admin entry (tabs inside).
-        ...(profile?.is_admin
-          ? [
-              { to: '/admin', end: false, label: tx.nav.admin, Icon: Shield },
-              // Admins can open the student section too (students never see this app).
-              { to: '/student', end: false, label: tx.nav.student, Icon: GraduationCap },
-            ]
-          : []),
-      ];
-  const groups = [
-    { label: tx.navGroups.explore, items: explore },
-    { label: tx.navGroups.mine, items: mine },
-  ].filter((g) => g.items.length);
-  // Phones (max 5 tabs): guests get the explore tabs; members their daily pages.
-  // Guides are linked from the dashboard; admin pages are for desktop.
-  const pick = (...paths: string[]) => paths.flatMap((p) => [...explore, ...mine].filter((i) => i.to === p));
-  const links = guest ? explore.filter((i) => i.to !== '/app/calendar') : hackOnly ? pick('/app/hackathons', '/app/hackathons?saved=1', '/app/profile', '/admin') : discovery === 'both' ? pick('/app/home', '/app', '/app/hackathons', '/app/tracker', '/app/profile') : pick('/app/home', '/app', '/app/community', '/app/tracker', '/app/profile');
-  const activeFor = (item: NavItem, isActive: boolean) => {
-    if (item.to.startsWith('/app/hackathons')) {
-      const savedTab = item.to.includes('?saved=1');
-      const savedView = new URLSearchParams(location.search).get('saved') === '1';
-      return location.pathname.startsWith('/app/hackathons') && savedTab === savedView;
-    }
-    return isActive || (!!item.also && location.pathname.startsWith(item.also));
-  };
-
-  const logout = async () => {
-    await backend.signOut();
-    navigate('/login', { replace: true });
-  };
+  const community = communityText[lang].title;
 
   if (loading) return <Spinner />;
   // Student accounts don't see the regular app, its public pages included.
@@ -196,152 +141,117 @@ export default function AppLayout() {
     if (hackOnly) return <Navigate to="/app/hackathons" replace />;
   }
 
+  type NavItem = { to: string; end?: boolean; label: string; Icon: LucideIcon; active?: boolean };
+  const path = location.pathname;
+  const savedHackathons = new URLSearchParams(location.search).get('saved') === '1';
+  const hackathons: NavItem = { to: '/app/hackathons', label: ht.title, Icon: Code2, active: path.startsWith('/app/hackathons') && !savedHackathons };
+  const home: NavItem = { to: '/app/home', label: tx.nav.home, Icon: House };
+  // The list, map and calendar are views of one page; an opportunity belongs to it too.
+  const browse: NavItem = { to: '/app', end: true, label: tx.nav.opportunities, Icon: Search, active: ['/app', '/app/map', '/app/calendar'].includes(path) || path.startsWith('/o/') };
+  const tracker: NavItem = { to: '/app/tracker', label: tx.nav.tracker, Icon: ListChecks };
+  const guides: NavItem = { to: '/guides', label: tx.nav.guides, Icon: BookOpen, active: path.startsWith('/guides') || path.startsWith('/programs/') };
+  const main: NavItem[] = hackOnly
+    ? [hackathons, { to: '/app/hackathons?saved=1', label: ht.savedOnly, Icon: Bookmark, active: path.startsWith('/app/hackathons') && savedHackathons }]
+    : [home, browse, ...(discovery === 'both' ? [hackathons] : []), tracker, guides];
+  // Phones: the pages used every time. The rest is in the account menu.
+  const tabs: NavItem[] = [...main, { to: '/app/profile', label: tx.nav.profile, Icon: UserRound }].slice(-5);
+  const onboarding = path === '/app/welcome';
+  const showTabs = !guest && !onboarding;
+
+  const logout = async () => {
+    await backend.signOut();
+    navigate('/login', { replace: true });
+  };
+
+  const account: { to: string; label: string; Icon: LucideIcon; phoneOnly?: boolean }[] = [
+    { to: '/app/profile', label: tx.nav.profile, Icon: UserRound },
+    { to: '/app/cv', label: tx.account.cv, Icon: FileText },
+    ...(hackOnly ? [] : [{ to: '/app/ai', label: tx.nav.ai, Icon: PenLine }]),
+    { to: '/app/community', label: community, Icon: UsersRound, phoneOnly: !hackOnly },
+    { to: '/app/profile?tab=settings', label: tx.account.settings, Icon: Settings },
+    ...(profile?.is_admin
+      ? [
+          { to: '/admin', label: tx.nav.admin, Icon: Shield },
+          { to: '/student', label: tx.nav.student, Icon: GraduationCap },
+          { to: '/app/discover', label: `${discovery === 'hackathons' ? ht.hackathons : discovery === 'both' ? ht.both : ht.volunteering} (${ht.change})`, Icon: Compass },
+        ]
+      : []),
+  ];
+
   return (
     <DataProvider>
-      <div className="app-surface min-h-screen lg:flex">
-        {/* desktop sidebar */}
-        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line bg-white p-5 lg:flex print:hidden!">
-          {/* Signed-in users never go back to the landing page from the logo. */}
-          <Link to={guest ? '/' : homeFor(profile)} className="flex shrink-0 items-center gap-2 font-display text-[1.375rem] font-extrabold tracking-tight text-ink">
-            <Logo className="h-8 w-8" />
-            {BRAND}
-          </Link>
-          <nav className="mt-8 min-h-0 space-y-6 overflow-y-auto pb-4" aria-label="App">
-            {groups.map((g) => (
-              <div key={g.label}>
-                <p className="mb-2 px-3 text-xs font-bold uppercase tracking-wider text-slate-500">{g.label}</p>
-                <div className="space-y-1">
-                  {g.items.map((item) => (
-                    <NavLink
-                      key={item.to}
-                      to={item.to}
-                      end={item.end}
-                      className={({ isActive }) =>
-                        `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
-                          activeFor(item, isActive) ? 'bg-brand-50 text-brand-900' : 'text-slate-600 hover:bg-paper hover:text-ink'
-                        }`
-                      }
-                    >
-                      <item.Icon className="h-4 w-4" aria-hidden="true" />
-                      {item.label}
-                      {item.badge && <span className="ml-auto rounded-full bg-coral-50 px-2 py-0.5 text-xs font-bold text-coral-800">{item.badge}</span>}
-                    </NavLink>
+      <div className={`app-surface flex min-h-screen flex-col ${showTabs ? '[--tabbar:4rem] md:[--tabbar:0px]' : '[--tabbar:0px]'}`}>
+        {guest ? (
+          <Navbar back={back} />
+        ) : (
+          <header className="sticky top-0 z-40 border-b border-line bg-white print:hidden">
+            <div className="container-x flex h-16 items-center gap-2">
+              {/* Signed-in users never go back to the landing page from the logo. */}
+              <Link to={homeFor(profile)} className="flex shrink-0 items-center gap-2 text-xl font-bold tracking-tight text-ink">
+                <Logo className="h-8 w-8" />
+                {BRAND}
+              </Link>
+              {!onboarding && (
+                <nav aria-label="App" className="ml-3 hidden items-center md:flex">
+                  {main.map((item) => (
+                    <TopLink key={item.to} to={item.to} end={item.end} label={item.label} active={item.active} />
                   ))}
-                </div>
-              </div>
-            ))}
-          </nav>
-          <div className="mt-auto shrink-0 space-y-3">
-            <ThemeToggle showLabel />
-            <div className="flex rounded-full border border-line p-0.5 text-xs font-bold">
-              {(['az', 'en'] as const).map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  onClick={() => setLang(l)}
-                  aria-pressed={lang === l}
-                  className={`flex-1 rounded-full px-2.5 py-1 uppercase transition ${lang === l ? 'bg-brand-900 text-white' : 'text-slate-600'}`}
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
-            {guest ? (
-              <div className="space-y-2 rounded-2xl bg-paper p-3">
-                <p className="text-sm text-slate-600">{tx.guest.sidebar}</p>
-                <Link to="/register" state={back} className="btn-primary w-full py-2! text-sm">
-                  {tx.guest.signUp}
-                </Link>
-                <Link to="/login" state={back} className="btn-secondary w-full py-2! text-sm">
-                  {tx.guest.logIn}
-                </Link>
-              </div>
-            ) : (
-              <div className="flex items-center gap-3 rounded-2xl bg-paper p-3">
-                <Avatar profile={profile} />
-                <Link to="/app/profile" className="min-w-0 flex-1 leading-tight">
-                  <span className="block truncate text-sm font-bold text-slate-900">{profile?.full_name || profile?.email}</span>
-                  <span className="block text-xs text-slate-500">
-                    {tx.profile.basic}
-                  </span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={logout}
-                  title={tx.nav.logout}
-                  aria-label={tx.nav.logout}
-                  className="rounded-lg p-1.5 text-slate-500 hover:bg-white hover:text-rose-600"
-                >
-                  <LogOut className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-            )}
-          </div>
-        </aside>
-
-        <div className="min-w-0 flex-1 pb-20 lg:pb-0 print:pb-0">
-          {/* mobile top bar */}
-          <header className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-white/90 px-4 py-3 backdrop-blur-sm lg:hidden print:hidden">
-            <Link to={guest ? '/' : homeFor(profile)} className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-ink">
-              <Logo className="h-7 w-7" />
-              {BRAND}
-            </Link>
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <ThemeToggle />
-              {!guest && (
-                <Link to="/app/profile" aria-label={tx.nav.profile}>
-                  <Avatar profile={profile} className="h-8 w-8 text-[11px]" />
-                </Link>
+                  {!hackOnly && <TopLink to="/app/community" label={community} />}
+                </nav>
               )}
-              <button
-                type="button"
-                onClick={() => setLang(lang === 'az' ? 'en' : 'az')}
-                className="rounded-full border border-slate-200 px-2.5 py-1 text-xs font-bold uppercase text-slate-700"
-              >
-                {lang === 'az' ? 'en' : 'az'}
-              </button>
-              {/* Signed-in users log out from Profile → Settings; an icon here was easy to tap by mistake. */}
-              {guest && (
-                <Link to="/register" state={back} className="btn-primary px-3! py-1.5! text-sm">
-                  {tx.guest.signUp}
-                </Link>
-              )}
+              <div className="ml-auto">
+                <SiteMenu label={tx.account.menu} button={<Avatar profile={profile} />}>
+                  <p className="truncate px-3 pb-2 pt-1 text-sm text-slate-600">{profile?.full_name || profile?.email}</p>
+                  <ul className="border-t border-line py-2">
+                    {account.map(({ to, label, Icon, phoneOnly }) => (
+                      <li key={to} className={phoneOnly ? 'md:hidden' : ''}>
+                        <Link to={to} className={menuItemClass}>
+                          <Icon className="h-5 w-5 text-slate-500" aria-hidden="true" />
+                          {label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <DisplaySettings />
+                  <div className="mt-2 border-t border-line pt-2">
+                    <button type="button" onClick={logout} className={menuItemClass}>
+                      <LogOut className="h-5 w-5 text-slate-500" aria-hidden="true" />
+                      {tx.nav.logout}
+                    </button>
+                  </div>
+                </SiteMenu>
+              </div>
             </div>
           </header>
+        )}
 
-          {backend.mode === 'demo' && <p className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs text-amber-800 print:hidden">{tx.demoBanner}</p>}
+        {backend.mode === 'demo' && <p className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm text-amber-900 print:hidden">{tx.demoBanner}</p>}
 
-          <main className="mx-auto w-full max-w-6xl px-3.5 py-5 sm:px-6 sm:py-6 lg:px-10 lg:py-8 print:max-w-none print:p-0">
-            {profile?.is_admin && location.pathname !== '/app/discover' && <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3 text-xs">
-              <span className="inline-flex items-center gap-2 font-semibold text-brand-700"><Compass className="h-4 w-4" aria-hidden="true" />{discovery === 'hackathons' ? ht.hackathons : discovery === 'both' ? ht.both : ht.volunteering}</span>
-              <Link className="font-semibold text-slate-500 hover:text-brand-700" to="/app/discover">{ht.change} →</Link>
-            </div>}
-                <Outlet />
-          </main>
-        </div>
+        <main id="main" className="container-x flex-1 pb-[calc(var(--tabbar)+1.5rem)] pt-5 sm:pt-8 print:max-w-none print:p-0">
+          <Outlet />
+        </main>
 
-        {/* mobile bottom tabs */}
-        <nav
-          className="fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden print:hidden"
-          style={{ gridTemplateColumns: `repeat(${links.length}, minmax(0, 1fr))` }}
-          aria-label="App"
-        >
-          {links.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                `group flex min-w-0 flex-col items-center gap-0.5 py-2 text-xs font-semibold ${activeFor(item, isActive) ? 'active text-brand-900' : 'text-slate-500'}`
-              }
-            >
-              <span className="flex h-7 w-12 items-center justify-center rounded-full group-[.active]:bg-brand-50">
-                <item.Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="max-w-full truncate px-1">{item.label}</span>
-            </NavLink>
-          ))}
-        </nav>
+        {showTabs && (
+          <nav
+            className="fixed inset-x-0 bottom-0 z-40 grid h-[calc(4rem+env(safe-area-inset-bottom))] border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
+            style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
+            aria-label="App"
+          >
+            {tabs.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `flex min-w-0 flex-col items-center justify-center gap-1 border-t-2 text-[0.75rem] font-medium leading-none ${(item.active ?? isActive) ? 'border-brand-700 text-brand-700' : 'border-transparent text-slate-600'}`
+                }
+              >
+                <item.Icon className="h-[1.375rem] w-[1.375rem]" aria-hidden="true" />
+                <span className="max-w-full truncate px-0.5">{item.label}</span>
+              </NavLink>
+            ))}
+          </nav>
+        )}
       </div>
     </DataProvider>
   );

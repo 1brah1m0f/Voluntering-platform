@@ -74,7 +74,7 @@ export function ThemePicker({ onDone }: { onDone: () => void }) {
   const { save, busy } = useSavePrefs();
   const current = profile?.prefs?.theme ?? 'teal';
   return (
-    <div className="flex items-center gap-1.5 rounded-full bg-white/95 p-1.5 shadow-soft" role="radiogroup" aria-label={tx.profile.theme}>
+    <div className="flex items-center gap-1.5 rounded-full bg-white p-1.5 shadow-soft" role="radiogroup" aria-label={tx.profile.theme}>
       {THEME_IDS.map((t) => (
         <button
           key={t}
@@ -109,7 +109,7 @@ export function ThemeButton() {
         aria-expanded={open}
         title={tx.profile.theme}
         aria-label={tx.profile.theme}
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm transition hover:bg-white/35"
+        className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-white transition hover:bg-white/35"
       >
         {open ? <X className="h-4 w-4" aria-hidden="true" /> : <Palette className="h-4 w-4" aria-hidden="true" />}
       </button>
@@ -392,7 +392,7 @@ export function JourneyTab() {
   const sent = items.filter((i) => i.status !== 'saved').length;
   const acceptedCount = items.filter((i) => i.status === 'accepted').length;
   const decided = items.filter((i) => i.status === 'accepted' || i.status === 'rejected').length;
-  const stamps = ['border-coral-500 text-coral-700 -rotate-6', 'border-brand-600 text-brand-700 rotate-3', 'border-violet-500 text-violet-700 -rotate-2', 'border-amber-500 text-amber-700 rotate-6'];
+  const stamps = ['border-coral-500 text-coral-700 -rotate-6', 'border-brand-600 text-brand-700 rotate-3', 'border-brand-500 text-brand-700 -rotate-2', 'border-amber-500 text-amber-700 rotate-6'];
 
   return (
     <div className="mt-6 space-y-5">
@@ -418,7 +418,7 @@ export function JourneyTab() {
           {list.map((b) => (
             <li
               key={b.id}
-              className={`flex flex-col items-center rounded-2xl border p-3 text-center transition ${b.earned ? 'border-amber-200 bg-linear-to-b from-amber-50 to-white' : 'border-line bg-paper/60'}`}
+              className={`flex flex-col items-center rounded-2xl border p-3 text-center transition ${b.earned ? 'border-brand-200 bg-brand-50' : 'border-line bg-paper/60'}`}
             >
               <span className={`text-3xl ${b.earned ? '' : 'opacity-30 grayscale'}`} aria-hidden="true">
                 {b.emoji}
@@ -440,7 +440,7 @@ export function JourneyTab() {
               <li key={c} className="flex flex-col items-center">
                 <span className={`flex h-16 w-16 flex-col items-center justify-center rounded-full border-[3px] border-double bg-white font-display ${stamps[i % stamps.length]}`}>
                   <span className="text-lg font-extrabold leading-none">{countryCode(c)}</span>
-                  <span className="mt-0.5 text-[0.5rem] font-bold uppercase tracking-widest">Openly</span>
+                  <span className="mt-0.5 text-[0.5rem] font-bold">Openly</span>
                 </span>
                 <span className="mt-1.5 text-xs font-semibold text-slate-600">{c}</span>
               </li>
@@ -449,17 +449,17 @@ export function JourneyTab() {
         )}
       </Section>
 
-      <Link to="/app/cv" className="group flex items-center gap-4 rounded-3xl border border-violet-200 bg-linear-to-br from-violet-50 to-brand-50 p-5 transition hover:-translate-y-0.5 hover:shadow-card sm:p-6">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-violet-500 to-indigo-700 text-white shadow-sm">
+      <Link to="/app/cv" className="group flex items-center gap-4 rounded-2xl border border-line bg-white p-5 transition-colors hover:border-brand-600 sm:p-6">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
           <FileText className="h-6 w-6" aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-extrabold text-violet-950">{j.cvTitle}</span>
-          <span className="mt-1 block text-sm text-violet-900/80">{j.cvSub}</span>
+          <span className="block font-extrabold text-ink">{j.cvTitle}</span>
+          <span className="mt-1 block text-sm text-slate-600">{j.cvSub}</span>
         </span>
-        <span className="hidden shrink-0 items-center gap-1 text-sm font-bold text-violet-700 sm:inline-flex">
+        <span className="hidden shrink-0 items-center gap-1 text-sm font-bold text-brand-700 sm:inline-flex">
           {j.cvCta}
-          <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden="true" />
+          <ArrowRight className="h-4 w-4 transition" aria-hidden="true" />
         </span>
       </Link>
     </div>

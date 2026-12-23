@@ -41,7 +41,7 @@ export function AiTab({ data, mode, setMode, open, goTab }: { data: StudentData;
               onClick={() => setMode(id)}
               className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition ${mode === id ? 'border-brand-900 bg-brand-900 text-white' : 'border-line bg-white hover:border-brand-200'}`}
             >
-              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${mode === id ? 'bg-brand-800 text-coral-200' : 'bg-brand-50 text-brand-700'}`}>
+              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${mode === id ? 'bg-brand-800 text-white' : 'bg-brand-50 text-brand-700'}`}>
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="min-w-0">
@@ -178,7 +178,7 @@ function PlanMode({ data, ai, ready, open, goTab }: { data: StudentData; ai: Ai;
                 {plan.next_steps.map((st, i) => (
                   <li key={i} className="relative">
                     <span className="absolute left-[-1.6rem] top-1.5 h-3 w-3 rounded-full bg-brand-700 ring-[3px] ring-white" aria-hidden="true" />
-                    <span className="text-xs font-bold uppercase tracking-wide text-brand-700">{st.when}</span>
+                    <span className="text-xs font-bold text-brand-700">{st.when}</span>
                     <p className="leading-relaxed text-ink">{st.action}</p>
                   </li>
                 ))}
@@ -219,7 +219,7 @@ function Pick({ name, sub, why, onOpen, children }: { name: string; sub: string;
       <button type="button" onClick={onOpen} className="text-left font-bold text-ink hover:text-brand-700">
         {name}
       </button>
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{sub}</p>
+      <p className="text-xs font-semibold text-slate-500">{sub}</p>
       <p className="mt-1 text-sm leading-relaxed text-slate-700">{why}</p>
       <div className="mt-2">{children}</div>
     </li>
@@ -261,7 +261,7 @@ function AskMode({ data, ai, ready, open }: { data: StudentData; ai: Ai; ready: 
                 <p className="whitespace-pre-line leading-relaxed text-ink">{t.a.answer}</p>
                 {t.a.related.some((r) => nameOf(r)) && (
                   <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{tx.student.aiRelated}:</span>
+                    <span className="text-xs font-bold text-slate-500">{tx.student.aiRelated}:</span>
                     {t.a.related.map((r) => {
                       const name = nameOf(r);
                       return (
@@ -277,7 +277,7 @@ function AskMode({ data, ai, ready, open }: { data: StudentData; ai: Ai; ready: 
               </div>
               {i === thread.length - 1 && t.a.follow_up.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{tx.student.aiFollowUp}:</span>
+                  <span className="text-xs font-bold text-slate-500">{tx.student.aiFollowUp}:</span>
                   {t.a.follow_up.map((f) => (
                     <button key={f} type="button" onClick={() => ask(f)} disabled={!ready || ai.busy} className="rounded-full border border-line px-3 py-1 text-sm font-semibold text-slate-700 hover:border-brand-300 hover:text-brand-800">
                       {f}
@@ -389,7 +389,7 @@ function ReviewMode({ data, ai, ready }: { data: StudentData; ai: Ai; ready: boo
               <span className="text-xs font-bold">/10</span>
             </span>
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{tx.ai.score}</p>
+              <p className="text-xs font-bold text-slate-500">{tx.ai.score}</p>
               <p className="mt-1 leading-relaxed text-ink">{review.verdict}</p>
             </div>
           </div>
@@ -400,7 +400,7 @@ function ReviewMode({ data, ai, ready }: { data: StudentData; ai: Ai; ready: boo
               <ul className="mt-2 space-y-3">
                 {review.issues.map((it, i) => (
                   <li key={i} className="rounded-2xl border border-line p-4 text-sm leading-relaxed">
-                    {it.quote && <p className="border-l-2 border-coral-300 pl-3 italic text-slate-600">“{it.quote}”</p>}
+                    {it.quote && <p className="border-l-2 border-slate-300 pl-3 italic text-slate-600">“{it.quote}”</p>}
                     <p className="mt-2 text-ink">{it.problem}</p>
                     <p className="mt-1 text-brand-800">
                       <strong>{tx.ai.suggestion}:</strong> {it.suggestion}
@@ -477,7 +477,7 @@ export function AiFit({ target }: { target: StudentTarget }) {
       <ErrorNote text={ai.error} />
       {result && (
         <div className="space-y-3">
-          <p className="text-xs font-bold uppercase tracking-wide text-brand-700">{tx.student.aiFitTitle}</p>
+          <p className="text-xs font-bold text-brand-700">{tx.student.aiFitTitle}</p>
           <p className={`rounded-xl border px-3 py-2 font-bold ${tone[result.verdict]}`}>{tx.student.aiVerdicts[result.verdict]}</p>
           <p className="text-sm leading-relaxed text-ink">{result.summary}</p>
           <List title="" items={result.reasons} Icon={CircleCheck} tone="text-brand-700" />

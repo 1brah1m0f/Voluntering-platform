@@ -104,7 +104,7 @@ export function CompareSheet({
               const low = best(r);
               return (
                 <tr key={r.label}>
-                  <th scope="row" className="sticky left-0 z-10 w-24 border-t border-line bg-white py-3 pr-2 text-left align-top text-[0.6875rem] font-bold uppercase tracking-wide text-slate-500 sm:w-36 sm:p-3 sm:text-xs">
+                  <th scope="row" className="sticky left-0 z-10 w-24 border-t border-line bg-white py-3 pr-2 text-left align-top text-[0.6875rem] font-bold text-slate-500 sm:w-36 sm:p-3 sm:text-xs">
                     {r.label}
                   </th>
                   {unis.map((u) => {

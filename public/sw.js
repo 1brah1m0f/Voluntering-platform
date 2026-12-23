@@ -13,8 +13,7 @@ const VERSION = 'v1';
 const SHELL = `openly-shell-${VERSION}`;
 const ASSETS = `openly-assets-${VERSION}`;
 const STATIC = `openly-static-${VERSION}`;
-const FONTS = `openly-fonts-${VERSION}`;
-const KEEP = [SHELL, ASSETS, STATIC, FONTS];
+const KEEP = [SHELL, ASSETS, STATIC];
 const PRECACHE = ['/index.html', '/theme-init.js', '/favicon.svg', '/manifest.webmanifest', '/icons/icon-192.png'];
 // Hashed bundles pile up across deploys; keep the newest ones only.
 const MAX_ASSETS = 120;
@@ -37,10 +36,6 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  if (url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com') {
-    event.respondWith(cacheFirst(req, FONTS));
-    return;
-  }
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/_vercel/insights/') || url.pathname === '/sitemap.xml' || url.pathname === '/sw.js') return;
 

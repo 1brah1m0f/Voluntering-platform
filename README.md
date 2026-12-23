@@ -135,16 +135,14 @@ duration, funded only, passport, destination countries and the profile colour. R
   limits (`src/app/personal.ts`: youth exchanges 13–30, ESC 18–30, courses 18+); the opportunity
   page shows the age hint.
 - **CV** (`/app/cv`): a one-page volunteer CV from the profile; "Save as PDF" prints it.
-- **Home** (`/app/home`): next-deadline countdown, next 14 days, this week's prep plan, AI card,
-  achievements, picks, programmes, closing soon, guides.
+- **Home** (`/app/home`): saved opportunities closing soonest, picks from the profile, notes.
 - **AI** (`/app/ai`): status and quick access to the letter / review tools; the edge function
   also reads `prefs`.
 - Accepted opportunities get a trip checklist (info pack, visa, insurance, tickets, Youthpass).
 - **Notes**: private sticky notes (`notes` table, owner-only RLS, max 100) under Profile → My
   notes and on the home page.
-- **Map** (`/app/map`): open opportunities per country on a Google map (country centres in
-  `src/app/geo.ts`, no geocoding). Set `VITE_GOOGLE_MAPS_API_KEY` on the host and restrict the key
-  to your domains and the Maps JavaScript API; without it the page falls back to a country list.
+- **Map** (`/app/map`): open opportunities per country on a Leaflet map (country centres in
+  `src/app/geo.ts`, no geocoding, no API key).
 
 ## Email notifications
 
@@ -183,11 +181,13 @@ replace `public/og-image.svg` with a 1200×630 PNG (some social networks don't r
 ## Customize
 
 - **Brand name, free plan limit:** `src/config.ts`
-- **Program logos in the marquee:** `public/logos/` and `src/components/ProgramStrip.tsx`
-- **Accent colors for cards/steps:** `src/lib/tones.ts`
+- **Program logos:** `public/logos/` and `src/lib/programs.ts`
   (also update the hard-coded name in `index.html` meta tags and `public/og-image.svg`).
 - **All copy (AZ + EN):** `src/i18n.ts`.
-- **Colors:** `src/styles/theme.css` (`brand` = teal primary, `coral` = CTA accent).
+- **Colors:** `src/styles/theme.css`. Colour has a job: `brand` (teal) = what can be pressed or is selected,
+  `coral` (red) = a deadline of 3 days or less, amber = a deadline this week, green = costs covered.
+- **Font:** Onest, bundled from `@fontsource-variable/onest` (all Azerbaijani letters; nothing loads from Google).
+- **Opportunity lists:** every list uses `src/app/OpportunityRow.tsx`, so a change there applies everywhere.
 
 ## Structure
 
@@ -200,7 +200,7 @@ src/
   LangProvider.tsx      site-wide AZ/EN state
   i18n.ts               landing AZ/EN dictionaries
   config.ts             brand and contact configuration
-  components/           landing sections
+  components/           landing sections, top bar and menu
   lib/                  programs list, Supabase client
   app/
     backend/            Backend interface + Supabase and demo implementations

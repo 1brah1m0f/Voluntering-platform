@@ -29,10 +29,10 @@ export const KINDS: Labels<Kind> = {
 };
 
 export const COSTS: Labels<Costs> = {
-  full: { az: 'Xərclər tam qarşılanır', en: 'Fully funded' },
-  partial: { az: 'Qismən qarşılanır', en: 'Partly funded' },
+  full: { az: 'Tam qarşılanır', en: 'Fully covered' },
+  partial: { az: 'Qismən qarşılanır', en: 'Partly covered' },
   none: { az: 'Öz hesabına', en: 'Self-funded' },
-  unknown: { az: 'Məlum deyil', en: 'Not specified' },
+  unknown: { az: 'Göstərilməyib, rəsmi səhifədə yoxla', en: 'Not stated, check the official page' },
 };
 
 export const STATUSES: Labels<Status> = {

@@ -12,6 +12,6 @@
   document.documentElement.dataset.theme = theme;
   document.documentElement.classList.toggle('dark', theme === 'dark');
   document.documentElement.style.colorScheme = theme;
-  document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#0b1720' : '#1b626c';
+  document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#0b1720' : '#0a5a63';
   document.querySelector('meta[name="color-scheme"]').content = theme;
 })();

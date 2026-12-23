@@ -15,6 +15,12 @@ const MONTHS: Record<Lang, string[]> = {
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
 };
 
+/** ["26", "dekabr"] for the date tile. */
+export function dayMonth(isoDate: string, lang: Lang): [string, string] {
+  const [, m, d] = isoDate.split('-').map(Number);
+  return [String(d), MONTHS[lang][m - 1]];
+}
+
 export function formatDate(isoDate: string | null, lang: Lang): string {
   if (!isoDate) return '';
   const [y, m, d] = isoDate.split('-').map(Number);
@@ -29,7 +35,12 @@ export function formatDateTime(iso: string, lang: Lang): string {
 }
 
 export function formatRange(start: string | null, end: string | null, lang: Lang): string {
-  if (start && end) return `${formatDate(start, lang)} – ${formatDate(end, lang)}`;
+  if (start && end) {
+    // "1–9 fevral 2027" when both days are in the same month.
+    if (start !== end && start.slice(0, 7) === end.slice(0, 7)) return `${Number(start.slice(8))}–${formatDate(end, lang)}`;
+    if (start === end) return formatDate(start, lang);
+    return `${formatDate(start, lang)} – ${formatDate(end, lang)}`;
+  }
   return formatDate(start ?? end, lang);
 }
 

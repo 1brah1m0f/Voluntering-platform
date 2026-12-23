@@ -11,7 +11,7 @@ import { Avatar, Spinner } from '../ui';
 function CvBlock({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="break-inside-avoid">
-      <h2 className="border-b border-line pb-1.5 text-xs font-extrabold uppercase tracking-[0.18em] text-brand-700">{title}</h2>
+      <h2 className="border-b border-line pb-1.5 text-xs font-extrabold text-brand-700">{title}</h2>
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -61,11 +61,11 @@ export default function CvPage() {
       {thin && <p className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 print:hidden">{c.empty}</p>}
 
       <article className="overflow-hidden rounded-3xl border border-line bg-white shadow-card print:rounded-none print:border-0 print:shadow-none">
-        <header className={`flex flex-col gap-5 bg-linear-to-br p-6 text-white sm:flex-row sm:items-center sm:p-8 print:p-6 ${theme.cover}`}>
+        <header className={`flex flex-col gap-5 p-6 text-white sm:flex-row sm:items-center sm:p-8 print:p-6 ${theme.cover}`}>
           <Avatar profile={profile} className="h-24 w-24 text-3xl ring-4 ring-white/40" />
           <div className="min-w-0 flex-1">
             <h1 className="text-3xl font-extrabold tracking-tight text-white!">{profile.full_name || profile.email}</h1>
-            {(profile.headline || study.length > 0) && <p className="mt-1 text-white/90">{profile.headline || study.join(' · ')}</p>}
+            {(profile.headline || study.length > 0) && <p className="mt-1 text-white/90">{profile.headline || study.join(', ')}</p>}
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/90">
               <li className="inline-flex items-center gap-1.5">
                 <Mail className="h-4 w-4" aria-hidden="true" />
@@ -149,7 +149,7 @@ export default function CvPage() {
                     <li key={`${e.title}-${i}`} className="relative">
                       <span className="absolute left-[-1.4rem] top-1.5 h-2.5 w-2.5 rounded-full bg-brand-600 ring-4 ring-white" aria-hidden="true" />
                       <p className="font-semibold text-ink">{e.title}</p>
-                      <p className="text-sm text-slate-500">{[e.org, e.country, e.year].filter(Boolean).join(' · ')}</p>
+                      <p className="text-sm text-slate-500">{[e.org, e.country, e.year].filter(Boolean).join(', ')}</p>
                     </li>
                   ))}
                 </ol>
@@ -161,7 +161,7 @@ export default function CvPage() {
                   {accepted.map((o) => (
                     <li key={o.id}>
                       <p className="font-semibold text-ink">{o.title}</p>
-                      <p className="text-sm text-slate-500">{[o.program, KINDS[o.kind][lang], o.is_online ? tx.list.online : o.country, o.start_date?.slice(0, 4)].filter(Boolean).join(' · ')}</p>
+                      <p className="text-sm text-slate-500">{[o.program, KINDS[o.kind][lang], o.is_online ? tx.list.online : o.country, o.start_date?.slice(0, 4)].filter(Boolean).join(', ')}</p>
                     </li>
                   ))}
                 </ul>

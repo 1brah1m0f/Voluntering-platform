@@ -1,38 +1,33 @@
-import { BookmarkCheck, Search, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useLang } from '../i18n';
-import { Reveal, SectionHeader } from './Section';
-import { tones, type ToneName } from '../lib/tones';
-
-const icons = [Sparkles, Search, BookmarkCheck];
-const stepTones: ToneName[] = ['coral', 'brand', 'emerald'];
 
 export default function HowItWorks() {
   const { t } = useLang();
   return (
-    <section id="how" aria-labelledby="how-title" className="py-20 sm:py-24">
-      <div className="container-x">
-        <SectionHeader id="how-title" eyebrow={t.how.eyebrow} title={t.how.title} tone="emerald" />
-        <div className="relative mt-14">
-          <div className="absolute left-[16%] right-[16%] top-8 hidden h-0.5 bg-linear-to-r from-coral-300 via-brand-300 to-emerald-300 md:block" aria-hidden="true" />
-          <ol className="relative grid gap-10 md:grid-cols-3 md:gap-6">
-            {t.how.steps.map((step, i) => {
-              const Icon = icons[i];
-              const tone = tones[stepTones[i]];
-              return (
-                <li key={step.title} className="relative text-center">
-                  <Reveal delay={i * 150} variant="scale">
-                    <div className={`relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl shadow-lg ring-8 ring-white transition hover:rotate-6 ${tone.icon}`}>
-                      <Icon className="h-7 w-7" aria-hidden="true" />
-                      <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white ring-4 ring-white">{i + 1}</span>
-                    </div>
-                    <h3 className="mt-6 text-xl font-bold">{step.title}</h3>
-                    <p className="mx-auto mt-2 max-w-xs leading-relaxed text-slate-700">{step.text}</p>
-                  </Reveal>
-                </li>
-              );
-            })}
-          </ol>
+    <section id="how" aria-labelledby="how-title" className="bg-paper">
+      <div className="container-x grid gap-10 py-16 sm:py-20 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+        <div>
+          <h2 id="how-title" className="section-title">
+            {t.how.title}
+          </h2>
+          <p className="mt-3 text-lg text-slate-600">{t.how.subtitle}</p>
+          <Link to="/register" className="btn-primary mt-6">
+            {t.how.cta}
+          </Link>
         </div>
+        <ol className="space-y-8">
+          {t.how.steps.map((step, i) => (
+            <li key={step.title} className="flex gap-5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-700 text-lg font-bold text-white" aria-hidden="true">
+                {i + 1}
+              </span>
+              <div>
+                <h3 className="text-lg font-bold leading-10">{step.title}</h3>
+                <p className="max-w-xl text-slate-700">{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

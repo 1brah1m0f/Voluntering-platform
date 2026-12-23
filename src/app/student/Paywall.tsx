@@ -20,7 +20,6 @@ export function Paywall() {
   return (
     <div className="mx-auto max-w-3xl">
       <div className="relative overflow-hidden rounded-[1.75rem] bg-brand-900 p-6 text-white sm:p-10">
-        <span className="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full bg-coral-500/90" aria-hidden="true" />
         <div className="relative">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-bold">
             <GraduationCap className="h-4 w-4" aria-hidden="true" />
@@ -44,7 +43,7 @@ export function Paywall() {
                   href={PAYMENT_LINK}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-bold text-brand-800 transition hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-bold text-brand-800 transition"
                 >
                   <Crown className="h-5 w-5 text-amber-500" aria-hidden="true" />
                   {tx.student.lockCta}

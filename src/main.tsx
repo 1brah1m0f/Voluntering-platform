@@ -6,6 +6,7 @@ import { LangProvider } from './LangProvider';
 import { ThemeProvider } from './ThemeProvider';
 import { AuthProvider } from './app/AuthContext';
 import AppRoutes from './routes/AppRoutes';
+import '@fontsource-variable/onest/wght.css';
 import './index.css';
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

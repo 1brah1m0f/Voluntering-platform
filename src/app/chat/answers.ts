@@ -18,8 +18,8 @@ export const answers: Entry[] = [
   {
     id: 'apply', keywords: ['muraciet', 'apply', 'application', 'qeydiyyat', 'register'],
     question: { az: 'Necə müraciət edim?', en: 'How do I apply?' },
-    answer: { az: 'Elanın tələblərini, uyğunluq şərtlərini və son tarixini yoxla. Lazım olan sənədləri hazırla və elandakı rəsmi keçiddən müraciət et. Openly müraciəti sənin yerinə göndərmir. Göndərdikdən sonra Müraciətlərim bölməsində statusu yenilə.', en: 'Check the listing’s requirements, eligibility and deadline. Prepare the requested documents and apply through its official link. Openly does not submit applications for you. After submitting, update the status in My applications.' },
-    link: { to: '/app/tracker', label: { az: 'Müraciətlərim', en: 'My applications' } },
+    answer: { az: 'Elanın tələblərini, uyğunluq şərtlərini və son tarixini yoxla. Lazım olan sənədləri hazırla və elandakı rəsmi keçiddən müraciət et. Openly müraciəti sənin yerinə göndərmir. Göndərdikdən sonra Müraciətlərim bölməsində statusu yenilə.', en: 'Check the listing’s requirements, eligibility and deadline. Prepare the requested documents and apply through its official link. Openly does not submit applications for you. After submitting, update the status in My list.' },
+    link: { to: '/app/tracker', label: { az: 'Siyahım', en: 'My list' } },
   },
   {
     id: 'letter', keywords: ['motivasiya', 'motivation', 'letter', 'mektub', 'esse', 'essay'],
@@ -56,8 +56,8 @@ export const answers: Entry[] = [
   {
     id: 'tracking', keywords: ['saxla', 'saxlamaq', 'saxladigim', 'izle', 'izlemek', 'save', 'saved', 'track', 'status', 'deadline', 'xatirlatma'],
     question: { az: 'Müraciətlərimi necə izləyim?', en: 'How do I track applications?' },
-    answer: { az: 'Fürsəti yadda saxla və Müraciətlərim bölməsinə keç. Hazırlıq siyahını və qeydlərini orada idarə et, müraciət etdikdə statusu dəyiş. E-poçt xülasəsi və son tarix xatırlatmalarını Profil → Parametrlər bölməsindən idarə edə bilərsən.', en: 'Save an opportunity and open My applications. Manage your preparation checklist and notes there, then change the status when you apply. Manage email digests and deadline reminders in Profile → Settings.' },
-    link: { to: '/app/tracker', label: { az: 'Müraciətlərimi aç', en: 'Open my applications' } },
+    answer: { az: 'Fürsəti yadda saxla və Siyahım bölməsinə keç. Hazırlıq siyahını və qeydlərini orada idarə et, müraciət etdikdə statusu dəyiş. E-poçt xülasəsi və son tarix xatırlatmalarını Profil → Parametrlər bölməsindən idarə edə bilərsən.', en: 'Save an opportunity and open My list. Manage your preparation checklist and notes there, then change the status when you apply. Manage email digests and deadline reminders in Profile → Settings.' },
+    link: { to: '/app/tracker', label: { az: 'Siyahımı aç', en: 'Open my list' } },
   },
   {
     id: 'profile', keywords: ['profil', 'profile', 'about', 'haqqimda', 'maraqlar', 'interests', 'password', 'sifre'],

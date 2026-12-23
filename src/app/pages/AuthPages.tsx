@@ -1,9 +1,9 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Loader2, MailCheck, Shield, UserRound } from 'lucide-react';
+import { Loader2, MailCheck, Menu, Shield, UserRound } from 'lucide-react';
 import { BRAND } from '../../config';
 import { Logo } from '../../components/Icons';
-import ThemeToggle from '../../components/ThemeToggle';
+import { DisplaySettings, SiteMenu, menuItemClass } from '../../components/SiteMenu';
 import { useLang } from '../../i18n';
 import { backend, BackendError } from '../backend';
 import { DEMO_ACCOUNTS } from '../backend/demoAccounts';
@@ -15,73 +15,28 @@ import { Field, Spinner, inputClass } from '../ui';
 import { safeReturnPath } from '../../lib/navigation';
 import { EMAIL_RE } from '../util';
 
-function LangToggle() {
-  const { lang, setLang } = useLang();
-  return (
-    <div className="flex rounded-full border border-slate-200 bg-white p-0.5 text-xs font-bold">
-      {(['az', 'en'] as const).map((l) => (
-        <button
-          key={l}
-          type="button"
-          onClick={() => setLang(l)}
-          aria-pressed={lang === l}
-          className={`rounded-full px-2.5 py-1 uppercase transition ${lang === l ? 'bg-brand-700 text-white' : 'text-slate-600 hover:text-brand-700'}`}
-        >
-          {l}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function AuthLayout({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
   const { t } = useLang();
   const { tx } = useAppText();
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <aside className="relative hidden overflow-hidden bg-linear-to-br from-brand-700 via-brand-800 to-brand-950 p-12 text-white lg:flex lg:flex-col">
-        <div className="bg-dots-light pointer-events-none absolute inset-0 opacity-30" />
-        <div className="animate-blob pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brand-300/25 blur-3xl" />
-        <div className="animate-blob pointer-events-none absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-brand-400/30 blur-3xl [animation-delay:-6s]" />
-        <Link to="/" className="relative inline-flex items-center gap-2 text-xl font-extrabold">
-          <Logo className="h-9 w-9" />
+    <div className="flex min-h-screen flex-col bg-white">
+      <header className="container-x flex h-16 items-center justify-between">
+        <Link to="/" className="flex items-center gap-2 text-xl font-bold tracking-tight text-ink">
+          <Logo className="h-8 w-8" />
           {BRAND}
         </Link>
-        <div className="relative mt-auto max-w-md">
-          <p className="text-4xl font-extrabold leading-tight">
-            {t.hero.title1} <span className="text-coral-300">{t.hero.title2}</span>
-          </p>
-          <ul className="mt-8 space-y-3">
-            {t.signup.perks.map((p) => (
-              <li key={p} className="flex items-center gap-3 text-brand-50">
-                <span className="h-2 w-2 rounded-full bg-coral-400" />
-                {p}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </aside>
-      <main className="app-surface flex min-w-0 flex-col px-4 py-4 sm:px-8 sm:py-6">
-        <div className="flex items-center justify-between">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-brand-700">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            {tx.nav.home}
+        <SiteMenu label={t.nav.menu} button={<Menu className="h-6 w-6" aria-hidden="true" />}>
+          <Link to="/app" className={`${menuItemClass} mb-2`}>
+            {t.nav.opportunities}
           </Link>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <LangToggle />
-          </div>
-        </div>
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-6 sm:py-10">
-          <Link to="/" className="mb-5 inline-flex items-center gap-2 text-lg font-extrabold text-slate-900 sm:mb-8 lg:hidden">
-            <Logo className="h-8 w-8" />
-            {BRAND}
-          </Link>
-          <h1 className="text-3xl font-extrabold tracking-tight">{title}</h1>
-          <p className="mt-2 text-slate-600">{sub}</p>
-          <div className="mt-5 sm:mt-8">{children}</div>
-          {backend.mode === 'demo' && <p className="mt-8 rounded-xl bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800">{tx.demoBanner}</p>}
-        </div>
+          <DisplaySettings />
+        </SiteMenu>
+      </header>
+      <main className="mx-auto w-full max-w-md flex-1 px-4 pb-12 pt-6 sm:pt-14">
+        <h1 className="page-title">{title}</h1>
+        <p className="mt-2 text-slate-600">{sub}</p>
+        <div className="mt-7">{children}</div>
+        {backend.mode === 'demo' && <p className="mt-8 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{tx.demoBanner}</p>}
       </main>
     </div>
   );
@@ -121,12 +76,12 @@ function GoogleSignIn({ nextPath, onError }: { nextPath: string; onError: (msg: 
         type="button"
         onClick={go}
         disabled={busy}
-        className="flex w-full items-center justify-center gap-3 rounded-full border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 disabled:opacity-60"
+        className="flex min-h-12 w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white px-5 font-semibold text-ink transition-colors hover:bg-slate-50 disabled:opacity-60"
       >
         {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <GoogleIcon />}
         {tx.auth.google}
       </button>
-      <div className="my-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+      <div className="my-6 flex items-center gap-3 text-sm text-slate-600">
         <span className="h-px flex-1 bg-slate-200" />
         {tx.auth.or}
         <span className="h-px flex-1 bg-slate-200" />
@@ -203,7 +158,7 @@ export function LoginPage() {
                 type="button"
                 disabled={busy}
                 onClick={() => signIn(DEMO_ACCOUNTS[key].email, DEMO_ACCOUNTS[key].password)}
-                className="flex items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-sm font-bold text-brand-800 shadow-xs ring-1 ring-brand-200 transition hover:ring-brand-400 disabled:opacity-60"
+                className="flex items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-sm font-bold text-brand-800 ring-1 ring-brand-200 transition hover:ring-brand-400 disabled:opacity-60"
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
                 {label}

@@ -1,7 +1,7 @@
 export const communityText = {
   az: {
     title: 'İcma', intro: 'Dostlarını, könüllüləri və təşkilatları tap, əlaqədə qal.',
-    discover: 'Kəşf et', following: 'İzlədikləri', followers: 'İzləyicilər', all: 'Hamısı',
+    discover: 'Üzvlər', followingMine: 'İzlədiklərim', following: 'İzlədikləri', followers: 'İzləyicilər', all: 'Hamısı',
     volunteer: 'Könüllü', organization: 'Təşkilat', search: 'Adla axtar', follow: 'İzlə', unfollow: 'İzləmədən çıx',
     loading: 'Yüklənir…', error: 'Məlumat yüklənmədi. Yenidən yoxla.', retry: 'Yenidən yoxla',
     empty: 'Hələ burada profil yoxdur.', more: 'Daha çox göstər', back: 'İcmaya qayıt',
@@ -16,7 +16,7 @@ export const communityText = {
   },
   en: {
     title: 'Community', intro: 'Find friends, volunteers and organizations. Stay connected.',
-    discover: 'Discover', following: 'Following', followers: 'Followers', all: 'All',
+    discover: 'Members', followingMine: 'Following', following: 'Following', followers: 'Followers', all: 'All',
     volunteer: 'Volunteer', organization: 'Organization', search: 'Search by name', follow: 'Follow', unfollow: 'Unfollow',
     loading: 'Loading…', error: 'Could not load the information. Please try again.', retry: 'Try again',
     empty: 'No profiles here yet.', more: 'Load more', back: 'Back to community',

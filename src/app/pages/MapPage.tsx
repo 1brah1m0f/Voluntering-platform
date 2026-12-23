@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, ChevronRight, Compass, Crosshair, Globe2, MapPin, Minus, Plus, Wallet, X } from 'lucide-react';
 import L from 'leaflet';
+import { BrowseHeader } from '../BrowseHeader';
 import 'leaflet/dist/leaflet.css';
 import './MapPage.css';
 import { COUNTRY_COORDS, TILE_LAYERS } from '../geo';
@@ -64,7 +65,7 @@ function EventCard({ o, index }: { o: Opportunity; index: number }) {
             <DeadlineChip deadline={o.deadline} />
           </div>
         </div>
-        <ChevronRight className="h-4 w-4 shrink-0 text-brand-400 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+        <ChevronRight className="h-4 w-4 shrink-0 text-brand-400 transition-transform" aria-hidden="true" />
       </Link>
     </li>
   );
@@ -91,7 +92,7 @@ export default function MapPage() {
 
   const mapEl = useRef<HTMLDivElement>(null);
   const frameEl = useRef<HTMLDivElement>(null);
-  const headerEl = useRef<HTMLElement>(null);
+  const headerEl = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const fittedPhone = useRef(false);
   const visibleTiles = useRef<L.TileLayer | null>(null);
@@ -297,23 +298,13 @@ export default function MapPage() {
     ...Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([country, n]) => ({ id: country, label: country, n })),
     ...(onlineCount ? [{ id: ONLINE, label: m.online, n: onlineCount }] : []),
   ];
-  const listHref = selected === ONLINE ? '/app?country=__online__&mine=0' : `/app?country=${encodeURIComponent(selected)}&mine=0`;
+  const listHref = selected === ONLINE ? '/app?country=__online__' : `/app?country=${encodeURIComponent(selected)}`;
 
   return (
     <div className="openly-map">
-      <header ref={headerEl} className="map-page-header">
-        <div className="flex items-center gap-3.5">
-          <span className="map-heading-icon"><Compass className="h-6 w-6" aria-hidden="true" /></span>
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{m.title}</h1>
-            <p className="mt-1 text-sm text-slate-500">{copy.subtitle}</p>
-          </div>
-        </div>
-        <div className="map-stats" aria-live="polite">
-          <span className="map-stat"><span className="map-live-dot" /><span>{m.count(open.length)}</span></span>
-          <span className="map-stat"><Globe2 className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />{m.countries(Object.keys(counts).length)}</span>
-        </div>
-      </header>
+      <div ref={headerEl}>
+        <BrowseHeader sub={copy.subtitle} />
+      </div>
 
         {chips.length > 0 && <div className="map-country-bar">
           <span className="map-country-bar-icon"><Compass className="h-4 w-4" aria-hidden="true" /></span>

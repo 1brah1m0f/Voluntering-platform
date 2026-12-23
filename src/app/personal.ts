@@ -4,14 +4,14 @@ import type { LangLevel, Opportunity, Profile, ProfileTheme, SavedItem, UserPref
 // Personalisation helpers: profile colours, age rules, the travel "passport",
 // achievements. Labels live in text.ts.
 
-/** Cover gradient and swatch per profile colour (full class names so Tailwind keeps them). */
+/** Cover colour and swatch per profile colour (full class names so Tailwind keeps them). */
 export const THEMES: Record<ProfileTheme, { cover: string; swatch: string }> = {
-  teal: { cover: 'from-brand-500 via-brand-700 to-brand-900', swatch: 'bg-brand-600' },
-  coral: { cover: 'from-coral-300 via-coral-500 to-rose-600', swatch: 'bg-coral-500' },
-  violet: { cover: 'from-violet-400 via-indigo-600 to-indigo-900', swatch: 'bg-violet-600' },
-  ocean: { cover: 'from-sky-300 via-blue-600 to-indigo-800', swatch: 'bg-blue-600' },
-  forest: { cover: 'from-emerald-300 via-emerald-600 to-teal-900', swatch: 'bg-emerald-600' },
-  sunset: { cover: 'from-amber-300 via-orange-500 to-rose-600', swatch: 'bg-orange-500' },
+  teal: { cover: 'bg-[#0a5a63]', swatch: 'bg-[#0a5a63]' },
+  coral: { cover: 'bg-[#a42c16]', swatch: 'bg-[#a42c16]' },
+  violet: { cover: 'bg-[#5b3f8f]', swatch: 'bg-[#5b3f8f]' },
+  ocean: { cover: 'bg-[#1f4f91]', swatch: 'bg-[#1f4f91]' },
+  forest: { cover: 'bg-[#23633f]', swatch: 'bg-[#23633f]' },
+  sunset: { cover: 'bg-[#94500f]', swatch: 'bg-[#94500f]' },
 };
 export const THEME_IDS = Object.keys(THEMES) as ProfileTheme[];
 

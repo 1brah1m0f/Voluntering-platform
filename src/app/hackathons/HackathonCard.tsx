@@ -19,7 +19,7 @@ export function HackathonCard({ hackathon: h, stage }: { hackathon: Hackathon; s
     <div className="my-4 flex flex-wrap gap-1.5">{h.technologies.slice(0, 4).map(tech => <span key={tech} className="rounded-md border border-line px-2 py-1 text-xs font-medium text-slate-600">{tech}</span>)}</div>
     <div className="mt-auto space-y-2 border-t border-line pt-4 text-sm">
       <p className="flex items-center gap-2 text-slate-600"><Users className="h-4 w-4 text-brand-600" aria-hidden="true" />{h.team_min}–{h.team_max} {t.people}</p>
-      {h.prize && <p className="flex items-center gap-2 text-slate-600"><Trophy className="h-4 w-4 text-coral-600" aria-hidden="true" />{h.prize}</p>}
+      {h.prize && <p className="flex items-center gap-2 text-slate-600"><Trophy className="h-4 w-4 text-slate-500" aria-hidden="true" />{h.prize}</p>}
     </div>
     <div className="mt-5 flex flex-wrap items-center justify-between gap-2"><DeadlineChip deadline={h.deadline} /><Link to={`/app/hackathons/${h.id}`} className="inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:underline">{t.details}<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link></div>
     {stage && <p className="mt-3 text-xs font-bold text-brand-700">✓ {t[stage]}</p>}

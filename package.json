@@ -14,6 +14,7 @@
     "test:security": "node --experimental-strip-types --no-warnings --test tests/*.test.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/onest": "^5.3.2",
     "@supabase/supabase-js": "2.117.3",
     "@types/leaflet": "^1.9.22",
     "@vercel/analytics": "^2.0.1",

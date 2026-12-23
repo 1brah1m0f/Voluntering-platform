@@ -62,7 +62,7 @@ export default function AdminUsersPage() {
   return (
     <div>
       <AdminTabs />
-      <h1 className="text-3xl font-extrabold tracking-tight sm:text-[2.75rem] sm:leading-[1.1]">{u.title}</h1>
+      <h1 className="page-title">{u.title}</h1>
       <p className="mt-1 text-slate-600 sm:mt-2 sm:text-lg">{u.sub(users.length, regularCount, studentCount)}</p>
 
       <label className="relative mt-5 block">
@@ -87,7 +87,7 @@ export default function AdminUsersPage() {
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   <span
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${
-                      student ? 'bg-linear-to-br from-amber-400 to-coral-600' : 'bg-linear-to-br from-brand-400 to-brand-700'
+                      student ? 'bg-amber-700' : 'bg-brand-700'
                     }`}
                   >
                     {initials}
@@ -115,7 +115,7 @@ export default function AdminUsersPage() {
                     onChange={(e) => setType(x, e.target.value as AccountType)}
                     aria-label={u.typeLabel}
                     className={`rounded-full border px-3 py-1.5 text-sm font-bold ${
-                      x.account_type === 'student' ? 'border-violet-200 bg-violet-50 text-violet-800' : 'border-slate-200 bg-white text-slate-700'
+                      x.account_type === 'student' ? 'border-brand-200 bg-brand-50 text-brand-800' : 'border-slate-200 bg-white text-slate-700'
                     }`}
                   >
                     {(['regular', 'student'] as const).map((t) => (
