@@ -81,6 +81,18 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           bash tool/emulator.sh python3 tool/smoke_test.py ../out/openly.apk ../shots
 
+      - name: TEMP pictures
+        if: always()
+        working-directory: .
+        run: |
+          pip install -q pillow
+          python3 - <<'P'
+          import base64, glob, io
+          from PIL import Image
+          for p in sorted(glob.glob('shots/*.png')):
+              b = io.BytesIO(); i = Image.open(p).convert('RGB'); i.resize((i.width*2//5, i.height*2//5)).save(b, 'WEBP', quality=70)
+              print('---SHOT', p.split('/')[-1][:-4], base64.b64encode(b.getvalue()).decode())
+          P
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

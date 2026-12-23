@@ -12,6 +12,8 @@ import time
 import xml.etree.ElementTree as ET
 
 PACKAGE = "com.openlyapply.app"
+# A tab is read out as its name and, on the next line, its place in the row.
+TAB = r"^%s(\n|$)"
 apk, shots = sys.argv[1], pathlib.Path(sys.argv[2])
 shots.mkdir(parents=True, exist_ok=True)
 
@@ -102,7 +104,7 @@ time.sleep(3)
 alarms = adb("shell", "dumpsys", "alarm").count(f"{PACKAGE}/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver")
 note(f"Saved; reminders in the phone's alarm list: {'yes' if alarms else 'none'}")
 
-tap(wait_for(r"^Siyahım"))
+tap(wait_for(TAB % "Siyahım"))
 wait_for(r"Hamısı 1")
 picture("3-saved")
 tap(wait_for(r"(?s)gün qalıb|bitir"))
@@ -110,13 +112,13 @@ wait_for("Rəsmi səhifədə müraciət et")
 picture("4-detail")
 adb("shell", "input", "keyevent", "BACK")
 time.sleep(1)
-tap(wait_for(r"^Profil"))
+tap(wait_for(TAB % "Profil"))
 wait_for("Son tarix xatırlatmaları")
 picture("5-profile")
 
 # Dark theme, chosen by hand.
 tap(wait_for(r"^Tünd"))
-tap(wait_for(r"^Fürsətlər"))
+tap(wait_for(TAB % "Fürsətlər"))
 wait_for(r"\d+ açıq fürsət")
 picture("6-dark")
 
