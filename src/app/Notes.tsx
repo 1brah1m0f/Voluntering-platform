@@ -96,7 +96,7 @@ function Composer({ onAdd, compact = false }: { onAdd: (body: string, color: Not
     setBusy(false);
   };
   return (
-    <form onSubmit={submit} className={`rounded-2xl border p-3 transition ${COLORS[color].card}`}>
+    <form onSubmit={submit} className={`rounded-lg border p-3 ${compact ? 'border-slate-300 bg-white' : COLORS[color].card}`}>
       <textarea
         value={body}
         onChange={(e) => setBody(e.target.value)}
@@ -104,11 +104,11 @@ function Composer({ onAdd, compact = false }: { onAdd: (body: string, color: Not
         rows={compact ? 2 : 3}
         placeholder={tx.notes.ph}
         aria-label={tx.notes.ph}
-        className="w-full resize-y border-0 bg-transparent p-1 text-sm text-ink outline-hidden placeholder:text-slate-500 focus:ring-0"
+        className="w-full resize-y border-0 bg-transparent p-1 text-[0.9375rem] text-ink outline-hidden placeholder:text-slate-500 focus:ring-0"
       />
       <div className="mt-2 flex items-center justify-between gap-2">
-        <ColorDots value={color} onChange={setColor} />
-        <button type="submit" disabled={busy || !body.trim()} className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-1.5 text-sm font-bold text-white transition hover:bg-brand-900 disabled:opacity-40">
+        {compact ? <span /> : <ColorDots value={color} onChange={setColor} />}
+        <button type="submit" disabled={busy || !body.trim()} className="btn-primary min-h-10! px-4! py-1.5!">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
           {tx.notes.add}
         </button>
@@ -127,7 +127,7 @@ function NoteCard({ note, onUpdate, onRemove }: { note: Note; onUpdate: ReturnTy
     if (await onUpdate(note.id, { body: draft.trim(), color })) setEditing(false);
   };
   return (
-    <article className={`mb-3 break-inside-avoid rounded-2xl border p-4 shadow-xs ${COLORS[editing ? color : note.color].card}`}>
+    <article className={`mb-3 break-inside-avoid rounded-2xl border p-4 ${COLORS[editing ? color : note.color].card}`}>
       {editing ? (
         <>
           <textarea
@@ -169,7 +169,7 @@ function NoteCard({ note, onUpdate, onRemove }: { note: Note; onUpdate: ReturnTy
                 onClick={() => onUpdate(note.id, { pinned: !note.pinned })}
                 title={note.pinned ? tx.notes.unpin : tx.notes.pin}
                 aria-label={note.pinned ? tx.notes.unpin : tx.notes.pin}
-                className={`rounded-full p-1.5 transition hover:bg-white/70 ${note.pinned ? 'text-coral-600' : 'text-slate-400'}`}
+                className={`rounded-full p-1.5 transition hover:bg-white/70 ${note.pinned ? 'text-brand-700' : 'text-slate-400'}`}
               >
                 {note.pinned ? <Pin className="h-4 w-4 fill-current" aria-hidden="true" /> : <PinOff className="h-4 w-4" aria-hidden="true" />}
               </button>
@@ -222,10 +222,9 @@ export function NotesMini() {
   const { tx } = useAppText();
   const { notes, add, update, remove } = useNotes();
   return (
-    <section className="rounded-3xl border border-line bg-white p-4 shadow-xs sm:p-5">
+    <section className="rounded-3xl border border-line bg-white p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-bold">
-          <StickyNote className="h-4 w-4 text-amber-500" aria-hidden="true" />
           {tx.notes.title}
         </h2>
         <Link to="/app/profile?tab=notes" className="inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:underline">

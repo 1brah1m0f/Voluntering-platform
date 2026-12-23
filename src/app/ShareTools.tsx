@@ -77,16 +77,16 @@ export function ShareCard({ o }: { o: Opportunity }) {
     }
   };
 
-  const btn = 'inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-sm font-semibold transition';
+  const btn = 'inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-lg border border-line bg-white px-2 text-slate-700 transition-colors hover:border-brand-600 hover:text-brand-700';
   return (
-    <section className="space-y-3 rounded-2xl border border-slate-200 p-4">
-      <p className="text-sm font-bold text-slate-900">{tx.share.title}</p>
+    <section className="space-y-3 rounded-2xl border border-line bg-white p-4 sm:p-5">
+      <p className="font-semibold text-ink">{tx.share.title}</p>
       <div className="flex gap-2">
         <a
           href={`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className={`${btn} bg-emerald-50 text-emerald-800 hover:bg-emerald-100`}
+          className={btn}
           aria-label="WhatsApp"
           title="WhatsApp"
         >
@@ -96,13 +96,13 @@ export function ShareCard({ o }: { o: Opportunity }) {
           href={`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className={`${btn} bg-sky-50 text-sky-800 hover:bg-sky-100`}
+          className={btn}
           aria-label="Telegram"
           title="Telegram"
         >
           <Send className="h-5 w-5" aria-hidden="true" />
         </a>
-        <button type="button" onClick={copy} className={`${btn} bg-slate-100 text-slate-700 hover:bg-slate-200`} aria-label={tx.share.copy} title={tx.share.copy}>
+        <button type="button" onClick={copy} className={btn} aria-label={tx.share.copy} title={tx.share.copy}>
           {copied ? <Check className="h-5 w-5" aria-hidden="true" /> : <Link2 className="h-5 w-5" aria-hidden="true" />}
         </button>
       </div>
@@ -111,16 +111,16 @@ export function ShareCard({ o }: { o: Opportunity }) {
           {tx.share.copied}
         </p>
       )}
-      <div className="border-t border-slate-100 pt-3">
-        <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-700">
+      <div className="pt-1">
+        <p className="flex items-center gap-2 text-[0.9375rem] text-slate-700">
           <CalendarPlus className="h-4 w-4 text-brand-600" aria-hidden="true" />
           {tx.share.calendar}
         </p>
-        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
-          <a href={google} target="_blank" rel="noopener noreferrer" className="text-brand-700 hover:underline">
+        <div className="mt-1 flex flex-wrap gap-x-4 text-[0.9375rem] font-semibold">
+          <a href={google} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center text-brand-700 hover:underline">
             {tx.share.google}
           </a>
-          <button type="button" onClick={() => downloadIcs({ uid: o.id, date: o.deadline, title: eventTitle, details, link: opportunityUrl(o.id) })} className="text-brand-700 hover:underline">
+          <button type="button" onClick={() => downloadIcs({ uid: o.id, date: o.deadline, title: eventTitle, details, link: opportunityUrl(o.id) })} className="inline-flex min-h-10 items-center text-brand-700 hover:underline">
             {tx.share.ics}
           </button>
         </div>

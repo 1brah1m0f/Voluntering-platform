@@ -125,7 +125,7 @@ export function reminderEmail({ name, items, site }) {
   </td></tr>
   ${cards}
   <tr><td style="padding:8px 32px 28px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#64748b;">
-    Artıq müraciət etmisənsə, <a href="${site}/app/tracker" style="color:#1b7a85;">Müraciətlərim</a> bölməsində statusu yenilə — daha xatırlatma göndərməyəcəyik.
+    Artıq müraciət etmisənsə, <a href="${site}/app/tracker" style="color:#1b7a85;">Siyahım</a> bölməsində statusu yenilə — daha xatırlatma göndərməyəcəyik.
   </td></tr>
 </table>`;
   const text = [

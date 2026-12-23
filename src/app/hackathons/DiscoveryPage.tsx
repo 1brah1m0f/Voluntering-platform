@@ -30,7 +30,7 @@ export default function DiscoveryPage() {
     } catch { setError(true); setBusy(false); }
   };
   return <div className="mx-auto max-w-4xl py-6 sm:py-12">
-    <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-brand-700"><Code2 className="h-4 w-4" aria-hidden="true" />{t.preview}</span>
+    <span className="inline-flex items-center gap-2 text-xs font-bold text-brand-700"><Code2 className="h-4 w-4" aria-hidden="true" />{t.preview}</span>
     <h1 className="mt-5 max-w-xl font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t.chooseTitle}</h1>
     <p className="mt-3 max-w-xl text-slate-600">{t.chooseSub}</p>
     <form onSubmit={submit} className="mt-8">

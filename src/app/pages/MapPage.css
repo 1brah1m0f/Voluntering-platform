@@ -7,7 +7,7 @@
   --map-border: #dce7e1;
   --map-text: #284d48;
   --map-muted: #627b73;
-  --map-accent: #1b626c;
+  --map-accent: #0a5a63;
   --map-accent-soft: #e6f1ee;
   --map-shadow: #153d3c26;
   --map-canvas: #e8eeea;
@@ -58,7 +58,7 @@
 .openly-map .map-country-chips::-webkit-scrollbar { display: none; }
 .openly-map .map-country-chip { display: inline-flex; align-items: center; flex-shrink: 0; gap: 7px; min-height: 38px; border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 700; color: var(--map-text); cursor: pointer; transition: background 160ms ease, color 160ms ease; }
 .openly-map .map-country-chip:hover { background: var(--map-accent-soft); }
-.openly-map .map-country-chip.is-active { background: #1b626c; color: #fff; }
+.openly-map .map-country-chip.is-active { background: #0a5a63; color: #fff; }
 .openly-map .map-chip-flag { font-size: 17px; line-height: 1; }
 .openly-map .map-chip-count { display: grid; min-width: 20px; height: 20px; padding: 0 4px; place-items: center; border-radius: 6px; background: var(--map-muted-surface); color: var(--map-muted); font-size: 10px; font-variant-numeric: tabular-nums; }
 .openly-map .is-active .map-chip-count { background: #ffffff25; color: #fff; }
@@ -117,7 +117,7 @@
 .openly-map .map-event { animation: map-card-in 300ms cubic-bezier(.2,.8,.2,1) var(--card-delay, 0ms) both; }
 .openly-map .map-event-link { border-color: var(--map-border); border-radius: 14px; background: var(--map-surface); transition: transform 160ms ease, border-color 160ms ease; }
 .openly-map .map-event-link:hover { transform: translateY(-2px); border-color: var(--map-accent); }
-.openly-map .map-panel-link { display: flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0; margin: 3px 16px 14px; padding: 12px; border-radius: 12px; background: #1b626c; color: #fff; font-size: 12px; font-weight: 700; transition: background 160ms ease, gap 160ms ease; }
+.openly-map .map-panel-link { display: flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0; margin: 3px 16px 14px; padding: 12px; border-radius: 12px; background: #0a5a63; color: #fff; font-size: 12px; font-weight: 700; transition: background 160ms ease, gap 160ms ease; }
 .openly-map .map-panel-link:hover { gap: 12px; background: #0f3a42; }
 .openly-map .map-panel-empty { margin: 0 16px 16px; padding: 28px 16px; border: 1px dashed var(--map-border); border-radius: 14px; background: var(--map-surface); color: var(--map-muted); font-size: 13px; text-align: center; }
 

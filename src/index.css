@@ -26,7 +26,7 @@
 }
 
 @utility app-surface {
-  background: #f7f8fa;
+  background: var(--color-paper);
 }
 
 @utility surface-card {
@@ -34,86 +34,27 @@
 }
 
 @utility btn-primary {
-  @apply relative isolate overflow-hidden inline-flex items-center justify-center gap-2 rounded-full bg-coral-700 px-5 py-2.5 sm:px-6 sm:py-3 font-semibold text-white shadow-lg shadow-coral-700/25 transition hover:-translate-y-0.5 hover:bg-coral-800 active:translate-y-0 disabled:cursor-not-allowed;
-  /* Disabled: neutral grey, so it reads as "not available" rather than as a faded, broken red. */
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-700 px-5 py-2.5 text-center font-semibold text-white transition-colors hover:bg-brand-800 active:bg-brand-900 disabled:cursor-not-allowed;
+  /* Disabled: neutral grey, so it reads as "not available". */
   &:disabled {
-    @apply translate-y-0 bg-slate-200 text-slate-500 shadow-none;
-  }
-  &:disabled::after {
-    display: none;
-  }
-  /* Light sweep across primary buttons. */
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 50%;
-    z-index: -1;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.35),
-      transparent
-    );
-    transform: translateX(-120%) skewX(-20deg);
-    animation: sweep 3.2s ease-in-out infinite;
+    @apply bg-slate-200 text-slate-500;
   }
 }
 
 @utility btn-secondary {
-  @apply inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2.5 sm:px-6 sm:py-3 font-semibold text-slate-800 transition hover:border-brand-300 hover:text-brand-700;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-center font-semibold text-ink transition-colors hover:border-brand-600 hover:text-brand-700;
 }
 
 @utility field-surface {
-  @apply w-full rounded-xl sm:rounded-2xl border border-line bg-white px-3.5 py-2.5 sm:px-4 sm:py-3 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-500 focus:border-brand-500 focus:outline-hidden focus:ring-4 focus:ring-brand-100;
+  @apply w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 transition-colors placeholder:text-slate-500 focus:border-brand-600 focus:outline-hidden focus:ring-3 focus:ring-brand-100;
 }
 
-@utility eyebrow {
-  @apply mb-3 inline-block rounded-full px-3.5 py-1 text-xs font-bold uppercase tracking-wider;
+@utility page-title {
+  @apply text-balance text-[1.75rem] font-bold leading-tight tracking-[-0.015em] sm:text-4xl;
 }
 
 @utility section-title {
-  @apply text-balance text-3xl font-extrabold leading-[1.2]! tracking-tight sm:text-4xl lg:text-[2.75rem];
-}
-
-@utility section-sub {
-  @apply mt-4 text-base leading-7 text-slate-700 sm:text-lg sm:leading-8;
-}
-
-@utility bg-dots {
-  background-image: radial-gradient(
-    rgba(15, 58, 66, 0.12) 1px,
-    transparent 1px
-  );
-  background-size: 22px 22px;
-}
-
-@utility bg-dots-light {
-  background-image: radial-gradient(
-    rgba(255, 255, 255, 0.25) 1px,
-    transparent 1px
-  );
-  background-size: 22px 22px;
-}
-
-@utility mask-fade-y {
-  mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    black 20%,
-    black 70%,
-    transparent
-  );
-}
-
-@utility mask-fade-x {
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black 12%,
-    black 88%,
-    transparent
-  );
+  @apply text-balance text-2xl font-bold leading-tight tracking-[-0.01em] sm:text-3xl;
 }
 
 @utility mask-fade-edges {
@@ -128,104 +69,6 @@
   @media (min-width: 640px) {
     mask-image: none;
   }
-}
-
-@utility text-gradient {
-  @apply bg-clip-text text-transparent;
-  background-image: linear-gradient(
-    90deg,
-    #1b626c,
-    #1f98a1,
-    #fb5d3b,
-    #8b5cf6,
-    #1b626c
-  );
-  background-size: 300% auto;
-  animation: shine 8s linear infinite;
-}
-
-@utility reveal {
-  opacity: 0;
-  transform: translateY(40px);
-  transition:
-    opacity 0.8s cubic-bezier(0.5, 0, 0, 1),
-    transform 0.8s cubic-bezier(0.5, 0, 0, 1);
-  &.is-visible {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@utility reveal-left {
-  transform: translateX(-60px);
-}
-
-@utility reveal-right {
-  transform: translateX(60px);
-}
-
-@utility reveal-scale {
-  transform: scale(0.9);
-}
-
-@utility is-visible {
-  &.reveal {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@utility tilt-card {
-  /* 3D tilt driven by useInteractions(); transform is set inline on hover. */
-  transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-@utility particle {
-  position: absolute;
-  bottom: -12px;
-  border-radius: 9999px;
-  pointer-events: none;
-  opacity: 0;
-  background: linear-gradient(135deg, #3ab4bb, #fb5d3b);
-  animation: particle-rise linear infinite;
-}
-
-@utility orb {
-  position: absolute;
-  border-radius: 9999px;
-  pointer-events: none;
-  filter: blur(70px);
-  transition: transform 0.6s ease-out;
-}
-
-@utility logo-track {
-  /* Logo marquee: always moves, like a news ticker. Defined here (not in the
-     Tailwind config) so it can't go missing from a stale build. */
-  animation: logo-marquee 12s linear infinite;
-}
-
-@utility logo-card {
-  /* Marquee logo cards; ProgramStrip sets scale/shadow inline as the cursor nears. */
-  transition:
-    transform 0.18s ease-out,
-    box-shadow 0.25s ease-out;
-  will-change: transform;
-}
-
-@utility click-ring {
-  position: absolute;
-  width: 34px;
-  height: 34px;
-  border: 3px solid rgba(31, 152, 161, 0.9);
-  border-radius: 9999px;
-  pointer-events: none;
-  transform: scale(0.4);
-  box-shadow: 0 0 12px rgba(31, 152, 161, 0.5);
-  animation: ring-expand 0.55s ease-out forwards;
 }
 
 @layer base {
@@ -250,35 +93,14 @@
     @apply font-display text-ink;
   }
   :focus-visible {
-    @apply outline-hidden ring-2 ring-coral-500 ring-offset-2;
+    @apply outline-hidden ring-2 ring-brand-600 ring-offset-2;
   }
 }
 
-@keyframes shine {
-  to { background-position: 300% center; }
-}
 @keyframes row-in {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
-@keyframes logo-marquee {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
-}
-@keyframes sweep {
-  0%, 55% { transform: translateX(-120%) skewX(-20deg); }
-  100% { transform: translateX(320%) skewX(-20deg); }
-}
-@keyframes particle-rise {
-  0% { transform: translate(0, 0) scale(1); opacity: 0; }
-  10% { opacity: 0.7; }
-  90% { opacity: 0.3; }
-  100% { transform: translate(40px, -110vh) scale(0.3); opacity: 0; }
-}
-@keyframes ring-expand {
-  to { transform: scale(3.4); opacity: 0; }
-}
-
 /* Map panel / bottom sheet sliding in. */
 @keyframes sheet-up {
   from { transform: translateY(1.5rem); opacity: 0; }
@@ -295,9 +117,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal { opacity: 1; transform: none; transition: none; }
-  .animate-float, .animate-float-slow, .animate-blob, .text-gradient, .btn-primary::after { animation: none; }
-  .particle, .click-ring { display: none; }
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Leaflet custom map pins */
@@ -305,15 +129,3 @@
   background: transparent !important;
   border: none !important;
 }
-
-
-/* Shared app controls use quiet surfaces and clear text. */
-.app-surface .btn-primary {
-  border-radius: 12px;
-  box-shadow: none;
-}
-.app-surface .btn-primary:hover { transform: none; }
-.app-surface .btn-primary::after { display: none; }
-.app-surface .btn-secondary { border-radius: 12px; }
-.app-surface .field-surface { border-radius: 10px; box-shadow: none; }
-.app-surface p { line-height: 1.6; }

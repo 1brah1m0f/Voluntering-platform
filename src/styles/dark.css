@@ -52,11 +52,7 @@
 @layer utilities {
   @media screen {
     :root[data-theme='dark'] {
-      .app-surface {
-        background:
-          radial-gradient(circle at 90% 0%, rgb(31 152 161 / 0.07), transparent 30rem),
-          var(--surface-base);
-      }
+      .app-surface { background: var(--surface-base); }
 
       .bg-white, .surface-card, .btn-secondary, .field-surface {
         background-color: var(--surface-card);
@@ -174,13 +170,19 @@
       .via-sky-50\/60 { --tw-gradient-via: rgb(23 52 67 / 0.6); }
       .from-brand-200\/60 { --tw-gradient-from: rgb(39 87 93 / 0.5); }
       .to-coral-200\/60 { --tw-gradient-to: rgb(96 56 48 / 0.4); }
-      .bg-dots { background-image: radial-gradient(rgb(155 200 207 / 0.12) 1px, transparent 1px); }
-      .text-gradient {
-        background-image: linear-gradient(90deg, #79d6d8, #9de4e6, #ffac97, #c5b2f4, #79d6d8);
-      }
 
       /* Logos are original assets intended for white; keep a small light inset. */
-      .logo-card, .bg-white:has(> img.object-contain) { background-color: #f5f8f6; }
+      .logo-inset { background-color: #f5f8f6; }
+      footer .logo-inset, section > div > ul .logo-inset { padding-inline: 0.5rem; }
+
+      /* Date tiles and selected controls. */
+      .text-amber-950 { color: #f7cf7c; }
+      .bg-coral-700 { background-color: #b8412a; }
+      .bg-brand-700 { background-color: #0f7480; }
+      .bg-brand-800 { background-color: #0c4a52; }
+      .border-brand-700 { border-color: #4fb8c0; }
+      .hover\:bg-brand-800:hover, .btn-primary:hover { background-color: #12838f; }
+      .btn-primary { background-color: #0f7480; }
       [role='switch'] > .bg-white { background-color: #ffffff; }
 
       /* SVG score labels and tracks otherwise have fixed light-mode colours. */

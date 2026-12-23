@@ -7,7 +7,7 @@ import { answerById, answers, findAnswer } from './answers';
 type Turn = { id: number; question: string; answerId?: string };
 const copy = {
   az: {
-    title: 'Sualını ver', badge: 'Hazır cavablar · limitsiz',
+    title: 'Sualını ver', 
     sub: 'Müraciət və platforma barədə qısa cavablar. Bu çat gündəlik AI limitini azaltmır.',
     greeting: 'Salam! Müraciət, CV, motivasiya məktubu və fürsət axtarışı barədə kömək edə bilərəm. Mövzu seç və ya sualını yaz.',
     fallback: 'Bu sual üçün hazır cavab tapmadım. CV, motivasiya məktubu, müraciət, xərclər və ya fürsət axtarışı barədə daha konkret sual yaz, yaxud aşağıdakı mövzulardan birini seç. Konkret layihənin şərtlərini onun rəsmi elanından yoxla.',
@@ -15,7 +15,7 @@ const copy = {
     topics: 'Sürətli suallar', you: 'Sən', bot: 'Openly köməkçi', transcript: 'Söhbət',
   },
   en: {
-    title: 'Ask a question', badge: 'Prepared answers · unlimited',
+    title: 'Ask a question', 
     sub: 'Quick help with applications and the platform. This chat does not use your daily AI allowance.',
     greeting: 'Hi! I can help with applications, CVs, motivation letters and finding opportunities. Choose a topic or type your question.',
     fallback: 'I couldn’t find a prepared answer for that question. Ask more specifically about CVs, motivation letters, applications, costs or finding opportunities, or choose a topic below. Check the official listing for a particular project’s conditions.',
@@ -51,12 +51,11 @@ export default function TemplateChat() {
   const submit = (event: FormEvent) => { event.preventDefault(); ask(draft); };
 
   return (
-    <section className="overflow-hidden rounded-3xl border border-line bg-white shadow-xs" aria-labelledby={`${uid}-title`}>
+    <section className="overflow-hidden rounded-3xl border border-line bg-white" aria-labelledby={`${uid}-title`}>
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line p-5 sm:p-6">
         <div className="min-w-0 flex-1">
           <h2 id={`${uid}-title`} className="flex items-center gap-2 text-xl font-bold"><MessageCircle className="h-5 w-5 text-brand-700" aria-hidden="true" />{t.title}</h2>
           <p className="mt-1 text-sm text-slate-600">{t.sub}</p>
-          <span className="mt-3 inline-block rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800">{t.badge}</span>
         </div>
         <button type="button" disabled={!turns.length} onClick={() => { setTurns([]); setDraft(''); input.current?.focus(); }} aria-label={t.reset} title={t.reset} className="rounded-full p-2.5 text-slate-500 hover:bg-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700 disabled:opacity-40">
           <RotateCcw className="h-4 w-4" aria-hidden="true" />

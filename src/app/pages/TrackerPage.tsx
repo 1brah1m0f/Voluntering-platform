@@ -6,8 +6,8 @@ import { STATUSES, STATUS_ORDER } from '../taxonomy';
 import { useAppText } from '../text';
 import { prepProgress } from '../checklist';
 import type { Status } from '../types';
-import { DeadlineChip, ErrorState, ProgramBadge, Spinner, statusClass } from '../ui';
-import { daysUntil, formatDate } from '../util';
+import { DateTile, DaysLeft } from '../OpportunityRow';
+import { ErrorState, Spinner, statusClass } from '../ui';
 
 export default function TrackerPage() {
   const { tx, lang } = useAppText();
@@ -34,99 +34,89 @@ export default function TrackerPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-extrabold tracking-tight sm:text-[2.75rem] sm:leading-[1.1]">{tx.tracker.title}</h1>
-      <p className="mt-1 text-slate-600 sm:mt-2 sm:text-lg">{tx.tracker.sub}</p>
-
-      {/* Phones: the five tabs wrap onto a second row instead of scrolling out of sight. */}
-      <div role="tablist" className="mt-6 flex flex-wrap gap-1 rounded-2xl bg-white p-1 shadow-xs ring-1 ring-slate-200 sm:rounded-full">
-        {(['all', ...STATUS_ORDER] as const).map((s) => {
-          const n = s === 'all' ? rows.length : rows.filter((r) => r.item.status === s).length;
-          return (
-            <button
-              key={s}
-              role="tab"
-              type="button"
-              aria-selected={tab === s}
-              onClick={() => setTab(s)}
-              className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold transition ${
-                tab === s ? 'bg-brand-700 text-white' : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {s === 'all' ? tx.tracker.all : STATUSES[s][lang]}
-              <span className={`rounded-full px-1.5 text-[11px] font-bold ${tab === s ? 'bg-white/20' : 'bg-slate-100'}`}>{n}</span>
-            </button>
-          );
-        })}
-      </div>
+      <h1 className="page-title">{tx.tracker.title}</h1>
+      <p className="mt-1 text-slate-600">{tx.tracker.sub}</p>
 
       {rows.length === 0 ? (
-        <div className="mt-10 rounded-3xl border border-dashed border-slate-300 py-14 text-center">
-          <p className="text-slate-500">{tx.tracker.empty}</p>
+        <div className="mt-6 rounded-2xl border border-line bg-white px-6 py-12 text-center">
+          <p className="text-slate-700">{tx.tracker.empty}</p>
           <Link to="/app" className="btn-primary mt-5">
             {tx.tracker.emptyCta}
           </Link>
         </div>
       ) : (
-        <ul className="mt-4 space-y-3">
-          {visible.map(({ o, item }) => {
-            const d = daysUntil(o.deadline);
-            const prep = prepProgress(o, item.checklist);
-            return (
-              <li key={o.id} className="flex animate-[row-in_0.3s_ease] flex-col gap-4 rounded-3xl border border-line bg-white p-4 shadow-xs transition hover:border-brand-200 hover:shadow-card sm:flex-row sm:items-center">
-                <div className="flex min-w-0 flex-1 items-start gap-3">
-                  <ProgramBadge program={o.program} />
-                  <div className="min-w-0">
-                    <Link to={`/o/${o.id}`} className="font-bold text-slate-900 hover:text-brand-700">
+        <>
+          {/* Phones: the tabs wrap onto a second row instead of scrolling out of sight. */}
+          <div role="tablist" className="mt-5 flex flex-wrap gap-2">
+            {(['all', ...STATUS_ORDER] as const).map((s) => {
+              const n = s === 'all' ? rows.length : rows.filter((r) => r.item.status === s).length;
+              if (n === 0) return null;
+              return (
+                <button
+                  key={s}
+                  role="tab"
+                  type="button"
+                  aria-selected={tab === s}
+                  onClick={() => setTab(s)}
+                  className={`min-h-10 rounded-lg border px-3.5 text-[0.9375rem] font-medium transition-colors ${
+                    tab === s ? 'border-brand-700 bg-brand-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-brand-600 hover:text-brand-700'
+                  }`}
+                >
+                  {s === 'all' ? tx.tracker.all : STATUSES[s][lang]} <span className="tabular-nums">{n}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <ul className="mt-4 divide-y divide-line rounded-2xl border border-line bg-white">
+            {visible.map(({ o, item }) => {
+              const prep = prepProgress(o, item.checklist);
+              return (
+                <li key={o.id} className="flex flex-wrap items-start gap-x-4 gap-y-3 px-4 sm:items-center sm:gap-x-5 py-4 sm:flex-nowrap sm:px-5">
+                  <DateTile deadline={o.deadline} />
+                  <div className="min-w-0 flex-1">
+                    <Link to={`/o/${o.id}`} className="text-[1.0625rem] font-semibold leading-snug text-ink hover:text-brand-700">
                       {o.title}
                     </Link>
-                    <p className="mt-0.5 text-sm text-slate-500">
-                      {o.program} · {formatDate(o.deadline, lang)}
-                    </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <DeadlineChip deadline={o.deadline} />
-                      {d >= 0 && (
-                        <span className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
-                          <span
-                            className={`block h-full rounded-full ${d <= 3 ? 'bg-coral-500' : d <= 7 ? 'bg-amber-400' : 'bg-brand-400'}`}
-                            style={{ width: `${Math.max(8, 100 - (d / 30) * 100)}%` }}
-                          />
-                        </span>
-                      )}
+                    <p className="mt-0.5 text-sm text-slate-600">{o.program}</p>
+                    <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                      {/* Once applied, the deadline no longer matters. */}
                       {item.status === 'saved' && (
-                        <Link to={`/o/${o.id}`} className="whitespace-nowrap text-xs font-semibold text-slate-500 hover:text-brand-700">
-                          {tx.dash.prep(prep.done, prep.total)}
-                        </Link>
+                        <>
+                          <DaysLeft deadline={o.deadline} />
+                          <span className="text-slate-600">{tx.dash.prep(prep.done, prep.total)}</span>
+                        </>
                       )}
-                    </div>
+                    </p>
                   </div>
-                </div>
-                <div className="flex items-center gap-2 sm:shrink-0">
-                  <select
-                    value={item.status}
-                    onChange={(e) => run(() => setStatus(o.id, e.target.value as Status))}
-                    aria-label={tx.detail.status}
-                    className={`rounded-full border-0 px-3 py-1.5 text-sm font-bold focus:ring-2 focus:ring-brand-300 ${statusClass(item.status)}`}
-                  >
-                    {STATUS_ORDER.map((s) => (
-                      <option key={s} value={s}>
-                        {STATUSES[s][lang]}
-                      </option>
-                    ))}
-                  </select>
-                  <button
-                    type="button"
-                    onClick={() => confirm(tx.tracker.confirmRemove(o.title)) && run(() => unsave(o.id))}
-                    aria-label={tx.detail.remove}
-                    title={tx.detail.remove}
-                    className="rounded-full p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                  <div className="flex w-full items-center gap-2 sm:w-auto">
+                    <select
+                      value={item.status}
+                      onChange={(e) => run(() => setStatus(o.id, e.target.value as Status))}
+                      aria-label={tx.detail.status}
+                      className={`min-h-11 flex-1 rounded-lg border border-transparent px-3 text-[0.9375rem] font-semibold sm:flex-none ${statusClass(item.status)}`}
+                    >
+                      {STATUS_ORDER.map((s) => (
+                        <option key={s} value={s}>
+                          {STATUSES[s][lang]}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => confirm(tx.tracker.confirmRemove(o.title)) && run(() => unsave(o.id))}
+                      aria-label={tx.detail.remove}
+                      title={tx.detail.remove}
+                      className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-700"
+                    >
+                      <Trash2 className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
     </div>
   );

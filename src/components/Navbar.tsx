@@ -1,135 +1,66 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight, Menu, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Menu } from 'lucide-react';
+import { Link, NavLink } from 'react-router-dom';
 import { BRAND } from '../config';
-import { useLang, type Lang } from '../i18n';
-import { useAuth } from '../app/AuthContext';
+import { useLang } from '../i18n';
 import { Logo } from './Icons';
-import ThemeToggle from './ThemeToggle';
+import { DisplaySettings, SiteMenu, menuItemClass } from './SiteMenu';
 
-export default function Navbar() {
-  const { t, lang, setLang } = useLang();
-  const { userId, loading } = useAuth();
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const signedIn = !loading && !!userId;
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
+/** Top bar for guests, on the landing page and on every public page. `back` returns them here after signing in. */
+export default function Navbar({ back }: { back?: { from: string } }) {
+  const { t } = useLang();
   const links = [
-    { href: '/app', label: t.nav.opportunities },
-    { href: '/guides', label: t.nav.guides },
-    { href: '#pricing', label: t.nav.pricing },
-    { href: '#faq', label: t.faq.eyebrow },
+    { to: '/app', label: t.nav.opportunities },
+    { to: '/guides', label: t.nav.guides },
   ];
-
   return (
-    <header className={`sticky top-0 z-50 transition ${scrolled || open ? 'border-b border-slate-200/70 bg-white/90 backdrop-blur-md' : 'bg-transparent'}`}>
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:shadow-sm">
+    <header className="sticky top-0 z-50 border-b border-line bg-white print:hidden">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-10 focus:rounded-md focus:bg-white focus:px-3 focus:py-2">
         {t.nav.skip}
       </a>
-      <nav className="container-x flex h-16 items-center justify-between gap-3" aria-label="Main">
-        <a href="#top" className="flex shrink-0 items-center gap-2 text-lg font-extrabold text-slate-900">
+      <div className="container-x flex h-16 items-center gap-2 sm:gap-6">
+        <Link to="/" className="flex shrink-0 items-center gap-2 text-xl font-bold tracking-tight text-ink">
           <Logo className="h-8 w-8" />
           {BRAND}
-        </a>
-
-        <ul className="hidden items-center gap-8 md:flex">
+        </Link>
+        <nav aria-label={t.nav.menu} className="hidden items-center gap-1 md:flex">
           {links.map((l) => (
-            <li key={l.href}>
-              <a href={l.href} className="text-sm font-semibold text-slate-700 transition hover:text-brand-700">
-                {l.label}
-              </a>
-            </li>
+            <NavLink
+              key={l.to}
+              to={l.to}
+              className={({ isActive }) => `rounded-lg px-3 py-2 text-[0.9375rem] font-medium transition-colors ${isActive ? 'text-brand-700 underline decoration-2 underline-offset-8' : 'text-slate-700 hover:text-brand-700'}`}
+            >
+              {l.label}
+            </NavLink>
           ))}
-        </ul>
-
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <div role="group" aria-label={t.nav.langLabel} className="hidden rounded-full border border-slate-200 bg-white p-0.5 text-xs font-bold sm:flex">
-            {(['az', 'en'] as Lang[]).map((l) => (
-              <button
-                key={l}
-                type="button"
-                onClick={() => setLang(l)}
-                aria-pressed={lang === l}
-                className={`rounded-full px-2.5 py-1 uppercase transition ${lang === l ? 'bg-brand-700 text-white' : 'text-slate-600 hover:text-brand-700'}`}
-              >
-                {l}
-              </button>
-            ))}
-          </div>
-
-          {signedIn ? (
-            <Link to="/app" className="btn-primary px-4! py-2! text-sm">
-              {t.nav.openApp}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          ) : (
-            <>
-              <Link to="/login" className="rounded-full px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-brand-700">
-                {t.nav.login}
-              </Link>
-              <Link to="/register" className="btn-primary hidden px-5! py-2! text-sm sm:inline-flex">
-                {t.nav.cta}
-              </Link>
-            </>
-          )}
-
-          <button
-            type="button"
-            className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 md:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={t.nav.menu}
-            onClick={() => setOpen((o) => !o)}
-          >
-            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
-        </div>
-      </nav>
-
-      {open && (
-        <div id="mobile-menu" className="border-t border-slate-200 bg-white/95 shadow-soft backdrop-blur-sm md:hidden">
-          <ul className="container-x flex flex-col gap-1 py-3">
-            {links.map((l) => (
-              <li key={l.href}>
-                <a href={l.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-3 font-semibold text-slate-700 hover:bg-brand-50">
-                  {l.label}
-                </a>
-              </li>
-            ))}
-            <li className="flex items-center justify-between px-3 py-2">
-              <span className="text-sm font-semibold text-slate-500">{t.nav.langLabel}</span>
-              <div role="group" aria-label={t.nav.langLabel} className="flex rounded-full border border-slate-200 bg-white p-0.5 text-xs font-bold">
-                {(['az', 'en'] as Lang[]).map((l) => (
-                  <button
-                    key={l}
-                    type="button"
-                    onClick={() => setLang(l)}
-                    aria-pressed={lang === l}
-                    className={`rounded-full px-3 py-1 uppercase transition ${lang === l ? 'bg-brand-700 text-white' : 'text-slate-600'}`}
-                  >
-                    {l}
-                  </button>
-                ))}
-              </div>
-            </li>
-            {!signedIn && (
-              <li className="pt-2">
-                <Link to="/register" onClick={() => setOpen(false)} className="btn-primary w-full">
-                  {t.nav.cta}
+        </nav>
+        <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <Link to="/login" state={back} className="hidden rounded-lg px-3 py-2 text-[0.9375rem] font-semibold text-slate-700 transition-colors hover:text-brand-700 sm:block">
+            {t.nav.login}
+          </Link>
+          <Link to="/register" state={back} className="btn-primary min-h-10! px-4! py-1.5! text-[0.9375rem]">
+            {t.nav.cta}
+          </Link>
+          <SiteMenu label={t.nav.menu} button={<Menu className="h-6 w-6" aria-hidden="true" />}>
+            <ul className="pb-2 md:hidden">
+              {links.map((l) => (
+                <li key={l.to}>
+                  <Link to={l.to} className={menuItemClass}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+              <li className="sm:hidden">
+                <Link to="/login" state={back} className={menuItemClass}>
+                  {t.nav.login}
                 </Link>
               </li>
-            )}
-          </ul>
+            </ul>
+            <div className="max-md:contents md:[&>div]:border-t-0 md:[&>div]:pt-0">
+              <DisplaySettings />
+            </div>
+          </SiteMenu>
         </div>
-      )}
+      </div>
     </header>
   );
 }

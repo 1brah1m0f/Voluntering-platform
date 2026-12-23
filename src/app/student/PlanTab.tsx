@@ -141,7 +141,7 @@ export function PlanTab({
                   <span className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl border-[1.5px] border-dashed border-slate-400 leading-none text-slate-700" aria-hidden="true">
                     {item.info.kind === 'exact' ? (
                       <>
-                        <span className="text-[0.6875rem] font-bold uppercase tracking-widest">{monthShort(Number(item.info.date.slice(5, 7)))}</span>
+                        <span className="text-[0.6875rem] font-bold">{monthShort(Number(item.info.date.slice(5, 7)))}</span>
                         <span className="mt-0.5 font-display text-2xl font-extrabold">{Number(item.info.date.slice(8, 10))}</span>
                       </>
                     ) : item.info.kind === 'window' ? (
@@ -151,7 +151,7 @@ export function PlanTab({
                     )}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{item.kind === 'sch' ? tx.student.tabs.scholarships : tx.student.tabs.universities}</p>
+                    <p className="text-xs font-bold text-slate-500">{item.kind === 'sch' ? tx.student.tabs.scholarships : tx.student.tabs.universities}</p>
                     <button type="button" onClick={() => open(item)} className="block max-w-full truncate text-left font-bold text-ink hover:text-brand-700">
                       {item.name}
                     </button>
@@ -234,7 +234,7 @@ function ListGroup({ title, empty, browse, items }: { title: string; empty: stri
   const { tx } = useAppText();
   return (
     <div className="mt-5">
-      <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">{title}</h3>
+      <h3 className="text-xs font-bold text-slate-500">{title}</h3>
       {items.length === 0 ? (
         <p className="mt-2 flex flex-wrap items-center gap-x-3 rounded-2xl bg-paper px-4 py-3 text-sm text-slate-600">
           {empty}

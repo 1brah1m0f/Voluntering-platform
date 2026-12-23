@@ -26,7 +26,7 @@ export default function HackathonsPage() {
   const technologies = [...new Set(rows.flatMap(h => h.technologies))].sort();
   return <div className="space-y-6">
     <header className="flex flex-wrap items-start justify-between gap-4">
-      <div><p className="mb-2 text-xs font-bold uppercase tracking-widest text-brand-700">{t.preview}</p><h1 className="font-display text-3xl font-extrabold tracking-tight">{t.title}</h1><p className="mt-2 max-w-xl text-sm text-slate-600 sm:text-base">{t.subtitle}</p></div>
+      <div><p className="mb-2 text-xs font-bold text-brand-700">{t.preview}</p><h1 className="font-display text-3xl font-extrabold tracking-tight">{t.title}</h1><p className="mt-2 max-w-xl text-sm text-slate-600 sm:text-base">{t.subtitle}</p></div>
       <Link className="btn-primary text-sm" to="/admin/hackathons/new"><Plus className="h-4 w-4" aria-hidden="true" />{t.new}</Link>
     </header>
     <div className="grid grid-cols-3 divide-x divide-line rounded-2xl border border-line bg-white">

@@ -1,72 +1,68 @@
 @theme {
-  --font-sans: 'DM Sans', system-ui, -apple-system, Segoe UI, sans-serif;
-  --font-display: 'Plus Jakarta Sans', sans-serif;
+  /* One family for everything. Onest has all Azerbaijani letters and the manat sign. */
+  --font-sans: 'Onest Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-sans);
+  --font-weight-bold: 650;
+  --font-weight-extrabold: 700;
+
+  /* Small radii: 6px tags, 8px controls, 12px panels. */
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 0.75rem;
+  --radius-4xl: 0.75rem;
 
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.25rem;
   --text-sm: 0.9375rem;
   --text-sm--line-height: 1.4rem;
 
-  --color-paper: #f5f2ea;
-  --color-ink: #0f2a2e;
-  --color-line: #e4dfd3;
+  /* Colour has a job:
+     brand (teal) = things you can press and what is selected;
+     coral (red)  = a deadline that is very close;
+     amber        = a deadline this week, warnings;
+     everything else is ink on white or light grey. */
+  --color-paper: #f3f6f6;
+  --color-ink: #14252b;
+  --color-line: #dbe3e4;
 
-  --color-slate-400: #7d8a9e;
-  --color-slate-500: #566478;
+  --color-slate-400: #74838c;
+  --color-slate-500: #55656e;
+  --color-slate-600: #43535c;
+  --color-slate-700: #31424a;
+  --color-slate-800: #203138;
+  --color-slate-900: #14252b;
 
-  --color-brand-50: #effbfb;
-  --color-brand-100: #d5f3f3;
-  --color-brand-200: #afe6e7;
-  --color-brand-300: #78d2d5;
-  --color-brand-400: #3ab4bb;
-  --color-brand-500: #1f98a1;
-  --color-brand-600: #1b7a85;
-  --color-brand-700: #1b626c;
-  --color-brand-800: #1c515a;
-  --color-brand-900: #0f3a42;
-  --color-brand-950: #082a31;
+  --color-brand-50: #e8f4f4;
+  --color-brand-100: #cfe8e9;
+  --color-brand-200: #a3d2d5;
+  --color-brand-300: #6db5ba;
+  --color-brand-400: #38979f;
+  --color-brand-500: #177d87;
+  --color-brand-600: #0d6b75;
+  --color-brand-700: #0a5a63;
+  --color-brand-800: #094a52;
+  --color-brand-900: #0a3b42;
+  --color-brand-950: #07282d;
 
-  --color-coral-50: #fff4f1;
-  --color-coral-100: #ffe6df;
-  --color-coral-200: #ffd0c4;
-  --color-coral-300: #ffae9b;
-  --color-coral-400: #ff8063;
-  --color-coral-500: #fb5d3b;
-  --color-coral-600: #e8431f;
-  --color-coral-700: #c33416;
-  --color-coral-800: #a12e17;
-  --color-coral-900: #852c1a;
+  --color-coral-50: #fdf0ed;
+  --color-coral-100: #fbdfd9;
+  --color-coral-200: #f5bfb4;
+  --color-coral-300: #ec9685;
+  --color-coral-400: #e06a53;
+  --color-coral-500: #d14a30;
+  --color-coral-600: #bc371e;
+  --color-coral-700: #a42c16;
+  --color-coral-800: #862414;
+  --color-coral-900: #6c2013;
 
-  --shadow-soft: 0 10px 40px -12px rgba(15, 58, 66, 0.18);
-  --shadow-card:
-    0 2px 10px -2px rgba(15, 58, 66, 0.08),
-    0 8px 24px -8px rgba(15, 58, 66, 0.1);
+  /* Sun yellow from the logo: only on the teal search band and selected dates. */
+  --color-sun: #ffc83d;
 
-  --animate-float: float 6s ease-in-out infinite;
-  --animate-float-slow: float 8s ease-in-out infinite;
-  --animate-blob: blob 14s ease-in-out infinite;
-
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-8px);
-    }
-  }
-  @keyframes blob {
-    0%,
-    100% {
-      transform: translate(0, 0) scale(1);
-    }
-    33% {
-      transform: translate(30px, -20px) scale(1.08);
-    }
-    66% {
-      transform: translate(-20px, 20px) scale(0.95);
-    }
-  }
+  /* No drop shadows on resting surfaces; one soft shadow for things that float. */
+  --shadow-xs: 0 0 #0000;
+  --shadow-card: 0 1px 2px rgb(20 37 43 / 0.06);
+  --shadow-soft: 0 8px 28px -8px rgb(20 37 43 / 0.22);
 }
 
 /* Semantic surfaces keep the brand colours independent from the page theme.
@@ -75,14 +71,14 @@
   :root {
     --surface-base: #ffffff;
     --surface-card: #ffffff;
-    --surface-muted: #f5f2ea;
-    --surface-raised: #f8fafc;
-    --text-primary: #0f2a2e;
-    --text-secondary: #334155;
-    --text-muted: #566478;
-    --border-subtle: #e4dfd3;
-    --accent-teal: #1b626c;
-    --accent-coral: #c33416;
+    --surface-muted: #f3f6f6;
+    --surface-raised: #f7f9f9;
+    --text-primary: #14252b;
+    --text-secondary: #31424a;
+    --text-muted: #55656e;
+    --border-subtle: #dbe3e4;
+    --accent-teal: #0a5a63;
+    --accent-coral: #a42c16;
   }
 
   @media screen {
@@ -112,15 +108,9 @@
 @layer theme {
   @media screen and (max-width: 639px) {
     :root {
-      --text-xs: 0.75rem;
-      --text-xs--line-height: 1.125rem;
-      --text-sm: 0.875rem;
-      --text-sm--line-height: 1.3125rem;
-      --text-base: 0.875rem;
-      --text-base--line-height: 1.375rem;
-      --text-lg: 1rem;
+      --text-lg: 1.0625rem;
       --text-lg--line-height: 1.5rem;
-      --text-xl: 1.125rem;
+      --text-xl: 1.1875rem;
       --text-xl--line-height: 1.625rem;
       --text-2xl: 1.25rem;
       --text-2xl--line-height: 1.75rem;
