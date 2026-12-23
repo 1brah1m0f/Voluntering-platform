@@ -79,9 +79,8 @@ void main() {
     expect(find.text('Son tarix 26 dekabr 2026, şənbə'), findsOneWidget);
     expect(find.text('1–9 fevral 2027'), findsOneWidget);
     expect(find.text('Rəsmi səhifədə müraciət et'), findsOneWidget);
-    await tester.scrollUntilVisible(find.byType(TextField).last, 200, scrollable: find.byType(Scrollable).last);
-    await tester.enterText(find.byType(TextField).last, 'Motivasiya məktubu');
-    await tester.pageBack();
+    await tester.enterText(find.byType(TextField), 'Motivasiya məktubu');
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(s.store.saved['a']!.note, 'Motivasiya məktubu');
   });

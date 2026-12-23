@@ -115,7 +115,7 @@ class _StatusLabel extends StatelessWidget {
     };
     return Container(
       // The whole height a finger needs.
-      constraints: const BoxConstraints(minHeight: 44),
+      constraints: const BoxConstraints(minHeight: 48),
       padding: const EdgeInsets.only(left: 14, right: 8),
       decoration: BoxDecoration(
         color: Color.alphaBlend(color.withValues(alpha: 0.08), context.look.card),

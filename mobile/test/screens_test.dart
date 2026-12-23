@@ -23,7 +23,7 @@ void main() {
     for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
       await font('Onest', 'assets/fonts/Onest-$w.ttf');
     }
-    final icons = '${File(Platform.resolvedExecutable).parent.parent.parent.path}/artifacts/material_fonts/MaterialIcons-Regular.otf';
+    final icons = '${File(Platform.resolvedExecutable).parent.parent.parent.path}/material_fonts/MaterialIcons-Regular.otf';
     if (File(icons).existsSync()) await font('MaterialIcons', icons);
   });
 
@@ -68,7 +68,7 @@ void main() {
       await tester.tap(find.text('Rəqəmsal gənclər işi üzrə təlim kursu').first);
       await tester.pumpAndSettle();
       await shoot(tester, '3-detail-$theme');
-      await tester.pageBack();
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Siyahım'));
       await tester.pumpAndSettle();

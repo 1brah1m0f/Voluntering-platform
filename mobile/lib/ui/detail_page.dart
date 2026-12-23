@@ -98,12 +98,12 @@ class _DetailPageState extends State<DetailPage> {
           Text(o.title, style: context.text.headlineSmall),
           const SizedBox(height: 16),
           _Deadline(o.deadline, days),
-          const SizedBox(height: 12),
-          _Facts(o),
           if (saved != null) ...[
             const SizedBox(height: 12),
             _MyApplication(id: o.id, entry: saved),
           ],
+          const SizedBox(height: 12),
+          _Facts(o),
           if (o.sendingOrg.isNotEmpty) ...[
             const SizedBox(height: 12),
             _SendingOrg(o),

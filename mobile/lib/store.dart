@@ -14,9 +14,7 @@ import 'reminders.dart';
 /// The last answer of the server is kept on the phone, so the app also opens without internet.
 /// Without an account the list lives only on the phone; signing in moves it to the account.
 class Store extends ChangeNotifier {
-  Store({required this.backend, required this.reminders, required SharedPreferences prefs, DateTime Function()? clock})
-    : _prefs = prefs,
-      _clock = clock ?? DateTime.now;
+  Store({required this.backend, required this.reminders, required this._prefs, this._clock = DateTime.now});
 
   final Backend backend;
   final Reminders reminders;

@@ -32,7 +32,8 @@ void main() {
       expect(Opportunity.fromJson({'id': 'x', 'title': 'Y'}), isNull);
       expect(Opportunity.fromJson({'id': 'x', 'title': 'Y', 'deadline': 'soon'}), isNull);
       final o = Opportunity.fromJson({'id': 'x', 'title': 'Y', 'deadline': '2027-01-01', 'kind': 'new', 'costs': null, 'interests': null})!;
-      expect((o.kind, o.costs, o.interests, o.place), ('other', 'unknown', isEmpty, ''));
+      expect((o.kind, o.costs, o.place), ('other', 'unknown', ''));
+      expect(o.interests, isEmpty);
     });
   });
 

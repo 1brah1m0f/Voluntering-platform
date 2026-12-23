@@ -2,7 +2,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-import 'dates.dart';
 import 'model.dart';
 
 class Reminder {
