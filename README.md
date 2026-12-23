@@ -175,14 +175,14 @@ frontend; never put the Resend key in a `VITE_*` variable.
 Any static host works. Vercel/Netlify: build command `npm run build`, output directory `dist`.
 `vercel.json` rewrites app routes (`/app`, `/login`, …) to `index.html`; on Netlify add a
 `_redirects` file with `/* /index.html 200`.
-The canonical URL and `og:url`/`og:image` in `index.html` point to `https://www.openlyapply.com`. Ideally
-replace `public/og-image.svg` with a 1200×630 PNG (some social networks don't render SVG previews).
+The canonical URL and `og:url`/`og:image` in `index.html` point to `https://www.openlyapply.com`.
 
 ## Customize
 
 - **Brand name, free plan limit:** `src/config.ts`
+  (also update the hard-coded name in the `index.html` meta tags and `public/og-image.png`).
+- **Openly logo:** `Logo` in `src/components/Icons.tsx`; files in `public/brand/`, app icons in `public/icons/`.
 - **Program logos:** `public/logos/` and `src/lib/programs.ts`
-  (also update the hard-coded name in `index.html` meta tags and `public/og-image.svg`).
 - **All copy (AZ + EN):** `src/i18n.ts`.
 - **Colors:** `src/styles/theme.css`. Colour has a job: `brand` (teal) = what can be pressed or is selected,
   `coral` (red) = a deadline of 3 days or less, amber = a deadline this week, green = costs covered.

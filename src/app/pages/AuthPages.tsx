@@ -1,7 +1,6 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Loader2, MailCheck, Menu, Shield, UserRound } from 'lucide-react';
-import { BRAND } from '../../config';
 import { Logo } from '../../components/Icons';
 import { DisplaySettings, SiteMenu, menuItemClass } from '../../components/SiteMenu';
 import { useLang } from '../../i18n';
@@ -21,9 +20,8 @@ function AuthLayout({ title, sub, children }: { title: string; sub: string; chil
   return (
     <div className="app-surface flex min-h-screen flex-col [--wash-h:36rem]">
       <header className="container-x flex h-16 items-center justify-between">
-        <Link to="/" className="flex items-center gap-2 text-xl font-bold tracking-tight text-ink">
-          <Logo className="h-8 w-8" />
-          {BRAND}
+        <Link to="/" className="logo-link flex shrink-0 items-center text-ink">
+          <Logo />
         </Link>
         <SiteMenu label={t.nav.menu} button={<Menu className="h-6 w-6" aria-hidden="true" />}>
           <Link to="/app" className={`${menuItemClass} mb-2`}>

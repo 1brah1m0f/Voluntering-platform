@@ -151,6 +151,13 @@
   55% { transform: scale(1.18); }
   100% { transform: scale(1); }
 }
+@keyframes door-open {
+  from { transform: scaleX(2.05); }
+}
+.logo-door { transform-box: fill-box; transform-origin: left; }
+@media (hover: hover) {
+  .logo-link:hover .logo-door { animation: door-open 0.5s var(--ease-openly); }
+}
 @utility page-in {
   animation: rise 0.32s var(--ease-openly) backwards;
 }

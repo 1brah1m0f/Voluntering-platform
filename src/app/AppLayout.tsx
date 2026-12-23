@@ -1,7 +1,6 @@
 import { type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { BookOpen, Bookmark, Code2, Compass, FileText, GraduationCap, House, ListChecks, LogOut, Map as MapIcon, PenLine, Search, Settings, Shield, UserRound, UsersRound, type LucideIcon } from 'lucide-react';
-import { BRAND } from '../config';
 import { Logo } from '../components/Icons';
 import Navbar from '../components/Navbar';
 import { DisplaySettings, SiteMenu, menuItemClass } from '../components/SiteMenu';
@@ -65,9 +64,8 @@ export function StudentLayout() {
       {backend.mode === 'demo' && <p className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">{tx.demoBanner}</p>}
       <header className="sticky top-0 z-40 top-bar print:hidden">
         <div className="container-x flex h-16 items-center gap-2">
-          <Link to="/student" className="flex items-center gap-2 text-xl font-bold tracking-tight text-ink">
-            <Logo className="h-8 w-8" />
-            {BRAND}
+          <Link to="/student" className="logo-link flex shrink-0 items-center text-ink">
+            <Logo />
           </Link>
           <nav aria-label="App" className="ml-2 hidden items-center gap-1 sm:flex">
             <TopLink to="/student" end label={tx.student.hubTitle} />
@@ -189,9 +187,8 @@ export default function AppLayout() {
           <header className="sticky top-0 z-40 top-bar print:hidden">
             <div className="container-x flex h-16 items-center gap-2">
               {/* Signed-in users never go back to the landing page from the logo. */}
-              <Link to={homeFor(profile)} className="flex shrink-0 items-center gap-2 text-xl font-bold tracking-tight text-ink">
-                <Logo className="h-8 w-8" />
-                {BRAND}
+              <Link to={homeFor(profile)} className="logo-link flex shrink-0 items-center text-ink">
+                <Logo />
               </Link>
               {!onboarding && (
                 <nav aria-label="App" className="ml-3 hidden items-center md:flex">
