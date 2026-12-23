@@ -18,6 +18,7 @@ class Opportunity {
     required this.description,
     required this.sendingOrg,
     required this.sendingOrgContact,
+    required this.createdAt,
   });
 
   final String id;
@@ -45,6 +46,7 @@ class Opportunity {
   final String description;
   final String sendingOrg;
   final String sendingOrgContact;
+  final DateTime createdAt;
 
   bool get fullyFunded => costs == 'full';
 
@@ -89,6 +91,7 @@ class Opportunity {
       description: text('description'),
       sendingOrg: text('sending_org'),
       sendingOrgContact: text('sending_org_contact'),
+      createdAt: DateTime.tryParse(text('created_at')) ?? DateTime(2000),
     );
   }
 }
@@ -103,20 +106,23 @@ DateTime? parseDay(Object? value) {
 
 /// An opening on the person's own list.
 class SavedEntry {
-  const SavedEntry({this.status = 'saved', this.note = ''});
+  const SavedEntry({this.status = 'saved', this.note = '', this.checklist = const [], this.shareContact = false});
 
   /// A key of [statuses].
   final String status;
   final String note;
 
-  SavedEntry copyWith({String? status, String? note}) =>
-      SavedEntry(status: status ?? this.status, note: note ?? this.note);
+  /// Ids of the finished steps.
+  final List<String> checklist;
 
-  Map<String, dynamic> toJson() => {'status': status, 'note': note};
+  /// Others accepted to the same programme may see the person's name and e-mail.
+  final bool shareContact;
 
   static SavedEntry fromJson(Map<String, dynamic> j) => SavedEntry(
     status: statuses.containsKey(j['status']) ? j['status'] as String : 'saved',
     note: switch (j['note']) { final String s => s, _ => '' },
+    checklist: switch (j['checklist']) { final List<dynamic> l => l.whereType<String>().toList(), _ => const [] },
+    shareContact: j['share_contact'] == true,
   );
 }
 

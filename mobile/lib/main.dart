@@ -1,13 +1,18 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:io';
 
-import 'backend.dart';
-import 'config.dart';
-import 'reminders.dart';
-import 'store.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'data/backend.dart';
+import 'data/config.dart';
+import 'data/content.dart';
+import 'data/local.dart';
+import 'data/reminders.dart';
+import 'data/store.dart';
 import 'theme.dart';
 import 'ui/detail_page.dart';
-import 'ui/home_page.dart';
+import 'ui/shell.dart';
 
 final _navigator = GlobalKey<NavigatorState>();
 
@@ -16,14 +21,15 @@ Future<void> main() async {
   if (supabaseUrl.isEmpty || supabaseKey.isEmpty) {
     throw StateError('Build with --dart-define-from-file=.env (see mobile/README.md)');
   }
+  Content.load(await rootBundle.loadString('assets/content.json'));
   final store = Store(
     backend: await SupabaseBackend.start(),
     reminders: PhoneReminders(),
-    prefs: await SharedPreferences.getInstance(),
+    local: FileStore(Directory('${(await getApplicationSupportDirectory()).path}/kept')),
   );
-  runApp(OpenlyApp(store: store, navigatorKey: _navigator));
-  // Reads the phone first, so an opening from a tapped notification is found even offline.
+  // Reads the phone before its first pause, so the first frame already has the list.
   final ready = store.start();
+  runApp(OpenlyApp(store: store, navigatorKey: _navigator));
   // The screen has to exist before a tapped notification can open a page on it.
   await WidgetsBinding.instance.endOfFrame;
   await store.reminders.start((id) {
@@ -51,7 +57,7 @@ class OpenlyApp extends StatelessWidget {
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),
         themeMode: StoreScope.of(context).themeMode,
-        home: const HomePage(),
+        home: const Shell(),
       ),
     ),
   );

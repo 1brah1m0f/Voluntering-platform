@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../backend.dart';
-import '../store.dart';
+import '../data/backend.dart';
+import '../data/store.dart';
 import '../theme.dart';
 import 'common.dart';
 
@@ -27,6 +27,9 @@ class _AuthPageState extends State<AuthPage> {
   final _password = TextEditingController();
   late final Store _store = StoreScope.read(context);
   bool _register = false;
+
+  /// A student account starts with scholarships and universities abroad.
+  bool _student = false;
   bool _showPassword = false;
   bool _busy = false;
   String? _error;
@@ -69,7 +72,7 @@ class _AuthPageState extends State<AuthPage> {
     await _run(() async {
       final email = _email.text.trim();
       if (!_register) return _store.backend.signIn(email, _password.text);
-      final signedIn = await _store.backend.signUp(_name.text.trim(), email, _password.text);
+      final signedIn = await _store.backend.signUp(_name.text.trim(), email, _password.text, student: _student);
       if (!signedIn && mounted) setState(() => _confirm = email);
     });
   }
@@ -121,8 +124,28 @@ class _AuthPageState extends State<AuthPage> {
                       style: context.text.bodyMedium!.copyWith(color: context.look.muted),
                     ),
                     const SizedBox(height: 24),
+                    if (_register) ...[
+                      SegmentedButton<bool>(
+                        showSelectedIcon: false,
+                        segments: const [ButtonSegment(value: false, label: Text('Könüllülük')), ButtonSegment(value: true, label: Text('Xaricdə təhsil'))],
+                        selected: {_student},
+                        onSelectionChanged: (s) => setState(() => _student = s.first),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _student ? 'Tələbə hesabı: təqaüdlər, universitetlər, yol xəritəsi və şəxsi plan.' : 'Adi hesab: könüllülük, mübadilə və təlimlər.',
+                        style: context.text.bodySmall,
+                      ),
+                      const SizedBox(height: 18),
+                    ],
                     OutlinedButton.icon(
-                      onPressed: _busy ? null : () => _run(_store.backend.signInWithGoogle),
+                      onPressed: _busy
+                          ? null
+                          : () {
+                              // The server changes only accounts that were just created.
+                              _store.claimStudent = _register && _student;
+                              _run(_store.backend.signInWithGoogle);
+                            },
                       icon: Image.asset('assets/brand/google.png', width: 20, height: 20, excludeFromSemantics: true),
                       label: const Text('Google ilə davam et'),
                     ),
@@ -139,7 +162,7 @@ class _AuthPageState extends State<AuthPage> {
                     ),
                     const SizedBox(height: 14),
                     if (_register) ...[
-                      _Labelled(
+                      Labelled(
                         'Ad Soyad',
                         TextFormField(
                           controller: _name,
@@ -153,7 +176,7 @@ class _AuthPageState extends State<AuthPage> {
                       ),
                       const SizedBox(height: 16),
                     ],
-                    _Labelled(
+                    Labelled(
                       'E-poçt',
                       TextFormField(
                         controller: _email,
@@ -164,7 +187,7 @@ class _AuthPageState extends State<AuthPage> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    _Labelled(
+                    Labelled(
                       'Şifrə',
                       TextFormField(
                         controller: _password,
@@ -216,20 +239,6 @@ class _AuthPageState extends State<AuthPage> {
   Future<void> _forgotten() => showDialog<void>(
     context: context,
     builder: (_) => _ResetDialog(email: _email.text.trim(), send: _store.backend.sendPasswordReset),
-  );
-}
-
-class _Labelled extends StatelessWidget {
-  const _Labelled(this.label, this.field);
-  final String label;
-  final Widget field;
-
-  @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [Text(label, style: context.text.titleSmall), const SizedBox(height: 6), field],
-    ),
   );
 }
 

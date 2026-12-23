@@ -192,6 +192,16 @@ ThemeData buildTheme(Brightness brightness) {
       errorBorder: field(look.urgent),
       focusedErrorBorder: field(look.urgent, 2),
     ),
+    tabBarTheme: TabBarThemeData(
+      labelColor: Colors.white,
+      unselectedLabelColor: const Color(0xFFD6E6FF),
+      indicatorColor: sun,
+      dividerColor: Colors.transparent,
+      labelStyle: text.labelLarge,
+      unselectedLabelStyle: text.labelLarge,
+    ),
+    listTileTheme: ListTileThemeData(iconColor: look.muted),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(backgroundColor: action, foregroundColor: onAction, extendedTextStyle: text.labelLarge),
     bottomSheetTheme: BottomSheetThemeData(backgroundColor: look.card, showDragHandle: true),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   );

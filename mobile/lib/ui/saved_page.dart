@@ -1,17 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../filters.dart';
-import '../model.dart';
-import '../store.dart';
+import '../data/filters.dart';
+import '../data/model.dart';
+import '../data/person.dart';
+import '../data/store.dart';
 import '../theme.dart';
 import 'auth_page.dart';
 import 'common.dart';
 import 'opportunity_card.dart';
+import 'shell.dart';
 
 /// The person's own list, with the state of each application.
 class SavedPage extends StatefulWidget {
-  const SavedPage({super.key, required this.onBrowse});
-  final VoidCallback onBrowse;
+  const SavedPage({super.key});
 
   @override
   State<SavedPage> createState() => _SavedPageState();
@@ -39,13 +40,14 @@ class _SavedPageState extends State<SavedPage> {
           padding: EdgeInsets.fromLTRB(margin, 14, margin, 24),
           children: [
             if (!store.signedIn && mine.isNotEmpty) ...[const _OnlyHere(), const SizedBox(height: 14)],
+            if (store.waiting > 0) ...[const WaitingNote(), const SizedBox(height: 14)],
             if (mine.isEmpty)
               EmptyNote(
                 icon: Icons.bookmark_border_rounded,
                 title: 'Siyahın boşdur',
                 text: 'Bəyəndiyin fürsəti saxla, son tarixini xatırladaq.',
                 button: 'Fürsətlərə bax',
-                onPressed: widget.onBrowse,
+                onPressed: () => Shell.open(context, Shell.list),
               )
             else ...[
               Wrap(
@@ -62,7 +64,7 @@ class _SavedPageState extends State<SavedPage> {
                 Padding(
                   key: ValueKey(o.id),
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: OpportunityCard(o, showDeadline: true, footer: _Footer(id: o.id, entry: store.saved[o.id]!)),
+                  child: OpportunityCard(o, showDeadline: true, footer: _Footer(item: o, entry: store.saved[o.id]!)),
                 ),
             ],
           ],
@@ -73,20 +75,27 @@ class _SavedPageState extends State<SavedPage> {
 }
 
 class _Footer extends StatelessWidget {
-  const _Footer({required this.id, required this.entry});
-  final String id;
+  const _Footer({required this.item, required this.entry});
+  final Opportunity item;
   final SavedEntry entry;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) {
+    final steps = checklistFor(item, accepted: false);
+    final done = steps.keys.where(entry.checklist.contains).length;
+    return Padding(
     padding: const EdgeInsets.only(top: 12),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (entry.status == 'saved') ...[
+          Text('Hazırlıq: ${steps.length} addımdan $done hazırdır', style: context.text.bodySmall),
+          const SizedBox(height: 10),
+        ],
         PopupMenuButton<String>(
           tooltip: 'Statusu dəyiş',
           initialValue: entry.status,
-          onSelected: (status) => attempt(context, () => StoreScope.read(context).setStatus(id, status)),
+          onSelected: (status) => attempt(context, () => StoreScope.read(context).setStatus(item.id, status)),
           itemBuilder: (_) => [
             for (final MapEntry(key: id, value: name) in statuses.entries) PopupMenuItem(value: id, child: Text(name)),
           ],
@@ -99,6 +108,7 @@ class _Footer extends StatelessWidget {
       ],
     ),
   );
+  }
 }
 
 class _StatusLabel extends StatelessWidget {

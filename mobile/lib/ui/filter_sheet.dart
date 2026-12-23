@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../filters.dart';
-import '../model.dart';
-import '../store.dart';
+import '../data/filters.dart';
+import '../data/model.dart';
+import '../data/store.dart';
 import '../theme.dart';
 
 /// All filters. Returns the chosen ones, or null when the sheet is swiped away.
