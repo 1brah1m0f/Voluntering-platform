@@ -63,7 +63,7 @@ class OpeningRow extends StatelessWidget {
                     children: [
                       if (item.place.isNotEmpty) IconLine(item.isOnline ? Icons.wifi_rounded : Icons.place_outlined, item.place),
                       if (trip.isNotEmpty) IconLine(Icons.date_range_outlined, trip),
-                      if (item.kind != 'online') IconLine(kindIcon, kinds[item.kind]!),
+                      if (!const {'online', 'other'}.contains(item.kind)) IconLine(kindIcon, kinds[item.kind]!),
                       if (item.fullyFunded) IconLine(Icons.check_circle_rounded, 'Xərclər qarşılanır', color: context.look.good),
                     ],
                   ),

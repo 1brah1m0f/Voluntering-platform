@@ -323,7 +323,7 @@ class _Bubble extends StatelessWidget {
           if (line.source.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 6, left: 4),
-              child: Text(line.source, style: context.text.labelSmall!.copyWith(color: context.look.muted)),
+              child: Semantics(container: true, child: Text(line.source, style: context.text.labelSmall!.copyWith(color: context.look.muted))),
             ),
         ],
       ),

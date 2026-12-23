@@ -245,7 +245,26 @@ class _Days extends StatefulWidget {
 
 class _DaysState extends State<_Days> {
   static const _short = ['B.e', 'Ç.a', 'Ç', 'C.a', 'C', 'Ş', 'B'];
+  final _chosenKey = GlobalKey();
   DateTime? _chosen;
+  DateTime? _shown;
+
+  /// Brings the chosen day into the row, without moving the page itself.
+  void _reveal(DateTime day) {
+    if (day == _shown) return;
+    final first = _shown == null;
+    _shown = day;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final button = _chosenKey.currentContext;
+      if (button == null || !button.mounted) return;
+      Scrollable.of(button).position.ensureVisible(
+        button.findRenderObject()!,
+        alignment: 0.5,
+        duration: first || MediaQuery.disableAnimationsOf(button) ? Duration.zero : const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -259,6 +278,7 @@ class _DaysState extends State<_Days> {
     final length = daysUntil(first, now) >= 21 ? daysUntil(first, now) + 3 : 21;
     final days = [for (var i = 0; i < length; i++) DateTime(now.year, now.month, now.day + i)];
     final chosen = _chosen != null && days.contains(_chosen) ? _chosen! : first;
+    _reveal(chosen);
     final closing = widget.open.where((o) => o.deadline == chosen).toList();
     final after = widget.open.where((o) => o.deadline.isAfter(chosen)).firstOrNull;
 
@@ -270,6 +290,7 @@ class _DaysState extends State<_Days> {
           children: [
             for (final day in days)
               _DayButton(
+                key: day == chosen ? _chosenKey : null,
                 day: day,
                 name: _short[day.weekday - 1],
                 count: counts[day] ?? 0,
@@ -313,7 +334,7 @@ class _DaysState extends State<_Days> {
 }
 
 class _DayButton extends StatelessWidget {
-  const _DayButton({required this.day, required this.name, required this.count, required this.chosen, required this.onTap});
+  const _DayButton({super.key, required this.day, required this.name, required this.count, required this.chosen, required this.onTap});
   final DateTime day;
   final String name;
   final int count;

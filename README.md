@@ -92,10 +92,15 @@ Setup:
    the paid tier) and set it as a function secret:
    `supabase secrets set GEMINI_API_KEY=...` (or Dashboard → Edge Functions → Secrets).
    Optional: `GEMINI_MODEL` to use another model.
-3. Deploy: `supabase functions deploy ai` (or Dashboard → Edge Functions → Deploy a new function
-   → name `ai`; include all files in `supabase/functions/ai/`).
+3. Deploy: add the `SUPABASE_ACCESS_TOKEN` repository secret (a scoped token from
+   supabase.com/dashboard/account/tokens with `edge_functions` read and write and `projects_read`),
+   then run Actions → Server functions. After that every change in `supabase/functions/` goes online by
+   itself. By hand: `supabase functions deploy ai account`.
 
-Type-check locally: `deno check supabase/functions/ai/index.ts`.
+The `ai` function also answers the app's chat (`action: 'chat'`), from the openings the person can see.
+The `account` function deletes the account of the person who asks, with their photos.
+
+Type-check locally: `deno check supabase/functions/ai/index.ts supabase/functions/account/index.ts`.
 Security tests: `npm run test:security` (run `npm run build` first).
 Existing installations also need the [security migration](supabase/migrations/20261012160713_security_hardening.sql) and a full Edge Function redeploy.
 

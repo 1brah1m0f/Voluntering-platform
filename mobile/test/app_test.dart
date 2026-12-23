@@ -74,6 +74,7 @@ void main() {
   testWidgets('the first page: days, the list, the map and the search', (tester) async {
     final s = await open(tester);
     // The first day something closes on is open.
+    expect(find.bySemanticsLabel(RegExp('^26 dekabr 2026')).hitTestable(), findsOneWidget);
     expect(find.text('Ekologiya üzrə gənclər mübadiləsi').hitTestable(), findsOneWidget);
     await tester.touch(find.bySemanticsLabel('28 dekabr 2026, heç nə bağlanmır'));
     await tester.touch(find.text('28 dekabr: heç nə bağlanmır. Növbəti: 30 dekabr.'));
@@ -94,6 +95,12 @@ void main() {
     await tester.touch(find.text('Xəritədə axtar'));
     await tester.touch(find.textContaining(', 1 fürsət').hitTestable().first);
     expect(find.byType(OpeningRow).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('a far first deadline is brought into the row of days', (tester) async {
+    await open(tester, backend: FakeBackend(openings: [row('z', 'Uzaq fürsət', '2027-01-15')]));
+    expect(find.text('15').hitTestable(), findsOneWidget);
+    expect(find.text('Uzaq fürsət').hitTestable(), findsOneWidget);
   });
 
   testWidgets('the map: countries, cards and kinds', (tester) async {
