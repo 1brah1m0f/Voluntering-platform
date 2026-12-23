@@ -19,7 +19,7 @@ function AuthLayout({ title, sub, children }: { title: string; sub: string; chil
   const { t } = useLang();
   const { tx } = useAppText();
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="app-surface flex min-h-screen flex-col [--wash-h:36rem]">
       <header className="container-x flex h-16 items-center justify-between">
         <Link to="/" className="flex items-center gap-2 text-xl font-bold tracking-tight text-ink">
           <Logo className="h-8 w-8" />
@@ -76,7 +76,7 @@ function GoogleSignIn({ nextPath, onError }: { nextPath: string; onError: (msg: 
         type="button"
         onClick={go}
         disabled={busy}
-        className="flex min-h-12 w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white px-5 font-semibold text-ink transition-colors hover:bg-slate-50 disabled:opacity-60"
+        className="flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-slate-200 bg-white px-5 font-semibold text-ink transition-colors hover:bg-slate-50 disabled:opacity-60"
       >
         {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <GoogleIcon />}
         {tx.auth.google}

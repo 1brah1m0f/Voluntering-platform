@@ -5,26 +5,27 @@
   --font-weight-bold: 650;
   --font-weight-extrabold: 700;
 
-  /* Small radii: 6px tags, 8px controls, 12px panels. */
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.5rem;
-  --radius-2xl: 0.75rem;
-  --radius-3xl: 0.75rem;
-  --radius-4xl: 0.75rem;
+  /* 12px fields, 16px cards, 24px large panels; buttons and chips are pills. */
+  --radius-lg: 0.75rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 1.5rem;
+
+  /* One curve and three lengths for all motion. */
+  --ease-openly: cubic-bezier(0.22, 0.8, 0.24, 1);
 
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.25rem;
   --text-sm: 0.9375rem;
   --text-sm--line-height: 1.4rem;
 
-  /* Colour has a job:
-     brand (teal) = things you can press and what is selected;
-     coral (red)  = a deadline that is very close;
-     amber        = a deadline this week, warnings;
-     everything else is ink on white or light grey. */
-  --color-paper: #f3f6f6;
+  /* Light neutral page, white cards, ink buttons. Colour comes from the content:
+     each kind of programme has its own hue (src/lib/kinds.ts), and
+     coral = a deadline that is very close, amber = this week, brand = links and selection. */
+  --color-paper: #f7f9f9;
   --color-ink: #14252b;
-  --color-line: #dbe3e4;
+  --color-line: #e7eced;
 
   --color-slate-400: #74838c;
   --color-slate-500: #55656e;
@@ -33,36 +34,37 @@
   --color-slate-800: #203138;
   --color-slate-900: #14252b;
 
-  --color-brand-50: #e8f4f4;
-  --color-brand-100: #cfe8e9;
-  --color-brand-200: #a3d2d5;
-  --color-brand-300: #6db5ba;
-  --color-brand-400: #38979f;
-  --color-brand-500: #177d87;
-  --color-brand-600: #0d6b75;
-  --color-brand-700: #0a5a63;
-  --color-brand-800: #094a52;
-  --color-brand-900: #0a3b42;
+  --color-brand-50: #e6f5f5;
+  --color-brand-100: #cdeaeb;
+  --color-brand-200: #a0d6d9;
+  --color-brand-300: #68bbc0;
+  --color-brand-400: #2f9ea6;
+  --color-brand-500: #13868f;
+  --color-brand-600: #0d757e;
+  --color-brand-700: #0b656d;
+  --color-brand-800: #0a5259;
+  --color-brand-900: #0a4148;
   --color-brand-950: #07282d;
 
-  --color-coral-50: #fdf0ed;
-  --color-coral-100: #fbdfd9;
-  --color-coral-200: #f5bfb4;
-  --color-coral-300: #ec9685;
-  --color-coral-400: #e06a53;
-  --color-coral-500: #d14a30;
-  --color-coral-600: #bc371e;
-  --color-coral-700: #a42c16;
-  --color-coral-800: #862414;
-  --color-coral-900: #6c2013;
+  --color-coral-50: #fff0ed;
+  --color-coral-100: #ffe0da;
+  --color-coral-200: #ffc4b9;
+  --color-coral-300: #ff9c8b;
+  --color-coral-400: #f97461;
+  --color-coral-500: #ea5540;
+  --color-coral-600: #d43f2a;
+  --color-coral-700: #b8321f;
+  --color-coral-800: #96281a;
+  --color-coral-900: #782317;
 
-  /* Sun yellow from the logo: only on the teal search band and selected dates. */
+  /* Sun yellow from the logo. */
   --color-sun: #ffc83d;
 
-  /* No drop shadows on resting surfaces; one soft shadow for things that float. */
+  /* Cards sit on the page by light, not by outlines. */
   --shadow-xs: 0 0 #0000;
-  --shadow-card: 0 1px 2px rgb(20 37 43 / 0.06);
-  --shadow-soft: 0 8px 28px -8px rgb(20 37 43 / 0.22);
+  --shadow-card: 0 0 0 1px rgb(20 37 43 / 0.04), 0 1px 4px rgb(20 37 43 / 0.05);
+  --shadow-lift: 0 0 0 1px rgb(20 37 43 / 0.05), 0 12px 28px -12px rgb(20 37 43 / 0.2);
+  --shadow-soft: 0 0 0 1px rgb(20 37 43 / 0.05), 0 16px 40px -12px rgb(20 37 43 / 0.22);
 }
 
 /* Semantic surfaces keep the brand colours independent from the page theme.
@@ -71,14 +73,18 @@
   :root {
     --surface-base: #ffffff;
     --surface-card: #ffffff;
-    --surface-muted: #f3f6f6;
+    --surface-muted: #f7f9f9;
     --surface-raised: #f7f9f9;
     --text-primary: #14252b;
     --text-secondary: #31424a;
     --text-muted: #55656e;
-    --border-subtle: #dbe3e4;
-    --accent-teal: #0a5a63;
-    --accent-coral: #a42c16;
+    --border-subtle: #e7eced;
+    --accent-teal: #0b656d;
+    --accent-coral: #b8321f;
+    /* Morning light at the top of every page. */
+    --wash: linear-gradient(180deg, #d3e9f5 0%, #e2f1ee 32%, #fbf3e0 66%, rgb(247 249 249 / 0) 100%);
+    --sea: #e4f1f6;
+    --land: #ffffff;
   }
 
   @media screen {
@@ -93,12 +99,17 @@
       --border-subtle: #2b414c;
       --accent-teal: #79d6d8;
       --accent-coral: #ffac97;
+      --wash: linear-gradient(180deg, #123243 0%, #10282f 45%, rgb(11 23 32 / 0) 100%);
+      --page: var(--surface-base);
+      --sea: #0f2029;
+      --land: #21363f;
 
       --color-paper: var(--surface-muted);
       --color-ink: var(--text-primary);
       --color-line: var(--border-subtle);
-      --shadow-soft: 0 14px 42px -14px rgb(0 0 0 / 0.5);
-      --shadow-card: 0 1px 3px rgb(0 0 0 / 0.12), 0 8px 24px -12px rgb(0 0 0 / 0.32);
+      --shadow-soft: 0 0 0 1px rgb(255 255 255 / 0.06), 0 14px 42px -14px rgb(0 0 0 / 0.6);
+      --shadow-lift: 0 0 0 1px rgb(255 255 255 / 0.1), 0 14px 30px -14px rgb(0 0 0 / 0.6);
+      --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.05);
     }
   }
 }

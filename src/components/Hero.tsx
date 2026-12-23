@@ -1,46 +1,64 @@
 import { useState, type FormEvent } from 'react';
 import { Search } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import type { Kind } from '../app/types';
 import { useLang } from '../i18n';
+import { hueStyle, KIND_LOOK } from '../lib/kinds';
 
-/** What the site does and the search itself. No illustration: the list right below is the proof. */
+// Same order as t.hero.quick.
+const QUICK: Kind[] = ['youth_exchange', 'training', 'volunteering', 'online'];
+
+/** What the site does, and the search itself. The words come up one after another, once. */
 export default function Hero() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   const submit = (e: FormEvent) => {
     e.preventDefault();
     navigate(q.trim() ? `/app?q=${encodeURIComponent(q.trim())}` : '/app');
   };
+  const words = t.hero.title.split(' ');
   return (
-    <section className="bg-brand-800 text-white">
-      <div className="container-x pb-24 pt-12 sm:pb-28 sm:pt-20">
-        <h1 className="max-w-3xl text-balance text-[2.125rem] font-bold leading-[1.12] tracking-[-0.02em] text-white! sm:text-[3.25rem]">{t.hero.title}</h1>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-brand-50 sm:text-xl">{t.hero.subtitle}</p>
-        <form onSubmit={submit} role="search" className="mt-8 flex max-w-2xl flex-col gap-2 sm:flex-row">
-          <label className="relative flex-1">
-            <span className="sr-only">{t.hero.searchLabel}</span>
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#55656e]" aria-hidden="true" />
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={t.hero.searchPh}
-              className="h-14 w-full rounded-lg border-0 bg-[#fff] pl-12 pr-4 text-base text-[#14252b] placeholder:text-[#55656e] focus-visible:ring-sun focus-visible:ring-offset-brand-800"
-            />
-          </label>
-          <button type="submit" className="h-14 rounded-lg bg-sun px-8 font-semibold text-[#14252b] transition-colors hover:bg-[#ffd566] focus-visible:ring-white focus-visible:ring-offset-brand-800">
+    <section className="container-x pb-10 pt-14 text-center sm:pb-14 sm:pt-24">
+      <h1 key={lang} aria-label={t.hero.title} className="mx-auto max-w-4xl text-balance text-[2.5rem] font-bold leading-[1.08] tracking-[-0.035em] sm:text-[4.5rem]">
+        {words.map((w, i) => (
+          <span key={i} aria-hidden="true">
+            <span className="-mb-[0.18em] inline-block overflow-hidden pb-[0.18em] align-bottom">
+              <span className="inline-block" style={{ animation: `word-up 0.7s var(--ease-openly) ${i * 55}ms both` }}>
+                {w}
+              </span>
+            </span>{' '}
+          </span>
+        ))}
+      </h1>
+      <div style={{ animation: `rise 0.6s var(--ease-openly) ${words.length * 55 + 60}ms both` }}>
+        <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate-600 sm:text-xl">{t.hero.subtitle}</p>
+        <form onSubmit={submit} role="search" className="mx-auto mt-8 flex max-w-xl items-center gap-2 rounded-full bg-white p-1.5 pl-5 shadow-soft transition-shadow focus-within:shadow-[0_0_0_2px_var(--color-brand-500),0_16px_40px_-12px_rgb(20_37_43/0.22)]">
+          <Search className="h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t.hero.searchPh}
+            aria-label={t.hero.searchLabel}
+            className="h-12 min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-slate-500 focus-visible:ring-0!"
+          />
+          <button type="submit" className="btn-primary h-12 px-6!">
             {t.hero.searchBtn}
           </button>
         </form>
-        <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
-          {t.hero.quick.map((x) => (
-            <li key={x.to}>
-              <Link to={x.to} className="inline-block py-1 font-medium text-white underline decoration-brand-400 decoration-2 underline-offset-4 transition-colors hover:decoration-sun focus-visible:ring-sun focus-visible:ring-offset-brand-800">
-                {x.label}
-              </Link>
-            </li>
-          ))}
+        <ul className="mt-6 flex flex-wrap justify-center gap-2">
+          {t.hero.quick.map((label, i) => {
+            const { color, Icon } = KIND_LOOK[QUICK[i]];
+            return (
+              <li key={label}>
+                <Link to={`/app?kind=${QUICK[i]}`} style={hueStyle(color)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/70 px-4 font-medium text-ink transition duration-150 ease-openly hover:bg-white active:scale-[0.97]">
+                  <Icon className="hue h-5 w-5" aria-hidden="true" />
+                  {label}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>

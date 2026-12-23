@@ -9,11 +9,12 @@ import { DisplaySettings, SiteMenu, menuItemClass } from './SiteMenu';
 export default function Navbar({ back }: { back?: { from: string } }) {
   const { t } = useLang();
   const links = [
-    { to: '/app', label: t.nav.opportunities },
+    { to: '/app', label: t.nav.opportunities, end: true },
+    { to: '/app/map', label: t.nav.map },
     { to: '/guides', label: t.nav.guides },
   ];
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-white print:hidden">
+    <header className="sticky top-0 z-50 top-bar print:hidden">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-10 focus:rounded-md focus:bg-white focus:px-3 focus:py-2">
         {t.nav.skip}
       </a>
@@ -27,7 +28,8 @@ export default function Navbar({ back }: { back?: { from: string } }) {
             <NavLink
               key={l.to}
               to={l.to}
-              className={({ isActive }) => `rounded-lg px-3 py-2 text-[0.9375rem] font-medium transition-colors ${isActive ? 'text-brand-700 underline decoration-2 underline-offset-8' : 'text-slate-700 hover:text-brand-700'}`}
+              end={l.end}
+              className={({ isActive }) => `rounded-full px-3.5 py-2 text-[0.9375rem] font-medium transition-colors ${isActive ? 'nav-on bg-[rgb(20_37_43/0.07)] text-ink' : 'text-slate-600 hover:text-ink'}`}
             >
               {l.label}
             </NavLink>

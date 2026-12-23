@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { BookOpen, Bookmark, Code2, Compass, FileText, GraduationCap, House, ListChecks, LogOut, PenLine, Search, Settings, Shield, UserRound, UsersRound, type LucideIcon } from 'lucide-react';
+import { BookOpen, Bookmark, Code2, Compass, FileText, GraduationCap, House, ListChecks, LogOut, Map as MapIcon, PenLine, Search, Settings, Shield, UserRound, UsersRound, type LucideIcon } from 'lucide-react';
 import { BRAND } from '../config';
 import { Logo } from '../components/Icons';
 import Navbar from '../components/Navbar';
@@ -63,7 +63,7 @@ export function StudentLayout() {
   return (
     <div className="app-surface min-h-screen">
       {backend.mode === 'demo' && <p className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">{tx.demoBanner}</p>}
-      <header className="sticky top-0 z-40 border-b border-line bg-white print:hidden">
+      <header className="sticky top-0 z-40 top-bar print:hidden">
         <div className="container-x flex h-16 items-center gap-2">
           <Link to="/student" className="flex items-center gap-2 text-xl font-bold tracking-tight text-ink">
             <Logo className="h-8 w-8" />
@@ -100,7 +100,7 @@ function TopLink({ to, end = false, label, active }: { to: string; end?: boolean
       to={to}
       end={end}
       className={({ isActive }) =>
-        `flex h-16 items-center border-b-2 px-3 text-[0.9375rem] font-medium transition-colors ${(active ?? isActive) ? 'border-brand-700 text-brand-700' : 'border-transparent text-slate-700 hover:text-brand-700'}`
+        `flex h-10 items-center rounded-full px-3.5 text-[0.9375rem] font-medium transition-colors ${(active ?? isActive) ? 'nav-on bg-[rgb(20_37_43/0.07)] text-ink' : 'text-slate-600 hover:text-ink'}`
       }
     >
       {label}
@@ -147,14 +147,16 @@ export default function AppLayout() {
   const hackathons: NavItem = { to: '/app/hackathons', label: ht.title, Icon: Code2, active: path.startsWith('/app/hackathons') && !savedHackathons };
   const home: NavItem = { to: '/app/home', label: tx.nav.home, Icon: House };
   // The list, map and calendar are views of one page; an opportunity belongs to it too.
-  const browse: NavItem = { to: '/app', end: true, label: tx.nav.opportunities, Icon: Search, active: ['/app', '/app/map', '/app/calendar'].includes(path) || path.startsWith('/o/') };
+  const browse: NavItem = { to: '/app', end: true, label: tx.nav.opportunities, Icon: Search, active: ['/app', '/app/calendar'].includes(path) || path.startsWith('/o/') };
+  const map: NavItem = { to: '/app/map', label: tx.nav.map, Icon: MapIcon };
   const tracker: NavItem = { to: '/app/tracker', label: tx.nav.tracker, Icon: ListChecks };
   const guides: NavItem = { to: '/guides', label: tx.nav.guides, Icon: BookOpen, active: path.startsWith('/guides') || path.startsWith('/programs/') };
   const main: NavItem[] = hackOnly
     ? [hackathons, { to: '/app/hackathons?saved=1', label: ht.savedOnly, Icon: Bookmark, active: path.startsWith('/app/hackathons') && savedHackathons }]
-    : [home, browse, ...(discovery === 'both' ? [hackathons] : []), tracker, guides];
+    : [home, browse, map, ...(discovery === 'both' ? [hackathons] : []), tracker, guides];
   // Phones: the pages used every time. The rest is in the account menu.
-  const tabs: NavItem[] = [...main, { to: '/app/profile', label: tx.nav.profile, Icon: UserRound }].slice(-5);
+  const profileTab: NavItem = { to: '/app/profile', label: tx.nav.profile, Icon: UserRound };
+  const tabs: NavItem[] = hackOnly ? [...main, profileTab] : [home, browse, map, tracker, profileTab];
   const onboarding = path === '/app/welcome';
   const showTabs = !guest && !onboarding;
 
@@ -166,7 +168,7 @@ export default function AppLayout() {
   const account: { to: string; label: string; Icon: LucideIcon; phoneOnly?: boolean }[] = [
     { to: '/app/profile', label: tx.nav.profile, Icon: UserRound },
     { to: '/app/cv', label: tx.account.cv, Icon: FileText },
-    ...(hackOnly ? [] : [{ to: '/app/ai', label: tx.nav.ai, Icon: PenLine }]),
+    ...(hackOnly ? [] : [{ to: '/guides', label: tx.nav.guides, Icon: BookOpen, phoneOnly: true }, { to: '/app/ai', label: tx.nav.ai, Icon: PenLine }]),
     { to: '/app/community', label: community, Icon: UsersRound, phoneOnly: !hackOnly },
     { to: '/app/profile?tab=settings', label: tx.account.settings, Icon: Settings },
     ...(profile?.is_admin
@@ -184,7 +186,7 @@ export default function AppLayout() {
         {guest ? (
           <Navbar back={back} />
         ) : (
-          <header className="sticky top-0 z-40 border-b border-line bg-white print:hidden">
+          <header className="sticky top-0 z-40 top-bar print:hidden">
             <div className="container-x flex h-16 items-center gap-2">
               {/* Signed-in users never go back to the landing page from the logo. */}
               <Link to={homeFor(profile)} className="flex shrink-0 items-center gap-2 text-xl font-bold tracking-tight text-ink">
@@ -228,7 +230,10 @@ export default function AppLayout() {
         {backend.mode === 'demo' && <p className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm text-amber-900 print:hidden">{tx.demoBanner}</p>}
 
         <main id="main" className="container-x flex-1 pb-[calc(var(--tabbar)+1.5rem)] pt-5 sm:pt-8 print:max-w-none print:p-0">
-          <Outlet />
+          {/* Each page settles into place; filters and tabs on the same page don't replay it. */}
+          <div key={location.pathname} className="page-in">
+            <Outlet />
+          </div>
         </main>
 
         {showTabs && (
@@ -243,7 +248,7 @@ export default function AppLayout() {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `flex min-w-0 flex-col items-center justify-center gap-1 border-t-2 text-[0.75rem] font-medium leading-none ${(item.active ?? isActive) ? 'border-brand-700 text-brand-700' : 'border-transparent text-slate-600'}`
+                  `flex min-w-0 flex-col items-center justify-center gap-1 text-[0.75rem] font-medium leading-none transition-colors ${(item.active ?? isActive) ? 'text-brand-700' : 'text-slate-500'}`
                 }
               >
                 <item.Icon className="h-[1.375rem] w-[1.375rem]" aria-hidden="true" />

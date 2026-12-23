@@ -14,6 +14,7 @@ export interface Filters {
   program: string;
   kind: Kind | '';
   country: string;
+  topic: InterestId | '';
   soon: boolean;
   funded: boolean;
   showClosed: boolean;
@@ -27,6 +28,7 @@ export function readFilters(params: URLSearchParams, myInterests: string[]): Fil
     program: params.get('program') ?? '',
     kind: (params.get('kind') ?? '') as Kind | '',
     country: params.get('country') ?? '',
+    topic: (params.get('topic') && params.get('topic')! in INTERESTS ? params.get('topic') : '') as InterestId | '',
     soon: flag('soon'),
     funded: flag('funded'),
     showClosed: flag('closed'),
@@ -62,6 +64,7 @@ export function applyFilters(list: Opportunity[], f: Filters, myInterests: strin
     if (f.program && o.program !== f.program) return false;
     if (f.kind && o.kind !== f.kind) return false;
     if (f.country === ONLINE ? !o.is_online : f.country && o.country !== f.country) return false;
+    if (f.topic && !o.interests.includes(f.topic)) return false;
     if (f.forYou && myInterests.length && !o.interests.some((i) => myInterests.includes(i))) return false;
     if (words.length) {
       const text = searchText(o);
@@ -74,7 +77,7 @@ export function applyFilters(list: Opportunity[], f: Filters, myInterests: strin
 /** The filter part of the URL (sorting and empty values dropped), for saving a search. */
 export function filterQuery(params: URLSearchParams): string {
   const keep = new URLSearchParams();
-  for (const key of ['q', 'mine', 'program', 'kind', 'country', 'soon', 'funded', 'closed']) {
+  for (const key of ['q', 'mine', 'program', 'kind', 'country', 'topic', 'soon', 'funded', 'closed']) {
     const v = params.get(key)?.trim();
     if (v) keep.set(key, v);
   }

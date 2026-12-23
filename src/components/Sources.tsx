@@ -5,8 +5,8 @@ import { PROGRAMS } from '../lib/programs';
 export default function Sources() {
   const { t } = useLang();
   return (
-    <section aria-labelledby="sources-title" className="border-t border-line">
-      <div className="container-x py-10">
+    <section aria-labelledby="sources-title">
+      <div className="container-x max-w-4xl! py-10">
         <h2 id="sources-title" className="text-base font-semibold text-slate-600!">
           {t.sources}
         </h2>

@@ -9,6 +9,7 @@ const az = {
   },
   nav: {
     opportunities: 'Fürsətlər',
+    map: 'Xəritə',
     guides: 'Bələdçilər',
     calendar: 'Son tarixlər təqvimi',
     cta: 'Qeydiyyat',
@@ -21,21 +22,25 @@ const az = {
     dark: 'Tünd',
   },
   hero: {
-    title: 'Könüllülük proqramını tap, vaxtında müraciət et',
-    subtitle: 'Azərbaycandan qatıla biləcəyin mübadilə, təlim və könüllülük proqramları bir siyahıda. Çoxunda yol, yaşayış və yeməyi proqram ödəyir.',
+    title: 'Növbəti səfərin könüllülükdən başlasın',
+    subtitle: 'Azərbaycandan qatıla biləcəyin mübadilə, təlim və könüllülük proqramları. Çoxunda xərcləri proqram ödəyir.',
     searchLabel: 'Proqram axtar',
     searchPh: 'Ölkə, mövzu və ya proqram',
     searchBtn: 'Axtar',
-    quick: [
-      { label: 'Xərcləri ödənilən', to: '/app?funded=1' },
-      { label: 'Bu həftə bitən', to: '/app?soon=1' },
-      { label: 'Gənclər mübadiləsi', to: '/app?kind=youth_exchange' },
-      { label: 'Evdən, onlayn', to: '/app?country=__online__' },
-    ],
+    quick: ['Mübadilə', 'Təlim', 'Könüllülük', 'Onlayn'],
   },
+  journey: {
+    title: 'Bakıdan hara?',
+    sub: 'İndi müraciət qəbul edən ölkələr. Aşağı sürüşdür, marşrutlara bax.',
+    count: (n: number) => `${n} fürsət`,
+    all: 'Tam xəritəni aç',
+    baku: 'Bakı',
+    alt: (list: string) => `Bakıdan açıq proqram olan ölkələrə marşrutlar: ${list}`,
+  },
+  topics: { title: 'Mövzuya görə seç' },
   open: {
     title: 'Müraciət vaxtı yaxınlaşanlar',
-    count: (n: number) => `Cəmi ${n} açıq fürsət`,
+    count: (n: number) => `Cəmi ${n} açıq fürsət var, ən yaxın son tarixdən başlayaraq`,
     all: (n: number) => `${n} fürsətin hamısına bax`,
     browse: 'Bütün fürsətlərə bax',
     empty: 'Hazırda açıq fürsət yoxdur. Yeniləri hər gün yoxlanılır.',
@@ -43,7 +48,7 @@ const az = {
   },
   types: {
     title: 'Hansı proqram sənə uyğundur?',
-    subtitle: 'Dörd əsas növ var. Müddətinə, yaşına və xərclərinə görə müqayisə et.',
+    subtitle: 'Müddətinə, yaşına və xərclərinə görə müqayisə et.',
     labels: { length: 'Müddət', age: 'Yaş', costs: 'Xərclər' },
     items: [
       {
@@ -82,8 +87,9 @@ const az = {
     note: 'Hər fürsətin öz şərtləri var. Dəqiq şərtlər rəsmi səhifədədir, linkini hər fürsətdə veririk.',
   },
   how: {
-    title: 'Hesab yaratsan',
-    subtitle: 'Fürsətlərə hesabsız da baxa bilərsən. Pulsuz hesab müraciətlərini izləmək üçündür.',
+    title: 'Necə işləyir',
+    statement: 'Müraciəti özün edirsən. Son tarixləri, sənədləri və cavabları Openly yadda saxlayır.',
+    subtitle: 'Fürsətlərə hesabsız da baxa bilərsən.',
     cta: 'Pulsuz hesab yarat',
     steps: [
       { title: 'Bəyəndiyini saxla', text: 'Son tarixə 7, 3 və 1 gün qalanda e-poçtla xatırladırıq.' },
@@ -137,6 +143,7 @@ const en: Dict = {
   },
   nav: {
     opportunities: 'Opportunities',
+    map: 'Map',
     guides: 'Guides',
     calendar: 'Deadline calendar',
     cta: 'Sign up',
@@ -149,21 +156,25 @@ const en: Dict = {
     dark: 'Dark',
   },
   hero: {
-    title: 'Find a volunteering programme and apply on time',
-    subtitle: 'Exchanges, training courses and volunteering you can join from Azerbaijan, in one list. Most of them pay for travel, accommodation and food.',
+    title: 'Let volunteering take you somewhere new',
+    subtitle: 'Exchanges, training courses and volunteering you can join from Azerbaijan. Most of them cover your costs.',
     searchLabel: 'Search programmes',
     searchPh: 'Country, topic or programme',
     searchBtn: 'Search',
-    quick: [
-      { label: 'Costs covered', to: '/app?funded=1' },
-      { label: 'Closing this week', to: '/app?soon=1' },
-      { label: 'Youth exchanges', to: '/app?kind=youth_exchange' },
-      { label: 'From home, online', to: '/app?country=__online__' },
-    ],
+    quick: ['Exchanges', 'Training', 'Volunteering', 'Online'],
   },
+  journey: {
+    title: 'Where to from Baku?',
+    sub: 'Countries taking applications right now. Scroll to follow the routes.',
+    count: (n: number) => (n === 1 ? '1 opportunity' : `${n} opportunities`),
+    all: 'Open the full map',
+    baku: 'Baku',
+    alt: (list: string) => `Routes from Baku to countries with open programmes: ${list}`,
+  },
+  topics: { title: 'Pick a topic' },
   open: {
     title: 'Closing soonest',
-    count: (n: number) => `${n} open opportunities in total`,
+    count: (n: number) => `${n} open opportunities, soonest deadline first`,
     all: (n: number) => `See all ${n} opportunities`,
     browse: 'See all opportunities',
     empty: 'Nothing is open right now. We check for new ones every day.',
@@ -171,7 +182,7 @@ const en: Dict = {
   },
   types: {
     title: 'Which programme fits you?',
-    subtitle: 'There are four main kinds. Compare them by length, age and costs.',
+    subtitle: 'Compare them by length, age and costs.',
     labels: { length: 'Length', age: 'Age', costs: 'Costs' },
     items: [
       {
@@ -210,8 +221,9 @@ const en: Dict = {
     note: 'Every opportunity has its own rules. The exact ones are on the official page, linked from each opportunity.',
   },
   how: {
-    title: 'What an account adds',
-    subtitle: 'You can browse without one. A free account is for keeping track of your applications.',
+    title: 'How it works',
+    statement: 'You send the application. Openly remembers the deadlines, the documents and the answers.',
+    subtitle: 'You can browse without an account too.',
     cta: 'Create a free account',
     steps: [
       { title: 'Save the ones you like', text: 'We email you 7, 3 and 1 days before the deadline.' },

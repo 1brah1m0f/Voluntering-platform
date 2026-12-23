@@ -54,8 +54,8 @@ export function Chip({ on, onClick, children, title }: { on: boolean; onClick: (
       aria-pressed={on}
       onClick={onClick}
       title={title}
-      className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3.5 text-[0.9375rem] font-medium transition-colors ${
-        on ? 'border-brand-700 bg-brand-50 text-brand-900' : 'border-slate-300 bg-white text-slate-700 hover:border-brand-600 hover:text-brand-700'
+      className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-[0.9375rem] font-medium transition duration-150 ease-openly active:scale-[0.97] ${
+        on ? 'bg-brand-700 text-white' : 'bg-white text-slate-700 shadow-card hover:text-ink'
       }`}
     >
       {on && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -104,7 +104,7 @@ export function statusClass(s: Status) {
 }
 
 /** Bookmark toggle that adds/removes an opportunity from the tracker. */
-export function SaveButton({ id, withLabel = false, compactOnPhones = false, className = '' }: { id: string; withLabel?: boolean; compactOnPhones?: boolean; className?: string }) {
+export function SaveButton({ id, withLabel = false, className = '' }: { id: string; withLabel?: boolean; className?: string }) {
   const { tx, lang } = useAppText();
   const { opportunities, saved, save, unsave } = useData();
   const { userId } = useAuth();
@@ -113,7 +113,7 @@ export function SaveButton({ id, withLabel = false, compactOnPhones = false, cla
   const [busy, setBusy] = useState(false);
   const item = saved.get(id);
   const on = !!item;
-  const base = `inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-[0.9375rem] font-semibold transition-colors ${className}`;
+  const base = `inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-semibold transition duration-150 ease-openly active:scale-[0.96] ${className}`;
 
   // Already applied (or answered): show where it stands. Removing it here would delete the notes.
   if (item && item.status !== 'saved') {
@@ -155,10 +155,10 @@ export function SaveButton({ id, withLabel = false, compactOnPhones = false, cla
       disabled={busy}
       aria-pressed={on}
       aria-label={on ? tx.card.saved : tx.card.save}
-      className={`${base} border disabled:opacity-60 ${on ? 'border-brand-200 bg-brand-50 text-brand-800' : 'border-slate-300 bg-white text-ink hover:border-brand-600 hover:text-brand-700'}`}
+      className={`${base} disabled:opacity-60 ${on ? 'bg-brand-50 text-brand-800' : 'bg-slate-100 text-ink hover:bg-slate-200'}`}
     >
-      <Bookmark className={`h-4 w-4 ${on ? 'fill-current' : ''}`} aria-hidden="true" />
-      {withLabel && <span className={compactOnPhones ? 'max-sm:sr-only' : ''}>{on ? tx.card.saved : tx.card.save}</span>}
+      <Bookmark key={String(on)} className={`h-4 w-4 ${on ? 'animate-[pop_0.3s_var(--ease-openly)] fill-current' : ''}`} aria-hidden="true" />
+      {withLabel && (on ? tx.card.saved : tx.card.save)}
     </button>
   );
 }

@@ -12,7 +12,7 @@ export default function Footer() {
     { to: '/guides', label: t.nav.guides },
   ];
   return (
-    <footer className="border-t border-line bg-paper">
+    <footer className="border-t border-line">
       <div className="container-x py-10">
         <div className="flex flex-col gap-8 md:flex-row md:justify-between">
           <div className="max-w-md">

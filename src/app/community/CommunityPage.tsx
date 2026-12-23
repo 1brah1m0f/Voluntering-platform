@@ -110,7 +110,7 @@ export default function CommunityPage() {
       <nav aria-label={t.title} className="mb-5 flex flex-wrap gap-2 border-b border-line pb-4">
         {(id ? ['followers', 'following'] as const : ['discover', 'following', 'followers'] as const).map(value =>
           <button key={value} type="button" onClick={() => change('tab', value)} aria-pressed={tab === value}
-            className={`min-h-10 rounded-lg px-4 text-[0.9375rem] font-semibold ${tab === value ? 'bg-brand-700 text-white' : 'bg-white text-slate-600 hover:text-brand-700'}`}>
+            className={`min-h-10 rounded-full px-4 text-[0.9375rem] font-semibold ${tab === value ? 'bg-brand-700 text-white' : 'bg-white text-slate-600 hover:text-brand-700'}`}>
             {!id && value === 'following' ? t.followingMine : t[value]} {person && value !== 'discover' ? (value === 'followers' ? person.followers_count : person.following_count) : ''}
           </button>)}
       </nav>

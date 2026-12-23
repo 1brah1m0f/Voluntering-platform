@@ -9,6 +9,7 @@ import { ShareCard } from '../ShareTools';
 import { useAuth } from '../AuthContext';
 import { useData } from '../DataContext';
 import { DateTile, DaysLeft, OpportunityRow, RowList } from '../OpportunityRow';
+import { RouteCover } from '../RouteCover';
 import { COSTS, INTERESTS, KINDS, STATUSES, STATUS_ORDER, type InterestId } from '../taxonomy';
 import { useAppText } from '../text';
 import type { Opportunity, Peer, Status } from '../types';
@@ -178,11 +179,12 @@ export default function DetailPage() {
   return (
     <div>
       {back}
-      <header className="mt-4 flex items-start gap-4 sm:gap-5">
-        <span className="hidden sm:block">
-          <ProgramBadge program={o.program} size="lg" />
-        </span>
+      <header className="mt-4 flex items-center gap-4 sm:gap-7">
+        <RouteCover o={o} className="h-24 w-24 self-start sm:h-44 sm:w-44 sm:rounded-3xl" />
         <div className="min-w-0">
+          <span className="mb-3 hidden sm:block">
+            <ProgramBadge program={o.program} />
+          </span>
           {programPage ? (
             <Link to={`/programs/${programPage.slug}`} className="font-semibold text-brand-700 underline-offset-4 hover:underline">
               {o.program}
