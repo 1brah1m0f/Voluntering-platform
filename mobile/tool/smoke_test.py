@@ -96,6 +96,9 @@ def scroll_to(pattern):
     return wait_for(pattern, 1)
 
 
+# Chrome's documented test switch: no welcome screens on the test phone.
+adb("shell", "echo 'chrome --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line")
+adb("shell", "am", "set-debug-app", "--persistent", "com.android.chrome")
 print(adb("install", "-r", apk))
 adb("logcat", "-c")
 start()
