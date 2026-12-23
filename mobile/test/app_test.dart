@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:openly/data/local.dart';
 import 'package:openly/data/model.dart';
 import 'package:openly/data/person.dart';
 import 'package:openly/data/section.dart';
