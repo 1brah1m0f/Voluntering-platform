@@ -26,7 +26,7 @@ class OpeningRow extends StatelessWidget {
     final store = StoreScope.of(context);
     final days = daysUntil(item.deadline, store.now);
     final match = showFit ? store.matches[item.id] : null;
-    final (kindColor, kindIcon) = kindLook(context, item.kind);
+    final (_, kindIcon) = kindLook(context, item.kind);
     final trip = formatRange(item.startDate, item.endDate);
     final fresh = days >= 0 && store.now.difference(item.createdAt) < const Duration(days: 4);
     return InkWell(
@@ -63,7 +63,7 @@ class OpeningRow extends StatelessWidget {
                     children: [
                       if (item.place.isNotEmpty) IconLine(item.isOnline ? Icons.wifi_rounded : Icons.place_outlined, item.place),
                       if (trip.isNotEmpty) IconLine(Icons.date_range_outlined, trip),
-                      if (item.kind != 'online') IconLine(kindIcon, kinds[item.kind]!, color: kindColor),
+                      if (item.kind != 'online') IconLine(kindIcon, kinds[item.kind]!),
                       if (item.fullyFunded) IconLine(Icons.check_circle_rounded, 'Xərclər qarşılanır', color: context.look.good),
                     ],
                   ),

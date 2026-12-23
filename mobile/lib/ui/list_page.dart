@@ -303,6 +303,7 @@ class _SearchField extends StatelessWidget {
       style: context.text.bodyLarge!.copyWith(height: 1.3),
       decoration: InputDecoration(
         hintText: 'Ölkə, mövzu və ya proqram',
+        hintStyle: context.text.bodyLarge!.copyWith(height: 1.3, color: context.look.muted),
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         prefixIcon: Icon(Icons.search_rounded, color: context.look.muted),
         enabledBorder: border,

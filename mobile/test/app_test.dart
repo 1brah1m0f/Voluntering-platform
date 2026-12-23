@@ -438,6 +438,8 @@ void main() {
       await scrollThrough();
       await tester.back();
       await tester.tab('AI çat');
+      await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, 3000));
+      await tester.pumpAndSettle();
       await tester.scrollTo(find.text('Xərcləri tam qarşılananlar'));
       await tester.touch(find.text('Xərcləri tam qarşılananlar'));
       expect(tester.takeException(), isNull);
