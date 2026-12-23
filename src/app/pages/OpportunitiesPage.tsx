@@ -6,28 +6,13 @@ import { ONLINE, applyFilters, filterQuery, plain, readFilters } from '../filter
 import { useAuth } from '../AuthContext';
 import { BrowseHeader } from '../BrowseHeader';
 import { useData } from '../DataContext';
-import { OpportunityRow, RowList } from '../OpportunityRow';
-import { KINDS } from '../taxonomy';
+import { DeadlineTimeline, OpportunityRow, RowList } from '../OpportunityRow';
+import { INTERESTS, INTEREST_IDS, KINDS } from '../taxonomy';
 import { useAppText } from '../text';
 import type { Kind, Opportunity, SavedSearch } from '../types';
 import { GOOD_MATCH, matchScore } from '../match';
 import { Chip, ErrorState, SaveButton, Spinner, inputClass } from '../ui';
 import { daysUntil } from '../util';
-
-/** Deadline order is split by how much time is left, so "what do I need to do now" is answered first. */
-function byTimeLeft(list: Opportunity[]) {
-  const groups: { id: 'thisWeek' | 'thisMonth' | 'later' | 'closed'; items: Opportunity[] }[] = [
-    { id: 'thisWeek', items: [] },
-    { id: 'thisMonth', items: [] },
-    { id: 'later', items: [] },
-    { id: 'closed', items: [] },
-  ];
-  for (const o of list) {
-    const d = daysUntil(o.deadline);
-    groups[d < 0 ? 3 : d <= 7 ? 0 : d <= 30 ? 1 : 2].items.push(o);
-  }
-  return groups.filter((g) => g.items.length);
-}
 
 export default function OpportunitiesPage() {
   const { tx, lang } = useAppText();
@@ -50,7 +35,7 @@ export default function OpportunitiesPage() {
     );
   const flag = (key: string) => params.get(key) === '1';
   const filters = readFilters(params, myInterests);
-  const { q: query, forYou, program, kind, country, soon, funded, showClosed } = filters;
+  const { q: query, forYou, program, kind, country, topic, soon, funded, showClosed } = filters;
   // Members with interests see the best fit first; everyone else by deadline.
   const sortParam = params.get('sort');
   const sort = profile && (sortParam === 'best' || (!sortParam && myInterests.length > 0)) ? 'best' : 'deadline';
@@ -80,7 +65,7 @@ export default function OpportunitiesPage() {
   // personal "N new opportunities for you" summary.
   const matches = useMemo(() => (profile ? new Map(published.map((o) => [o.id, matchScore(o, profile)])) : null), [profile, published]);
   const ordered = matches && sort === 'best' ? [...results].sort((a, b) => matches.get(b.id)!.score - matches.get(a.id)!.score || a.deadline.localeCompare(b.deadline)) : results;
-  const anyFilter = q || program || kind || country || soon || funded || showClosed || (forYou && myInterests.length > 0);
+  const anyFilter = q || program || kind || country || topic || soon || funded || showClosed || (forYou && myInterests.length > 0);
   const clear = () => setParams({}, { replace: true });
   const currentQuery = filterQuery(params);
   const alreadySaved = searches.some((s) => s.params === currentQuery);
@@ -107,6 +92,7 @@ export default function OpportunitiesPage() {
     soon && { key: 'soon', label: tx.list.closingSoon },
     country && { key: 'country', label: country === ONLINE ? tx.list.online : country },
     kind && { key: 'kind', label: KINDS[kind][lang] },
+    topic && { key: 'topic', label: INTERESTS[topic][lang] },
     program && { key: 'program', label: program },
     showClosed && { key: 'closed', label: tx.list.showClosed },
   ].filter((x) => !!x);
@@ -123,7 +109,7 @@ export default function OpportunitiesPage() {
   const rows = (list: Opportunity[]) => (
     <RowList>
       {list.map((o) => (
-        <OpportunityRow key={o.id} o={o} fits={fitText(o)} action={<SaveButton id={o.id} withLabel compactOnPhones />} />
+        <OpportunityRow key={o.id} o={o} fits={fitText(o)} action={<SaveButton id={o.id} withLabel />} />
       ))}
     </RowList>
   );
@@ -149,6 +135,17 @@ export default function OpportunitiesPage() {
           {(Object.keys(KINDS) as Kind[]).map((k) => (
             <option key={k} value={k}>
               {KINDS[k][lang]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="block">
+        <span className="mb-1.5 block text-[0.9375rem] font-semibold text-ink">{tx.detail.interests}</span>
+        <select value={topic} onChange={(e) => setParam('topic', e.target.value)} className={inputClass}>
+          <option value="">{tx.list.allTopics}</option>
+          {INTEREST_IDS.map((id) => (
+            <option key={id} value={id}>
+              {INTERESTS[id][lang]}
             </option>
           ))}
         </select>
@@ -301,15 +298,8 @@ export default function OpportunitiesPage() {
           ) : sort === 'best' ? (
             <div className="mt-3">{rows(ordered)}</div>
           ) : (
-            <div className="mt-3 space-y-7">
-              {byTimeLeft(ordered).map((g) => (
-                <section key={g.id} aria-labelledby={`g-${g.id}`}>
-                  <h2 id={`g-${g.id}`} className="mb-2.5 text-lg font-bold">
-                    {tx.list.groups[g.id]}
-                  </h2>
-                  {rows(g.items)}
-                </section>
-              ))}
+            <div className="mt-5">
+              <DeadlineTimeline list={ordered} fits={fitText} action={(o) => <SaveButton id={o.id} withLabel />} />
             </div>
           )}
 

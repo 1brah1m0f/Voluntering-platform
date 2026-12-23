@@ -18,14 +18,14 @@ export function BrowseHeader({ sub, children }: { sub: string; children?: ReactN
         <p className="mt-1 text-slate-600">{sub}</p>
         {children}
       </div>
-      <nav aria-label={tx.views.label} className="grid shrink-0 grid-cols-3 rounded-lg border border-line bg-white p-1">
+      <nav aria-label={tx.views.label} className="grid shrink-0 grid-cols-3 rounded-full bg-white p-1 shadow-card">
         {views.map(({ to, label, Icon }) => (
           <NavLink
             key={to}
             to={to}
             end
             className={({ isActive }) =>
-              `inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-3.5 text-sm font-semibold transition-colors ${isActive ? 'bg-brand-700 text-white' : 'text-slate-600 hover:text-brand-700'}`
+              `inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition duration-200 ease-openly ${isActive ? 'tab-on bg-[#14252b] text-white' : 'text-slate-600 hover:text-ink'}`
             }
           >
             <Icon className="h-4 w-4" aria-hidden="true" />

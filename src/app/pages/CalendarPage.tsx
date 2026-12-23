@@ -75,7 +75,7 @@ export default function CalendarPage() {
       <BrowseHeader sub={tx.calendar.sub} />
       <div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-lg border border-line bg-white p-0.5">
+          <div className="flex items-center gap-1 rounded-full bg-white p-0.5 shadow-card">
             <button type="button" onClick={() => shift(-1)} aria-label={tx.calendar.prev} className="flex h-10 w-10 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100">
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>

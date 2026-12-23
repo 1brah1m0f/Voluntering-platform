@@ -52,9 +52,12 @@
 @layer utilities {
   @media screen {
     :root[data-theme='dark'] {
-      .app-surface { background: var(--surface-base); }
+      .app-surface { background-color: var(--surface-base); }
+      .nav-on { background-color: rgb(255 255 255 / 0.1); }
+      .tab-on { background-color: var(--color-brand-700); }
+      .bg-white\/70 { background-color: rgb(28 52 62 / 0.8); }
 
-      .bg-white, .surface-card, .btn-secondary, .field-surface {
+      .bg-white, .card, .surface-card, .btn-secondary, .field-surface {
         background-color: var(--surface-card);
       }
       .bg-white\/80 { background-color: rgb(19 38 47 / 0.8); }

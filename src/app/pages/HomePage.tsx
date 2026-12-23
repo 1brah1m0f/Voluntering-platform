@@ -92,7 +92,7 @@ export default function HomePage() {
             ) : (
               <RowList>
                 {picks.map((o) => (
-                  <OpportunityRow key={o.id} o={o} action={<SaveButton id={o.id} withLabel compactOnPhones />} />
+                  <OpportunityRow key={o.id} o={o} action={<SaveButton id={o.id} withLabel />} />
                 ))}
               </RowList>
             )}

@@ -248,7 +248,7 @@ export function ProgramPage() {
         <div className="mt-3">
           <RowList>
             {open.map((o) => (
-              <OpportunityRow key={o.id} o={o} action={<SaveButton id={o.id} withLabel compactOnPhones />} />
+              <OpportunityRow key={o.id} o={o} action={<SaveButton id={o.id} withLabel />} />
             ))}
           </RowList>
         </div>

@@ -58,7 +58,7 @@ export default function TrackerPage() {
                   type="button"
                   aria-selected={tab === s}
                   onClick={() => setTab(s)}
-                  className={`min-h-10 rounded-lg border px-3.5 text-[0.9375rem] font-medium transition-colors ${
+                  className={`min-h-10 rounded-full border px-4 text-[0.9375rem] font-medium transition-colors ${
                     tab === s ? 'border-brand-700 bg-brand-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-brand-600 hover:text-brand-700'
                   }`}
                 >
@@ -94,7 +94,7 @@ export default function TrackerPage() {
                       value={item.status}
                       onChange={(e) => run(() => setStatus(o.id, e.target.value as Status))}
                       aria-label={tx.detail.status}
-                      className={`min-h-11 flex-1 rounded-lg border border-transparent px-3 text-[0.9375rem] font-semibold sm:flex-none ${statusClass(item.status)}`}
+                      className={`min-h-11 flex-1 rounded-full border border-transparent px-4 text-[0.9375rem] font-semibold sm:flex-none ${statusClass(item.status)}`}
                     >
                       {STATUS_ORDER.map((s) => (
                         <option key={s} value={s}>

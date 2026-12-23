@@ -7,12 +7,14 @@ import Footer from './components/Footer';
 import Hero from './components/Hero';
 import HowItWorks from './components/HowItWorks';
 import InstallPrompt from './components/InstallPrompt';
+import JourneyMap from './components/JourneyMap';
 import Navbar from './components/Navbar';
 import OpenNow from './components/OpenNow';
 import ProgramTypes from './components/ProgramTypes';
 import Sources from './components/Sources';
+import Topics from './components/Topics';
 
-/** The landing page at "/": search first, then what is really open, then the explanations. */
+/** The landing page at "/": search, where you can go from Baku, what is open, then the explanations. */
 export default function App() {
   const [open, setOpen] = useState<Opportunity[] | null>(null);
   useEffect(() => {
@@ -26,11 +28,13 @@ export default function App() {
   }, []);
 
   return (
-    <>
+    <div className="app-surface landing-wash">
       <Navbar />
       <main id="main">
         <Hero />
+        <JourneyMap open={open} />
         <OpenNow open={open} />
+        <Topics open={open} />
         <ProgramTypes />
         <HowItWorks />
         <FAQ />
@@ -38,6 +42,6 @@ export default function App() {
       </main>
       <Footer />
       <InstallPrompt />
-    </>
+    </div>
   );
 }

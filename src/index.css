@@ -26,15 +26,48 @@
 }
 
 @utility app-surface {
-  background: var(--color-paper);
+  background:
+    var(--wash) 0 0 / 100% var(--wash-h, 26rem) no-repeat,
+    var(--page, var(--surface-muted));
+}
+
+/* The landing page's morning light reaches further down. */
+@utility landing-wash {
+  --wash-h: 58rem;
+}
+
+/* The bar at the top: clear over the morning light, solid once content passes under it. */
+@utility top-bar {
+  --bar: color-mix(in oklab, var(--surface-muted) 82%, transparent);
+  background-color: var(--bar);
+  backdrop-filter: blur(16px);
+  @supports (animation-timeline: scroll()) {
+    background-color: transparent;
+    animation: bar-fill linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 90px;
+  }
+}
+
+/* A white card on the page. */
+@utility card {
+  @apply rounded-2xl bg-white shadow-card;
+}
+
+/* Tint and icon colour of a kind of programme or a topic; --k is set inline. */
+@utility tint {
+  background-color: color-mix(in oklab, var(--k) 13%, var(--surface-card));
+}
+@utility hue {
+  color: color-mix(in oklab, var(--k) 88%, var(--text-primary));
 }
 
 @utility surface-card {
-  @apply rounded-2xl border border-line bg-white;
+  @apply rounded-2xl bg-white shadow-card;
 }
 
 @utility btn-primary {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-700 px-5 py-2.5 text-center font-semibold text-white transition-colors hover:bg-brand-800 active:bg-brand-900 disabled:cursor-not-allowed;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#14252b] px-5 py-2.5 text-center font-semibold text-white transition duration-150 ease-openly hover:bg-[#2a3f47] active:scale-[0.97] disabled:cursor-not-allowed;
   /* Disabled: neutral grey, so it reads as "not available". */
   &:disabled {
     @apply bg-slate-200 text-slate-500;
@@ -42,19 +75,19 @@
 }
 
 @utility btn-secondary {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-center font-semibold text-ink transition-colors hover:border-brand-600 hover:text-brand-700;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-center font-semibold text-ink shadow-[0_0_0_1px_rgb(20_37_43/0.1)] transition duration-150 ease-openly hover:bg-slate-100 active:scale-[0.97];
 }
 
 @utility field-surface {
-  @apply w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 transition-colors placeholder:text-slate-500 focus:border-brand-600 focus:outline-hidden focus:ring-3 focus:ring-brand-100;
+  @apply w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-base text-slate-900 transition-colors placeholder:text-slate-500 focus:border-brand-600 focus:outline-hidden focus:ring-3 focus:ring-brand-100;
 }
 
 @utility page-title {
-  @apply text-balance text-[1.75rem] font-bold leading-tight tracking-[-0.015em] sm:text-4xl;
+  @apply text-balance text-[1.875rem] font-bold leading-tight tracking-[-0.02em] sm:text-[2.5rem];
 }
 
 @utility section-title {
-  @apply text-balance text-2xl font-bold leading-tight tracking-[-0.01em] sm:text-3xl;
+  @apply text-balance text-[1.625rem] font-bold leading-tight tracking-[-0.02em] sm:text-4xl;
 }
 
 @utility mask-fade-edges {
@@ -101,6 +134,32 @@
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
+/* Motion. Each one answers a scroll or a tap; nothing loops. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes word-up {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+@keyframes bar-fill {
+  to { background-color: var(--bar); }
+}
+@keyframes pop {
+  0% { transform: scale(0.8); }
+  55% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+@utility page-in {
+  animation: rise 0.32s var(--ease-openly) backwards;
+}
+@utility rise {
+  /* Shown at once without JavaScript; Rise.tsx adds data-seen when it scrolls into view. */
+  &[data-seen='no'] { opacity: 0; transform: translateY(22px); }
+  &[data-seen='yes'] { transition: opacity 0.6s var(--ease-openly) var(--d, 0ms), transform 0.6s var(--ease-openly) var(--d, 0ms); }
+}
+
 /* Map panel / bottom sheet sliding in. */
 @keyframes sheet-up {
   from { transform: translateY(1.5rem); opacity: 0; }
@@ -113,6 +172,7 @@
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   @page { margin: 10mm; }
   body, .app-surface { background: #fff !important; }
+  .rise { opacity: 1 !important; transform: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
