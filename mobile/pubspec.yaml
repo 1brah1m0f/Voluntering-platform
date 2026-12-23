@@ -9,24 +9,24 @@ environment:
   sdk: ^3.14.4
 
 dependencies:
-  archive: any
+  archive: ^4.8.0
   file_selector: ^1.1.0
   flutter:
     sdk: flutter
   flutter_local_notifications: ^23.2.0
-  flutter_map: any
+  flutter_map: ^8.4.0
   http: ^1.7.0
-  image: any
+  image: ^4.14.0
   image_picker: ^1.2.4
-  latlong2: any
+  latlong2: ^0.10.1
   material_ui: ^1.1.0
   path_provider: ^2.1.7
-  pdf: any
+  pdf: ^3.14.0
   share_plus: ^13.3.1
   supabase_flutter: ^2.18.6
   timezone: ^0.11.2
   url_launcher: ^6.3.3
-  xml: any
+  xml: ^7.2.0
 
 dev_dependencies:
   flutter_test:
