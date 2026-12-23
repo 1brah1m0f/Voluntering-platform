@@ -13,7 +13,7 @@ jobs:
           git clone -q --depth 1 -b 3.50.4 https://github.com/flutter/flutter "$HOME/flutter"
           export PATH="$HOME/flutter/bin:$PATH"
           flutter --version
-          flutter create -q --platforms=android --org com.openlyapply openly
+          flutter create --platforms=android --org com.openlyapply openly > /dev/null
           cd openly
           flutter pub add http shared_preferences url_launcher flutter_local_notifications timezone > /dev/null
           echo ---PUBSPEC; sed -n '/^environment/,/^flutter:/p' pubspec.yaml
@@ -24,6 +24,7 @@ jobs:
           echo ---SETUP; grep -nE "receiver|desugar|compileSdk" $p/README.md | head -30
           echo ---END
       - name: Public settings of the site
+        if: always()
         run: |
           js=$(curl -fsSL https://www.openlyapply.com/ | grep -oE '/assets/[A-Za-z0-9_.-]+\.js' | sort -u)
           for f in $js; do curl -fsSL "https://www.openlyapply.com$f" >> all.js; done
