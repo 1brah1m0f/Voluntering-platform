@@ -37,7 +37,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
 
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/_vercel/insights/') || url.pathname === '/sitemap.xml' || url.pathname === '/sw.js') return;
+  // The sign-in page of the Android app (/app-login) is not the app shell, so it must not be kept as one.
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/_vercel/insights/') || url.pathname === '/app-login' || url.pathname === '/sitemap.xml' || url.pathname === '/sw.js') return;
 
   if (req.mode === 'navigate') {
     event.respondWith(networkFirstPage(req));

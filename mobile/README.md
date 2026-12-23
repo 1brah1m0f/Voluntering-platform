@@ -45,9 +45,6 @@ The run then also has `openly-google-play.aab`.
 
 ## Sign-in with Google
 
-Off until Supabase knows the app's address, because the browser would otherwise end up on the site:
-
-1. Supabase → Authentication → URL Configuration → Redirect URLs: add `com.openlyapply.app://login`
-2. GitHub → Settings → Secrets and variables → Actions → Variables: `APP_GOOGLE_SIGN_IN` = `true`
-
-Until then people who use Google on the site can set a password with "Şifrəmi unutmuşam".
+The app opens Google in the browser. Supabase returns to `https://www.openlyapply.com/app-login`
+(`public/app-login.html` of the site), and that page hands the answer to the app. It needs no
+settings beyond the site's own Google sign-in.
