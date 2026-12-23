@@ -1,7 +1,10 @@
 name: Android app
 # Builds the app in android/. The result is at the bottom of the run's page, under "Artifacts".
+# A tag like android-v1.0 also publishes it under Releases.
 on:
   push:
+    branches: ['**']
+    tags: ['android-v*']
     paths: ['android/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
@@ -64,3 +67,28 @@ jobs:
           name: emulator-screenshots
           path: shots
           if-no-files-found: ignore
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/android-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          RUN: ${{ github.run_id }}
+        run: |
+          gh run download "$RUN" --name openly-android --dir out
+          # With a signing key the store build is installable too; until then the test build is published.
+          if [ -f out/app-release.apk ]; then
+            cp out/app-release.apk openly.apk; kind=(--latest=false)
+          else
+            cp out/openly-test.apk openly.apk; kind=(--prerelease)
+          fi
+          gh release create "$TAG" openly.apk --title "Openly Android ${TAG#android-v}" --notes-file android/RELEASE_NOTES.md "${kind[@]}"

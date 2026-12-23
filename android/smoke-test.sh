@@ -20,6 +20,10 @@ timeout 300 adb wait-for-device
 timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
 
 mkdir -p shots
+failed=0
+# Without Chrome's own welcome screens.
+adb shell am set-debug-app --persistent com.android.chrome
+adb shell "echo '_ --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line"
 adb install -r "$apk"
 adb logcat -c
 open() { # name, am start arguments
@@ -27,7 +31,10 @@ open() { # name, am start arguments
   adb shell am start -W "$@" > /dev/null
   sleep "${WAIT:-15}"
   adb exec-out screencap -p > "shots/$name.png"
-  echo "::notice::$name: $(adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tr -d '\r' | sed 's/^ *//')"
+  local top
+  top=$(adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tr -d '\r' | sed 's/^ *//')
+  echo "::notice::$name: $top"
+  case "$top" in *chrome* | *"$pkg"*) ;; *) echo "::error::$name: the app is not on the screen"; failed=1 ;; esac
 }
 WAIT=2 open 1-splash -n "$launcher" -a android.intent.action.MAIN -c android.intent.category.LAUNCHER
 WAIT=25 open 2-start -n "$launcher" -a android.intent.action.MAIN -c android.intent.category.LAUNCHER
@@ -37,5 +44,9 @@ if adb logcat -d -b crash | grep -A15 "$pkg"; then
   echo '::error::The app crashed'
   exit 1
 fi
-adb shell pidof com.android.chrome $pkg | sed 's/^/::notice::running: /'
+# What the page shows, as text
+adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
+adb shell cat /sdcard/ui.xml 2> /dev/null | grep -oE 'text="[^"]{3,60}"' | sort -u | head -25 | tr '\n' ' ' | sed 's/^/::notice::on screen: /' || true
+echo
 adb emu kill || true
+exit $failed

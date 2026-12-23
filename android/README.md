@@ -14,6 +14,13 @@ Every push that touches `android/` builds it on GitHub: Actions → Android app 
 
 Locally: Android Studio, or `./gradlew assembleDebug` with JDK 17 and the Android SDK.
 
+## Release
+
+    git tag android-v1.1 && git push origin android-v1.1
+
+builds the app, opens it on an emulator and, if that works, puts `openly.apk` under Releases with the
+text of `RELEASE_NOTES.md`. Raise `versionName` in `app/build.gradle` first.
+
 ## Signing key
 
 Google Play accepts updates only with the same key, so keep a copy outside GitHub.
