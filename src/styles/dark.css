@@ -173,7 +173,7 @@
       .to-coral-200\/60 { --tw-gradient-to: rgb(96 56 48 / 0.4); }
 
       /* Logos are original assets intended for white; keep a small light inset. */
-      .logo-inset { background-color: #f5f8f6; }
+      .logo-inset { background-color: #ffffff; border-color: #ffffff; }
       footer .logo-inset, section > div > ul .logo-inset { padding-inline: 0.5rem; }
 
       /* Date tiles and selected controls. */

@@ -64,19 +64,26 @@ export function Chip({ on, onClick, children, title }: { on: boolean; onClick: (
   );
 }
 
-export function ProgramBadge({ program, size = 'md' }: { program: string; size?: 'md' | 'lg' }) {
+const BADGE = {
+  md: 'h-12 w-16 p-1.5',
+  lg: 'h-16 w-24 p-2',
+  /** On cards. */
+  card: 'h-16 w-24 p-1.5 sm:h-28 sm:w-40 sm:p-3',
+  /** At the top of an opportunity. */
+  hero: 'h-20 w-28 p-2 sm:h-32 sm:w-48 sm:p-4',
+};
+
+/** The organisation's official logo on white, in both themes; its name when we have no logo. */
+export function ProgramBadge({ program, size = 'md' }: { program: string; size?: keyof typeof BADGE }) {
   const logo = programLogo(program);
-  const box = size === 'lg' ? 'h-16 w-24' : 'h-12 w-16';
-  if (logo) {
-    return (
-      <span className={`flex shrink-0 items-center justify-center logo-inset rounded-lg border border-line bg-white p-1.5 ${box}`}>
-        <img src={logo} alt="" className="max-h-full max-w-full object-contain" />
-      </span>
-    );
-  }
+  const big = size === 'card' || size === 'hero';
   return (
-    <span className={`flex shrink-0 items-center justify-center rounded-xl bg-brand-900 font-display text-sm font-extrabold text-white ${box}`}>
-      {program.slice(0, 2).toUpperCase()}
+    <span aria-hidden="true" className={`logo-inset flex shrink-0 items-center justify-center rounded-lg border border-line bg-white ${BADGE[size]}`}>
+      {logo ? (
+        <img src={logo} alt="" className="max-h-full max-w-full object-contain" />
+      ) : (
+        <span className={`line-clamp-3 text-center font-semibold leading-tight text-[#003b95] [overflow-wrap:anywhere] ${big ? 'text-xs sm:text-base' : 'text-[0.6875rem]'}`}>{big ? program : program.slice(0, 14)}</span>
+      )}
     </span>
   );
 }

@@ -30,7 +30,7 @@ export default function OpenNow({ open }: { open: Opportunity[] | null }) {
         ) : open.length === 0 ? (
           <p className="card px-5 py-10 text-center text-slate-600">{t.open.empty}</p>
         ) : (
-          <DeadlineTimeline list={open.slice(0, SHOWN)} />
+          <DeadlineTimeline list={open.slice(0, SHOWN)} reveal />
         )}
       </div>
       <div className="mt-8 text-center">

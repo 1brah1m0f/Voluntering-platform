@@ -42,7 +42,7 @@ export default function CvPage() {
   return (
     <div className="mx-auto max-w-4xl">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link to="/app/profile?tab=journey" className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-brand-700">
+        <Link to="/app/profile?tab=journey" className="min-h-10 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-brand-700">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {c.back}
         </Link>

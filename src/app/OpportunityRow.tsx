@@ -4,9 +4,9 @@ import { CalendarRange, Check, Globe2, MapPin, UserRound } from 'lucide-react';
 import { useLang } from '../i18n';
 import { Rise } from '../lib/motion';
 import { ageRange } from './personal';
-import { RouteCover } from './RouteCover';
 import { KINDS } from './taxonomy';
 import { useAppText } from './text';
+import { ProgramBadge } from './ui';
 import type { Opportunity } from './types';
 import { dayMonth, daysUntil, formatRange } from './util';
 
@@ -125,26 +125,24 @@ export function OpportunityRow({ o, fits, action, heading: H = 'h3', showDate = 
         {fits && <p className="mt-2 text-sm text-brand-700">{fits}</p>}
         {action && <div className="relative z-10 mt-auto self-start pt-3">{action}</div>}
       </div>
-      <RouteCover o={o} className="h-20 w-20 sm:h-32 sm:w-32" />
+      <ProgramBadge program={o.program} size="card" />
     </article>
   );
 }
 
-/** Cards one under another, each coming into place as it is scrolled to. */
+/** Cards one under another. */
 export function RowList({ children }: { children: ReactNode }) {
   return (
     <ul className="space-y-3">
-      {Children.map(children, (child, i) => (
-        <Rise as="li" delay={Math.min(i, 3) * 50}>
-          {child}
-        </Rise>
+      {Children.map(children, (child) => (
+        <li>{child}</li>
       ))}
     </ul>
   );
 }
 
-/** Opportunities along a line of deadlines: one stop per day, soonest first. */
-export function DeadlineTimeline({ list, action, fits }: { list: Opportunity[]; action?: (o: Opportunity) => ReactNode; fits?: (o: Opportunity) => string | undefined }) {
+/** Opportunities along a line of deadlines: one stop per day, soonest first. `reveal`: they come up while scrolling (landing page). */
+export function DeadlineTimeline({ list, action, fits, reveal = false }: { list: Opportunity[]; reveal?: boolean; action?: (o: Opportunity) => ReactNode; fits?: (o: Opportunity) => string | undefined }) {
   const { tx, lang } = useAppText();
   const days = new Map<string, Opportunity[]>();
   for (const o of list) days.set(o.deadline, [...(days.get(o.deadline) ?? []), o]);
@@ -167,11 +165,10 @@ export function DeadlineTimeline({ list, action, fits }: { list: Opportunity[]; 
               <DaysLeft deadline={deadline} className="md:mt-1 md:block" />
             </h3>
             <div className="space-y-3">
-              {items.map((o) => (
-                <Rise key={o.id}>
-                  <OpportunityRow o={o} heading="h4" showDate={false} fits={fits?.(o)} action={action?.(o)} />
-                </Rise>
-              ))}
+              {items.map((o) => {
+                const row = <OpportunityRow key={o.id} o={o} heading="h4" showDate={false} fits={fits?.(o)} action={action?.(o)} />;
+                return reveal ? <Rise key={o.id}>{row}</Rise> : row;
+              })}
             </div>
           </li>
         );

@@ -182,7 +182,7 @@ The canonical URL and `og:url`/`og:image` in `index.html` point to `https://www.
 - **Brand name, free plan limit:** `src/config.ts`
   (also update the hard-coded name in the `index.html` meta tags and `public/og-image.png`).
 - **Openly logo:** `Logo` in `src/components/Icons.tsx`; files in `public/brand/`, app icons in `public/icons/`.
-- **Program logos:** `public/logos/` and `src/lib/programs.ts`
+- **Program logos:** official ones only, in `public/logos/` and `src/lib/programs.ts`; without one the name is shown.
 - **All copy (AZ + EN):** `src/i18n.ts`.
 - **Colors:** `src/styles/theme.css`, after Booking.com: navy band, bright blue (`brand`) = what can be pressed or is
   selected, yellow = search. `coral` (red) = a deadline of 3 days or less, amber = a deadline this week, green = costs covered.
