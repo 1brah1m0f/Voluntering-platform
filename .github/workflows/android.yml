@@ -1,0 +1,67 @@
+name: Android app
+# Builds the app in android/. The result is at the bottom of the run's page, under "Artifacts".
+on:
+  push:
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ANDROID_VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Signing key
+        # Without these secrets the store bundle is left unsigned; the test app still builds.
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/openly.keystore"
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/openly.keystore" >> "$GITHUB_ENV"
+          else
+            echo "::notice::No signing key yet: the bundle for Google Play is unsigned."
+          fi
+
+      - name: Build
+        working-directory: android
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          ./gradlew --no-daemon lintDebug assembleDebug assembleRelease bundleRelease
+
+      - name: Collect
+        run: |
+          mkdir out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/openly-test.apk
+          cp android/app/build/outputs/apk/release/*.apk out/
+          cp android/app/build/outputs/bundle/release/app-release.aab out/openly-google-play.aab
+          ls -l out
+          aapt=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
+          "$aapt" dump badging out/openly-test.apk | grep -E "^package|^sdkVersion|^targetSdk|application-label:|launchable" | sed 's/^/::notice::/'
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: openly-android
+          path: out
+
+      - name: Open it on an emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          bash android/smoke-test.sh out/openly-test.apk
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: emulator-screenshots
+          path: shots
+          if-no-files-found: ignore

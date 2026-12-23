@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same values as src/styles/theme.css. -->
+<resources>
+    <color name="band">#003B95</color>
+    <color name="band_dark">#0A2656</color>
+    <color name="tabs">#FFFFFF</color>
+    <color name="tabs_dark">#131D2F</color>
+    <color name="icon_background">#14252B</color>
+</resources>
