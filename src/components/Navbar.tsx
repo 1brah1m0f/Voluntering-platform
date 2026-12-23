@@ -1,6 +1,5 @@
 import { Menu } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
-import { BRAND } from '../config';
 import { useLang } from '../i18n';
 import { Logo } from './Icons';
 import { DisplaySettings, SiteMenu, menuItemClass } from './SiteMenu';
@@ -19,9 +18,8 @@ export default function Navbar({ back }: { back?: { from: string } }) {
         {t.nav.skip}
       </a>
       <div className="container-x flex h-16 items-center gap-2 sm:gap-6">
-        <Link to="/" className="flex shrink-0 items-center gap-2 text-xl font-bold tracking-tight text-ink">
-          <Logo className="h-8 w-8" />
-          {BRAND}
+        <Link to="/" className="logo-link flex shrink-0 items-center text-ink">
+          <Logo />
         </Link>
         <nav aria-label={t.nav.menu} className="hidden items-center gap-1 md:flex">
           {links.map((l) => (

@@ -9,7 +9,7 @@
 //
 // Bump VERSION to drop all old caches on the next visit.
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `openly-shell-${VERSION}`;
 const ASSETS = `openly-assets-${VERSION}`;
 const STATIC = `openly-static-${VERSION}`;

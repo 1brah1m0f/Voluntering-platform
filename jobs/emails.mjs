@@ -32,8 +32,7 @@ function layout({ preheader, eyebrow, title, body, site, transactional = false }
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
   <tr><td align="center" style="padding-bottom:24px;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-      <td width="40" height="40" align="center" valign="middle" style="background-color:#1b7a85;border-radius:12px;font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:bold;color:#ffffff;line-height:40px;">O<span style="color:#fb5d3b;">.</span></td>
-      <td style="padding-left:10px;font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:bold;color:#0f172a;">Openly</td>
+      <td><img src="${site}/brand/openly-logo-email.png" width="116" height="38" alt="Openly" style="display:block;border:0;font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:bold;color:#14252b;" /></td>
     </tr></table>
   </td></tr>
   <tr><td style="background-color:#ffffff;border-radius:20px;overflow:hidden;">
