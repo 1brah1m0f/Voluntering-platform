@@ -108,7 +108,9 @@ class _Bar extends StatelessWidget {
         Row(
           children: [
             Expanded(child: Text('$count nəticə', style: context.text.bodySmall)),
-            TextButton(onPressed: () => onChanged(() => c.byName = !c.byName), child: Text(c.byName ? 'Sıra: ad' : 'Sıra: $order')),
+            Flexible(
+              child: TextButton(onPressed: () => onChanged(() => c.byName = !c.byName), child: Text(c.byName ? 'Sıra: ad' : 'Sıra: $order')),
+            ),
           ],
         ),
       ],

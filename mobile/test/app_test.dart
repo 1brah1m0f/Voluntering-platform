@@ -253,7 +253,8 @@ void main() {
     await tester.back();
     await tester.menu('Bələdçilər və proqramlar');
     await tester.touch(find.byType(ListTile).hitTestable().first);
-    expect(find.text('Rəsmi mənbələr', skipOffstage: false), findsWidgets);
+    await tester.scrollTo(find.text('Rəsmi mənbələr'));
+    expect(find.text('Rəsmi mənbələr'), findsOneWidget);
     await tester.back();
     await tester.back();
     await tester.menu('İcma');
@@ -292,7 +293,7 @@ void main() {
     expect(find.text('Rəsmi səhifə'), findsOneWidget);
     await tester.back();
     await tester.touch(find.widgetWithText(Tab, 'Mənim planım'));
-    await tester.touch(find.text('Səviyyə'));
+    await tester.touch(find.text('Seçilməyib').hitTestable().first);
     await tester.touch(find.text('Magistr'));
     expect(s.store.profile!.studentPrefs.level, 'master');
     await tester.scrollTo(find.text('DAAD'));

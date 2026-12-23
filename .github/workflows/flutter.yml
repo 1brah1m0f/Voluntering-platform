@@ -17,6 +17,7 @@ jobs:
           echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
           "$HOME/flutter/bin/flutter" pub get | tail -3
       - run: echo ---LOCK; base64 -w0 pubspec.lock; echo; echo ---LOCKEND
+      - run: dart format -o write lib test > /dev/null; echo ---FMT; git diff -- lib test | gzip | base64 -w0; echo; echo ---FMTEND
       - run: flutter analyze
         if: always()
       - run: flutter test --reporter expanded

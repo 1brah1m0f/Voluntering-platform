@@ -246,9 +246,10 @@ class Heading extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
+          flex: 2,
           child: Semantics(header: true, child: Text(title, style: context.text.titleLarge)),
         ),
-        if (link != null) TextButton(onPressed: onLink, child: Text(link!)),
+        if (link != null) Flexible(child: TextButton(onPressed: onLink, child: Text(link!))),
       ],
     ),
   );

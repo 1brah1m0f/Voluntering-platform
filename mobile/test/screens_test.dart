@@ -5,7 +5,6 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:openly/data/section.dart';
@@ -15,19 +14,6 @@ import 'fakes.dart';
 /// Draws the main screens to build/screens, to look at the design without a phone:
 /// flutter test --tags screens --run-skipped
 void main() {
-  Future<void> font(String family, String path) async {
-    final bytes = File(path).readAsBytesSync();
-    await (FontLoader(family)..addFont(Future.value(ByteData.sublistView(bytes)))).load();
-  }
-
-  setUpAll(() async {
-    for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-      await font('Onest', 'assets/fonts/Onest-$w.ttf');
-    }
-    final icons = '${File(Platform.resolvedExecutable).parent.parent.parent.path}/material_fonts/MaterialIcons-Regular.otf';
-    if (File(icons).existsSync()) await font('MaterialIcons', icons);
-  });
-
   Future<void> shoot(WidgetTester tester, String name) async {
     // Pictures are decoded outside the test's own clock.
     await tester.runAsync(() async {

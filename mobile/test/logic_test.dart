@@ -252,10 +252,10 @@ void main() {
         ..write('u1/saved', [1])
         ..write('guest/saved', [2])
         ..write('u1/saved', [3]);
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await store.written;
       expect(FileStore(folder).read('u1/saved'), [3]);
       store.clear('u1/');
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await store.written;
       expect(FileStore(folder).read('u1/saved'), isNull);
       expect(FileStore(folder).read('guest/saved'), [2]);
       folder.deleteSync(recursive: true);

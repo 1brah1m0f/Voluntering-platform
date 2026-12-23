@@ -157,7 +157,7 @@ class _NoteEditorState extends State<_NoteEditor> {
           decoration: InputDecoration(hintText: 'Yeni qeyd yaz…', counterText: '', fillColor: _background(context, _color)),
         ),
         const SizedBox(height: 8),
-        Row(
+        Wrap(
           children: [
             for (final MapEntry(key: id, value: (name, color)) in _colors.entries)
               Semantics(
@@ -168,16 +168,16 @@ class _NoteEditorState extends State<_NoteEditor> {
                   icon: Icon(_color == id ? Icons.check_circle_rounded : Icons.circle, color: color, size: 28),
                 ),
               ),
-            const Spacer(),
-            ListenableBuilder(
+          ],
+        ),
+        const SizedBox(height: 8),
+        ListenableBuilder(
               listenable: _body,
               builder: (context, _) => FilledButton(
                 onPressed: _body.text.trim().isEmpty ? null : () => Navigator.pop(context, (_body.text.trim(), _color)),
                 child: const Text('Yadda saxla'),
               ),
             ),
-          ],
-        ),
       ],
     ),
   );

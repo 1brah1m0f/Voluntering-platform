@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/dates.dart';
@@ -112,7 +114,7 @@ class _ListPageState extends State<ListPage> {
               ),
             ),
             bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(_searchHeight),
+              preferredSize: Size.fromHeight(_searchHeight),
               child: Padding(
                 padding: EdgeInsets.fromLTRB(margin, 6, margin, 12),
                 child: _SearchField(
@@ -200,7 +202,8 @@ class _ListPageState extends State<ListPage> {
   }
 
   static const _logoHeight = 52.0;
-  static const _searchHeight = 70.0;
+  /// The field grows with the text size of the phone.
+  double get _searchHeight => 18 + max(52, 26 + MediaQuery.textScalerOf(context).scale(16) * 1.3);
 }
 
 class _SearchField extends StatelessWidget {

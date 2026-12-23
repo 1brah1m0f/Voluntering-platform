@@ -134,7 +134,7 @@ class _StatusLabel extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(statuses[status]!, style: context.text.labelMedium!.copyWith(color: color)),
+          Flexible(child: Text(statuses[status]!, style: context.text.labelMedium!.copyWith(color: color))),
           const SizedBox(width: 4),
           Icon(Icons.expand_more_rounded, size: 20, color: color),
         ],

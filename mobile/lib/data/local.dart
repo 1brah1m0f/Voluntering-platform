@@ -32,6 +32,9 @@ class FileStore implements LocalStore {
   /// Writes happen one after another, so an older text can't land on top of a newer one.
   Future<void> _writing = Future.value();
 
+  /// Ends when everything written so far is on the disk.
+  Future<void> get written => _writing;
+
   File _file(String key) => File('${_folder.path}/${Uri.encodeComponent(key)}.json');
 
   @override

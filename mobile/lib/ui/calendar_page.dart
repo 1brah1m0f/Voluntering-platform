@@ -153,6 +153,8 @@ class _Day extends StatelessWidget {
             children: [
               Text(
                 '${day.day}',
+                maxLines: 1,
+                softWrap: false,
                 textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4),
                 style: context.text.bodyMedium!.copyWith(
                   height: 1.2,

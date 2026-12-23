@@ -272,7 +272,10 @@ class _MineCard extends StatelessWidget {
           ClosingLine(closes),
           Row(
             children: [
-              PopupMenuButton<String>(
+              Expanded(
+                child: Align(
+                alignment: Alignment.centerLeft,
+                child: PopupMenuButton<String>(
                 tooltip: 'Statusu dəyiş',
                 initialValue: status,
                 onSelected: (s) => attempt(context, () => store.change(Change.update(section, id, {'status': s}))),
@@ -282,13 +285,14 @@ class _MineCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(studentStatuses[status]!, style: context.text.labelLarge!.copyWith(color: context.colors.primary)),
+                      Flexible(child: Text(studentStatuses[status]!, style: context.text.labelLarge!.copyWith(color: context.colors.primary))),
                       Icon(Icons.expand_more_rounded, color: context.colors.primary),
                     ],
                   ),
                 ),
               ),
-              const Spacer(),
+              ),
+              ),
               IconButton(
                 tooltip: 'Siyahıdan çıxar',
                 icon: Icon(Icons.delete_outline_rounded, color: context.look.muted),
