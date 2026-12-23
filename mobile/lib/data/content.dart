@@ -66,10 +66,7 @@ class ProgramInfo {
 
 /// A ready answer about using Openly.
 class Answer {
-  Answer._(Map<String, dynamic> j)
-    : keywords = (j['keywords'] as List).cast(),
-      question = j['question'] as String,
-      answer = j['answer'] as String;
+  Answer._(Map<String, dynamic> j) : keywords = (j['keywords'] as List).cast(), question = j['question'] as String, answer = j['answer'] as String;
   final List<String> keywords;
   final String question;
   final String answer;

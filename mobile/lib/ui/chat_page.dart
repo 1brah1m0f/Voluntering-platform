@@ -318,10 +318,8 @@ class _Bubble extends StatelessWidget {
             decoration: BoxDecoration(
               color: mine ? context.colors.primary : context.look.card,
               border: mine ? null : Border.all(color: context.look.line),
-              borderRadius: BorderRadius.circular(18).copyWith(
-                bottomRight: mine ? const Radius.circular(5) : null,
-                bottomLeft: mine ? null : const Radius.circular(5),
-              ),
+              borderRadius: BorderRadius.circular(18)
+                  .copyWith(bottomRight: mine ? const Radius.circular(5) : null, bottomLeft: mine ? null : const Radius.circular(5)),
             ),
             child: SelectableText(line.text, style: context.text.bodyMedium!.copyWith(color: mine ? context.colors.onPrimary : null)),
           ),

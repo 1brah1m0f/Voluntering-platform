@@ -18,8 +18,7 @@ class World {
         code: Country(code, (value as Map)['name'] as String, [
           for (final part in value['parts'] as List)
             [
-              for (final ring in part as List)
-                [for (var i = 0; i < (ring as List).length; i += 2) LatLng((ring[i + 1] as int) / 100, (ring[i] as int) / 100)],
+              for (final ring in part as List) [for (var i = 0; i < (ring as List).length; i += 2) LatLng((ring[i + 1] as int) / 100, (ring[i] as int) / 100)],
             ],
         ]),
     });

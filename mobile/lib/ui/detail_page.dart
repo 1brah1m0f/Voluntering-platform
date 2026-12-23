@@ -156,8 +156,7 @@ class _DetailPageState extends State<DetailPage> {
           Questions(scope: 'opportunity:${o.id}'),
           if (similar.isNotEmpty) ...[
             const Heading('Oxşar fürsətlər'),
-            for (final other in similar)
-              Padding(key: ValueKey(other.id), padding: const EdgeInsets.only(bottom: 10), child: OpportunityCard(other)),
+            for (final other in similar) Padding(key: ValueKey(other.id), padding: const EdgeInsets.only(bottom: 10), child: OpportunityCard(other)),
           ],
         ],
       ),

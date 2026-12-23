@@ -63,16 +63,7 @@ class _ShellState extends State<Shell> {
         if (!didPop) store.openTab(0);
       },
       child: Scaffold(
-        body: IndexedStack(
-          index: tab,
-          children: const [
-            TodayPage(),
-            ListPage(),
-            ChatPage(),
-            SavedPage(),
-            MenuPage(),
-          ],
-        ),
+        body: IndexedStack(index: tab, children: const [TodayPage(), ListPage(), ChatPage(), SavedPage(), MenuPage()]),
         bottomNavigationBar: DecoratedBox(
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: context.look.line)),

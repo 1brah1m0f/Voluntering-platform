@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:openly/data/backend.dart';
 import 'package:openly/data/model.dart';
 import 'package:openly/data/person.dart';
 import 'package:openly/data/section.dart';
 import 'package:openly/ui/cv_page.dart';
 import 'package:openly/ui/opportunity_card.dart';
+import 'package:openly/ui/world_map.dart';
 
 import 'fakes.dart';
 import 'helpers.dart';
@@ -14,7 +16,11 @@ void main() {
     await open(tester);
     await tester.tab('Fürsətlər');
     expect(find.text('4 açıq fürsət'), findsOneWidget);
-    expect(find.text('3 gün qalıb'), findsOneWidget);
+    expect(find.textContaining('26 dekabr, 3 gün qalıb'), findsWidgets);
+    expect(find.text('7 gün içində bağlanır (3)'), findsOneWidget);
+    await tester.touch(find.bySemanticsLabel('Gənclər mübadiləsi, 1 fürsət'));
+    expect(find.byType(OpportunityCard), findsOneWidget);
+    await tester.touch(find.bySemanticsLabel('Gənclər mübadiləsi, 1 fürsət'));
 
     await tester.enterText(find.byType(TextField), 'gurcustan');
     await tester.pumpAndSettle();
@@ -45,6 +51,108 @@ void main() {
     await tester.scrollTo(find.text('gurcustan'));
     await tester.touch(find.text('gurcustan'));
     expect(find.text('1 nəticə'), findsOneWidget);
+  });
+
+  testWidgets('saves by pulling a card, and takes it back the same way', (tester) async {
+    final s = await open(tester);
+    await tester.tab('Fürsətlər');
+    final card = find.text('Ekologiya üzrə gənclər mübadiləsi').hitTestable();
+    await tester.drag(card, const Offset(250, 0));
+    await tester.pumpAndSettle();
+    expect(s.store.saved.keys, ['b']);
+    expect(card, findsOneWidget);
+    await tester.drag(card, const Offset(250, 0));
+    await tester.pumpAndSettle();
+    expect(s.store.saved, isEmpty);
+  });
+
+  testWidgets('the first page: days, the list, the map and the search', (tester) async {
+    final s = await open(tester);
+    // The first day something closes on is open.
+    expect(find.text('Ekologiya üzrə gənclər mübadiləsi').hitTestable(), findsOneWidget);
+    await tester.touch(find.bySemanticsLabel('28 dekabr 2026, heç nə bağlanmır'));
+    await tester.touch(find.text('28 dekabr: heç nə bağlanmır. Növbəti: 30 dekabr.'));
+    expect(find.text('BMT Könüllüləri: tərcümə və redaktə').hitTestable(), findsOneWidget);
+    await s.store.save('a');
+    await tester.pumpAndSettle();
+    expect(find.text('Növbəti: CV hazırdır'), findsOneWidget);
+    await tester.touch(find.bySemanticsLabel('Fürsətlərdə axtar'));
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.tab('Ana səhifə');
+    await tester.scrollTo(find.text('Xəritədə axtar'));
+    await tester.touch(find.text('Xəritədə axtar'));
+    await tester.touch(find.textContaining(', 1 fürsət').hitTestable().first);
+    expect(find.byType(OpportunityCard).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('the map: countries, cards and kinds', (tester) async {
+    await open(tester);
+    await tester.tab('Fürsətlər');
+    await tester.touch(find.text('Xəritə'));
+    Finder pin(String country) => find.byWidgetPredicate((w) => w is CountryPin && w.country == country);
+    await tester.touch(pin('İtaliya'));
+    expect(find.text('İtaliya, 1 fürsət').hitTestable(), findsOneWidget);
+    expect(tester.widget<CountryPin>(pin('İtaliya')).chosen, isTrue);
+    await tester.touch(find.widgetWithText(ChoiceChip, 'Könüllülük'));
+    expect(find.byType(CountryPin), findsOneWidget);
+    await tester.touch(find.byTooltip('Yaxınlaşdır'));
+    await tester.touch(find.byTooltip('Bütün xəritə'));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the chat answers without an account, and keeps the conversation', (tester) async {
+    final s = await open(tester);
+    await tester.tab('AI çat');
+    await tester.touch(find.text('Onlayn proqramlar').hitTestable());
+    expect(find.textContaining('Onlayn: 1 açıq fürsət var'), findsOneWidget);
+    expect(find.text('Cavab fürsətlər siyahısından hazırlanıb'), findsOneWidget);
+    expect(s.backend.calls.where((c) => c.startsWith('ai')), isEmpty);
+    await tester.enterText(find.byType(TextField).hitTestable(), 'İtaliyada nə var?');
+    await tester.pumpAndSettle();
+    await tester.touch(find.byTooltip('Göndər'));
+    await tester.touch(find.text('Rəqəmsal gənclər işi üzrə təlim kursu').hitTestable());
+    expect(find.text('Rəsmi səhifədə müraciət et'), findsOneWidget);
+    await tester.back();
+    expect(s.store.kept('chat'), hasLength(4));
+    await tester.touch(find.byTooltip('Söhbəti təmizlə'));
+    await tester.touch(find.text('Sil'));
+    expect(find.text('Birlikdə proqram tapaq'), findsOneWidget);
+  });
+
+  testWidgets('with an account the AI answers, and the list helps out when it can not', (tester) async {
+    final backend = signedIn()
+      ..answers['chat'] = {
+        'answer': 'Tbilisidəki mübadilə sənə uyğundur.',
+        'opportunity_ids': ['b'],
+        'follow_up': ['Viza lazımdır?'],
+      };
+    await open(tester, backend: backend);
+    await tester.tab('Fürsətlər');
+    await tester.touch(find.text('Rəqəmsal gənclər işi üzrə təlim kursu').hitTestable());
+    await tester.scrollTo(find.text('Bu fürsət haqqında soruş'));
+    await tester.touch(find.text('Bu fürsət haqqında soruş'));
+    await tester.touch(find.text('Yaş həddi var?'));
+    expect(find.text('Tbilisidəki mübadilə sənə uyğundur.'), findsOneWidget);
+    expect(find.text('Bu gün 6 AI cavabı qalıb'), findsOneWidget);
+    expect(backend.asks.last['opportunityId'], 'a');
+    backend.aiError = const AppError('x', code: 'daily_limit');
+    await tester.touch(find.text('Viza lazımdır?'));
+    expect(find.textContaining('Bu günkü AI limiti bitib'), findsOneWidget);
+  });
+
+  testWidgets('deletes the account only after the word is typed', (tester) async {
+    final s = await open(tester, backend: signedIn());
+    await tester.menu('Parametrlər');
+    await tester.scrollTo(find.text('Hesabı sil'));
+    await tester.touch(find.text('Hesabı sil'));
+    await tester.touch(find.text('Hesabımı sil'));
+    expect(s.backend.calls, isNot(contains('delete account')));
+    await tester.enterText(find.byType(TextField).hitTestable(), 'SİL');
+    await tester.pumpAndSettle();
+    await tester.touch(find.text('Hesabımı sil'));
+    expect(s.backend.calls, contains('delete account'));
+    expect(s.store.signedIn, isFalse);
+    expect(find.text('Hesabına daxil ol'), findsOneWidget);
   });
 
   testWidgets('saves, asks for reminders once, and tracks the application', (tester) async {
@@ -148,32 +256,49 @@ void main() {
     expect(find.text('Aysel Məmmədova'), findsOneWidget);
   });
 
-  testWidgets('a new student account waits for the e-mail', (tester) async {
+  testWidgets('a new account waits for the e-mail', (tester) async {
     final s = await open(tester);
     await tester.tab('Menyu');
     await tester.touch(find.text('Daxil ol və ya hesab yarat'));
     await tester.touch(find.text('Hesab yarat'));
-    await tester.touch(find.text('Xaricdə təhsil'));
     await tester.enterText(find.byType(TextFormField).at(0), 'Aysel Məmmədova');
     await tester.enterText(find.byType(TextFormField).at(1), 'aysel@example.com');
     await tester.enterText(find.byType(TextFormField).at(2), 'dogru-sifre');
     await tester.touch(find.text('Qeydiyyatdan keç'));
-    expect(s.backend.calls, contains('signUp aysel@example.com student'));
+    expect(s.backend.calls, contains('signUp aysel@example.com'));
     expect(find.text('E-poçtunu təsdiqlə'), findsOneWidget);
   });
 
-  testWidgets('fills in the profile and makes a CV', (tester) async {
+  testWidgets('fills in the profile part by part and makes a CV', (tester) async {
     final s = await open(tester, backend: signedIn());
     await tester.tab('Menyu');
     await tester.touch(find.text('Aysel Məmmədova'));
+    await tester.touch(find.text('Növbəti: Maraqlarını seç'));
     await tester.touch(find.widgetWithText(FilterChip, 'Ekologiya'));
     await tester.touch(find.text('Yadda saxla'));
     expect(s.store.profile!.interests, ['environment']);
-    await tester.touch(find.widgetWithText(Tab, 'Tərcihlər'));
+    expect(find.text('Ekologiya'), findsOneWidget);
+    Future<void> edit(String part) async {
+      await tester.scrollTo(find.byTooltip('$part: dəyiş'));
+      await tester.touch(find.byTooltip('$part: dəyiş'));
+    }
+
+    await edit('Haqqımda');
+    await tester.enterText(find.byType(TextField).last, 'Könüllüyəm');
+    await tester.touch(find.text('Yadda saxla'));
+    expect(s.store.profile!.about, 'Könüllüyəm');
+    await edit('Dillər və bacarıqlar');
+    await tester.touch(find.text('Komanda işi'));
+    await tester.touch(find.text('Yadda saxla'));
+    expect(s.store.profile!.skills, ['Komanda işi']);
+    await edit('Axtardığım proqramlar');
     await tester.touch(find.widgetWithText(FilterChip, 'Təlim kursu'));
     expect(s.store.profile!.wantedKinds, ['training']);
-    await tester.touch(find.widgetWithText(Tab, 'Mənim yolum'));
-    expect(find.textContaining('Nailiyyətlər'), findsOneWidget);
+    // The other answers are still there.
+    expect(s.store.profile!.skills, ['Komanda işi']);
+    await tester.back();
+    await tester.scrollTo(find.text('Nailiyyətlərim'));
+    expect(find.text('Nailiyyətlərim'), findsOneWidget);
     await tester.back();
     await tester.menu('CV-m');
     expect(find.text('PDF kimi göndər və ya saxla'), findsOneWidget);
@@ -197,6 +322,7 @@ void main() {
     await tester.touch(find.text('Yadda saxla'));
     await tester.touch(find.byTooltip('Sanc'));
     expect(s.store.notes.single.pinned, isTrue);
+    await tester.touch(find.text('Pasport üçün ASAN-a get'));
     await tester.touch(find.byTooltip('Qeydi sil'));
     await tester.touch(find.text('Sil'));
     expect(s.store.notes, isEmpty);
@@ -210,9 +336,10 @@ void main() {
     expect(find.text('Yanvar 2027'), findsOneWidget);
     await tester.back();
     await tester.menu('Bələdçilər və proqramlar');
-    await tester.touch(find.byType(ListTile).hitTestable().first);
+    await tester.touch(find.text('Seçiləcək motivasiya məktubu necə yazılır'));
     await tester.scrollTo(find.text('Rəsmi mənbələr'));
     expect(find.text('Rəsmi mənbələr'), findsOneWidget);
+    expect(s.store.readGuides, ['motivation-letter']);
     await tester.back();
     await tester.back();
     await tester.menu('İcma');
@@ -222,42 +349,6 @@ void main() {
     expect(find.text('İcma profili'), findsOneWidget);
     await tester.touch(find.text('Yadda saxla'));
     expect(s.backend.calls, contains('publish'));
-  });
-
-  testWidgets('answers about Openly without internet', (tester) async {
-    await open(tester);
-    await tester.menu('AI köməkçi');
-    await tester.scrollTo(find.byType(TextField));
-    await tester.enterText(find.byType(TextField), 'rezume');
-    await tester.pumpAndSettle();
-    expect(find.text('CV-də nələr olmalıdır?'), findsOneWidget);
-  });
-
-  testWidgets('leads a student from the roadmap to the plan', (tester) async {
-    final s = await open(tester, backend: studentBackend());
-    expect(find.text('0/16 addım tamamlanıb'), findsOneWidget);
-    await tester.touch(find.widgetWithText(Tab, 'Təqaüdlər'));
-    expect(find.text('DAAD'), findsOneWidget);
-    await tester.touch(find.byTooltip('Siyahıma əlavə et').hitTestable().first);
-    expect(s.store.savedScholarships, {'s1': 'planning'});
-    await tester.touch(find.widgetWithText(Tab, 'Universitetlər'));
-    await tester.touch(find.text('Müqayisə et').hitTestable().at(0));
-    await tester.scrollTo(find.text('TU München'));
-    await tester.touch(find.text('Müqayisə et').last);
-    await tester.touch(find.text('Müqayisə et (2)'));
-    expect(find.text('Ən sərfəli'), findsWidgets);
-    await tester.back();
-    await tester.touch(find.text('ELTE'));
-    expect(find.text('Rəsmi səhifə'), findsOneWidget);
-    await tester.back();
-    await tester.touch(find.widgetWithText(Tab, 'Mənim planım'));
-    await tester.touch(find.text('Seçilməyib').hitTestable().first);
-    await tester.touch(find.text('Magistr'));
-    expect(s.store.profile!.studentPrefs.level, 'master');
-    await tester.scrollTo(find.text('DAAD'));
-    expect(find.text('DAAD'), findsOneWidget);
-    await tester.touch(find.widgetWithText(Tab, 'AI məsləhətçi'));
-    expect(find.text('Planımı qur'), findsOneWidget);
   });
 
   testWidgets('without internet: a retry on a new phone, the kept list on a used one', (tester) async {
@@ -305,42 +396,39 @@ void main() {
         }
       }
 
-      for (final tab in ['Ana səhifə', 'Siyahım', 'Menyu', 'Fürsətlər']) {
+      for (final tab in ['Ana səhifə', 'AI çat', 'Siyahım', 'Menyu', 'Fürsətlər']) {
         await tester.tab(tab);
         if (tab != 'Fürsətlər') await scrollThrough();
       }
       await tester.touch(find.byType(OpportunityCard).hitTestable().first);
       await scrollThrough();
       await tester.back();
-      for (final page in ['Təqvim', 'İcma', 'AI köməkçi', 'CV-m', 'Qeydlərim', 'Parametrlər']) {
+      for (final page in ['Xəritə', 'Təqvim', 'Bələdçilər və proqramlar', 'İcma', 'Məktub və yoxlama', 'CV-m', 'Qeydlərim', 'Parametrlər']) {
         // From the top of the menu.
         await tester.tab('Menyu');
         await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, 3000));
         await tester.pumpAndSettle();
         await tester.menu(page);
+        if (page != 'Xəritə') await scrollThrough();
+        await tester.back();
+      }
+      await tester.tab('Ana səhifə');
+      await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, 5000));
+      await tester.pumpAndSettle();
+      await tester.touch(find.byTooltip('Profil'));
+      for (final part in ['Haqqımda', 'Maraqlarım', 'Əsas məlumat', 'Dillər və bacarıqlar', 'Təcrübə', 'Axtardığım proqramlar']) {
+        await tester.scrollTo(find.byTooltip('$part: dəyiş'));
+        await tester.touch(find.byTooltip('$part: dəyiş'));
         await scrollThrough();
         await tester.back();
       }
+      await scrollThrough();
+      await tester.back();
+      await tester.tab('AI çat');
+      await tester.touch(find.text('Xərcləri tam qarşılananlar').hitTestable());
       expect(tester.takeException(), isNull);
     });
   }
-
-  testWidgets('the student section fits a small phone with large text', (tester) async {
-    final s = await open(tester, size: smallPhone, textScale: 1.6, backend: studentBackend());
-    await s.store.change(const Change.insert(Section.shortlist, 'v1'));
-    await s.store.updateProfile({
-      'student_prefs': {'level': 'master', 'budget': 9000},
-    });
-    await tester.pumpAndSettle();
-    for (final tab in ['Təqaüdlər', 'Universitetlər', 'Mənim planım', 'AI məsləhətçi', 'Yol xəritəsi']) {
-      await tester.touch(find.widgetWithText(Tab, tab));
-      for (var i = 0; i < 3; i++) {
-        await tester.drag(find.byType(ListView).hitTestable().first, const Offset(0, -400));
-        await tester.pumpAndSettle();
-      }
-    }
-    expect(tester.takeException(), isNull);
-  });
 
   test('every logo is in the app', () {
     for (final name in ['Erasmus+', 'SALTO-Youth', 'UN Volunteers', 'JINR', 'EPFL', 'IFRC']) {

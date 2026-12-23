@@ -4,7 +4,10 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:openly/data/backend.dart';
+import 'package:openly/data/chat.dart';
+import 'package:openly/data/content.dart';
 import 'package:openly/data/dates.dart';
 import 'package:openly/data/filters.dart';
 import 'package:openly/data/local.dart';
@@ -12,7 +15,7 @@ import 'package:openly/data/model.dart';
 import 'package:openly/data/person.dart';
 import 'package:openly/data/reminders.dart';
 import 'package:openly/data/section.dart';
-import 'package:openly/data/student.dart';
+import 'package:openly/data/world.dart';
 import 'package:openly/ui/ai_pages.dart';
 
 import 'fakes.dart';
@@ -130,28 +133,82 @@ void main() {
     });
   });
 
-  group('studying abroad', () {
-    test('when something closes', () {
-      final exact = ClosingTime.of(deadline: DateTime(2027, 1, 10), now: today);
-      expect((exact.days, exact.open), (18, true));
-      // The window goes over the new year.
-      final window = ClosingTime.of(opens: 11, closes: 1, now: today);
-      expect((window.open, window.days, window.label), (true, 39, 'Açıqdır, adətən bağlanır: yanvar'));
-      final later = ClosingTime.of(opens: 3, closes: 5, now: today);
-      expect((later.open, later.label), (false, 'Açılır: mart'));
-      expect(ClosingTime.of(now: today).order, double.infinity);
+  group('the chat without the AI', () {
+    setUpAll(() => Content.load(File('assets/content.json').readAsStringSync()));
+    final open = all.where((o) => o.id != 'old').toList();
+    ({ChatLine line, Wish wish}) ask(String q, {Wish before = const Wish(), Opportunity? about}) =>
+        answerFromList(q, open: open, now: today, before: before, about: about);
+
+    test('finds by country, kind, topic, month, age, costs and place, with Azerbaijani endings', () {
+      for (final (q, found) in [
+        ('İtaliyada nə var?', ['a']),
+        ('gurcustana getmek isteyirem', ['b']),
+        ('Könüllülük proqramları', ['d']),
+        ('ekologiyaya aid mübadilə', ['b']),
+        ('fevralda hansı təlimlər var', ['a']),
+        ('Xərcləri tam qarşılananlar', ['b', 'a']),
+        ('onlayn proqramlar', ['c']),
+        ('Bu həftə nə bağlanır?', ['b', 'a', 'c']),
+        ('BMT', ['c']),
+        ('tərcümə', ['c']),
+        ('Hansı fürsətlər var?', ['b', 'a', 'c', 'd']),
+      ]) {
+        expect(ask(q).line.ids, found, reason: q);
+      }
+      // Training usually starts at 18, exchanges at 13.
+      expect(ask('16 yaşım var, mübadilə').line.ids, ['b']);
+      expect(ask('16 yaşım var').line.ids, isNot(contains('a')));
     });
-    test('fits the plan', () {
-      final tum = University(sampleUniversities.first);
-      expect(tum.yearlyCost, (min: 16000, max: 18000));
-      expect(universityMisses(tum, const StudentPrefs({'level': 'phd', 'budget': 10000, 'ielts': 6})), [
-        'Səviyyən üçün deyil',
-        'Büdcədən bahadır',
-        'IELTS 6.5 lazımdır',
-      ]);
-      expect(universityMisses(tum, const StudentPrefs({'level': 'master', 'field': 'cs', 'budget': 16000, 'ielts': 6.5})), isEmpty);
-      expect(euros(1234567), '1 234 567 €');
+
+    test('goes on from the last question', () {
+      final first = ask('Təlim kursları');
+      expect(first.line.ids, ['a']);
+      expect(ask('Bəs mübadilə?', before: first.wish).line.ids, ['b']);
+      expect(ask('Bəs onlayn?', before: ask('BMT').wish).line.ids, ['c']);
     });
+
+    test('says when there is nothing, and shows the nearest', () {
+      final none = ask('İtaliyada könüllülük');
+      expect(none.line.text, contains('Hazırda tam belə fürsət yoxdur'));
+      expect(none.line.ids, ['a']);
+      expect(ask('Yaponiyada nə var?').line.text, contains('Hazırda belə açıq fürsət yoxdur (yaponiya)'));
+      expect(ask('Hava necə olacaq?').line.text, isNot(contains('tapdıqlarım')));
+    });
+
+    test('knows how things work, and the facts of one opening', () {
+      expect(ask('Motivasiya məktubunu necə yazım?').line.text, contains('4 hissə'));
+      final a = all.firstWhere((o) => o.id == 'a');
+      expect(ask('Son tarix nə vaxtdır?', about: a).line.text, contains('26 dekabr 2026'));
+      expect(ask('Xərcləri kim qarşılayır?', about: a).line.text, contains('tam qarşılanır'));
+      expect(ask('Yaş həddi var?', about: a).line.text, contains('18 və yuxarı'));
+    });
+
+    test('suggests only what has an answer', () {
+      expect(suggestions(open, today), containsAll(['Bu həftə nə bağlanır?', 'Onlayn proqramlar']));
+      expect(suggestions(const [], today), ['Motivasiya məktubunu necə yazım?']);
+      for (final q in suggestions(open, today)) {
+        expect(ask(q).line.text, isNot(contains('tapmadım')), reason: q);
+      }
+    });
+
+    test('a message survives being kept on the phone', () {
+      const line = ChatLine('Salam', ids: ['a'], next: ['Bəs?'], source: 'x');
+      final back = ChatLine.fromJson(jsonDecode(jsonEncode(line)))!;
+      expect((back.text, back.mine, back.ids.single, back.next.single, back.source), ('Salam', false, 'a', 'Bəs?', 'x'));
+      expect(ChatLine.fromJson('broken'), isNull);
+    });
+  });
+
+  test('the map knows its countries', () {
+    World.load(File('assets/world.json').readAsStringSync());
+    Content.load(File('assets/content.json').readAsStringSync());
+    final world = World.loaded.value!;
+    for (final (name, lat, lng) in [('AZ', 40.4, 49.0), ('IT', 41.9, 12.7), ('TR', 39.9, 32.8), ('UA', 45.2, 34.2), ('ZA', -26.2, 28.0), ('LS', -29.5, 28.3)]) {
+      expect(world.at(LatLng(lat, lng))?.code, name);
+    }
+    expect(world.at(const LatLng(43, 35)), isNull, reason: 'the Black Sea');
+    // Every country an opening can name has a shape.
+    expect(Content.all.places.values.map((p) => p.code).toSet().difference(world.countries.keys.toSet()), isEmpty);
   });
 
   test('reads the text of a .docx', () {
@@ -252,10 +309,18 @@ void main() {
       expect(s.store.waiting, 0);
     });
 
-    test('a student account also gets the catalogue', () async {
-      final s = await setUpStore(backend: studentBackend());
-      expect(s.store.scholarships, hasLength(2));
-      expect(s.store.student, isTrue);
+    test('a deleted account leaves nothing on the phone', () async {
+      final phone = MemoryStore();
+      final s = await setUpStore(phone: phone, backend: FakeBackend()..switchUser('u1'));
+      await s.store.save('a');
+      s.store.keep('chat', ['x']);
+      await s.store.deleteAccount();
+      await pumpEventQueue();
+      expect(s.backend.calls, contains('delete account'));
+      expect(s.store.signedIn, isFalse);
+      expect(s.store.saved, isEmpty);
+      expect((phone.read('u1/saved'), phone.read('u1/page/chat'), phone.read('u1/queue')), (null, null, null));
+      expect(s.store.opportunities, isNotEmpty);
     });
 
     test('reminders can be switched off, and stay off when the phone refuses', () async {

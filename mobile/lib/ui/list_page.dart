@@ -82,7 +82,9 @@ class _ListPageState extends State<ListPage> {
     final order = _filters.mine ? _Order.match : (_order == _Order.match && !canMatch ? _Order.deadline : _order);
     final groups = switch (order) {
       _Order.deadline => _byTime(found, store.now),
-      _Order.newest => [(name: '', items: [...found]..sort((a, b) => b.createdAt.compareTo(a.createdAt)))],
+      _Order.newest => [
+        (name: '', items: [...found]..sort((a, b) => b.createdAt.compareTo(a.createdAt))),
+      ],
       // Best match first.
       _Order.match => [(name: '', items: sortByMatch(found, store.matches))],
     };
@@ -211,10 +213,7 @@ class _ListPageState extends State<ListPage> {
                         color: context.look.page,
                         child: Padding(
                           padding: EdgeInsets.fromLTRB(margin, 8, margin, 8),
-                          child: Semantics(
-                            header: true,
-                            child: Text('${g.name} (${g.items.length})', style: context.text.titleSmall),
-                          ),
+                          child: Semantics(header: true, child: Text('${g.name} (${g.items.length})', style: context.text.titleSmall)),
                         ),
                       ),
                     ),
@@ -451,7 +450,13 @@ class _Kinds extends StatelessWidget {
               if ((counts[id] ?? 0) > 0 || filters.kind == id)
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: _KindButton(id: id, name: name, count: counts[id] ?? 0, chosen: filters.kind == id, onTap: () => onChanged(filters.kind == id ? null : id)),
+                  child: _KindButton(
+                    id: id,
+                    name: name,
+                    count: counts[id] ?? 0,
+                    chosen: filters.kind == id,
+                    onTap: () => onChanged(filters.kind == id ? null : id),
+                  ),
                 ),
           ],
         ),

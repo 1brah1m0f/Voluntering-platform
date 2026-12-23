@@ -68,7 +68,11 @@ class GuideStrip extends StatelessWidget {
                 children: [
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [_GuideMark(g.slug), const SizedBox(height: 14), Text(g.title, style: context.text.titleSmall)],
+                    children: [
+                      _GuideMark(g.slug),
+                      const SizedBox(height: 14),
+                      Text(g.title, style: context.text.titleSmall),
+                    ],
                   ),
                   const SizedBox(height: 14),
                   _ReadTime(g),
@@ -109,7 +113,11 @@ class GuideLinks extends StatelessWidget {
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [Text(g.title, style: context.text.titleSmall), const SizedBox(height: 4), _ReadTime(g)],
+                      children: [
+                        Text(g.title, style: context.text.titleSmall),
+                        const SizedBox(height: 4),
+                        _ReadTime(g),
+                      ],
                     ),
                   ),
                   Icon(Icons.chevron_right_rounded, size: 20, color: context.look.muted),

@@ -115,7 +115,7 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
               zoom: _start.$2,
               fills: {
                 for (final c in countries)
-                  if (codeOf(c) case final code?) code: c == _chosen ? sun : countryColor(context, places[c]!.length),
+                  ?codeOf(c): c == _chosen ? sun : countryColor(context, places[c]!.length),
               },
               markers: [
                 for (final c in [...countries.where((c) => c != _chosen), if (countries.contains(_chosen)) _chosen!])
@@ -143,7 +143,11 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
               padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
               child: Row(
                 children: [
-                  for (final (id, name) in [(null, 'Hamısı'), for (final k in kinds.entries) if (used.contains(k.key)) (k.key, k.value)])
+                  for (final (id, name) in [
+                    (null, 'Hamısı'),
+                    for (final k in kinds.entries)
+                      if (used.contains(k.key)) (k.key, k.value),
+                  ])
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(label: Text(name), selected: _kind == id, onSelected: (_) => _filter(id)),
@@ -162,8 +166,16 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
               clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
-                  IconButton(tooltip: 'Yaxınlaşdır', icon: const Icon(Icons.add_rounded), onPressed: () => _fly(_map.camera.center, (_map.camera.zoom + 1).clamp(1.5, 7))),
-                  IconButton(tooltip: 'Uzaqlaşdır', icon: const Icon(Icons.remove_rounded), onPressed: () => _fly(_map.camera.center, (_map.camera.zoom - 1).clamp(1.5, 7))),
+                  IconButton(
+                    tooltip: 'Yaxınlaşdır',
+                    icon: const Icon(Icons.add_rounded),
+                    onPressed: () => _fly(_map.camera.center, (_map.camera.zoom + 1).clamp(1.5, 7)),
+                  ),
+                  IconButton(
+                    tooltip: 'Uzaqlaşdır',
+                    icon: const Icon(Icons.remove_rounded),
+                    onPressed: () => _fly(_map.camera.center, (_map.camera.zoom - 1).clamp(1.5, 7)),
+                  ),
                   IconButton(
                     tooltip: 'Bütün xəritə',
                     icon: const Icon(Icons.zoom_out_map_rounded),
@@ -324,7 +336,7 @@ class MapCard extends StatelessWidget {
                     zoom: 2.6,
                     fills: {
                       for (final MapEntry(key: c, value: list) in places.entries)
-                        if (codeOf(c) case final code?) code: countryColor(context, list.length),
+                        ?codeOf(c): countryColor(context, list.length),
                     },
                     markers: [
                       for (final MapEntry(key: c, value: list) in places.entries.take(8))

@@ -169,7 +169,8 @@ Wish understand(String text) {
 }
 
 /// How many of the answer's keywords the question has.
-int answerScore(Answer a, List<String> words) => a.keywords.toSet().where((k) => words.contains(k) || (k.length >= 4 && words.any((w) => w.startsWith(k)))).length;
+int answerScore(Answer a, List<String> words) =>
+    a.keywords.toSet().where((k) => words.contains(k) || (k.length >= 4 && words.any((w) => w.startsWith(k)))).length;
 
 /// Answers from the openings on the phone: at once, without internet and without an account.
 /// Finds and counts, and says so when it doesn't know. [before] is what the last question asked for.
@@ -187,7 +188,12 @@ int answerScore(Answer a, List<String> words) => a.keywords.toSet().where((k) =>
   final sorted = sortByDeadline(open, now);
   var wish = understand(question);
   ({ChatLine line, Wish wish}) say(String text, [Iterable<Opportunity> found = const []]) => (
-    line: ChatLine(text, ids: [for (final o in found.take(4)) o.id], next: suggestions(open, now, except: question).take(3).toList(), source: source),
+    line: ChatLine(
+      text,
+      ids: [for (final o in found.take(4)) o.id],
+      next: suggestions(open, now, except: question).take(3).toList(),
+      source: source,
+    ),
     wish: wish,
   );
 
@@ -222,7 +228,9 @@ int answerScore(Answer a, List<String> words) => a.keywords.toSet().where((k) =>
 
   // Words of the title, the organiser or the description.
   final useful = words.where((w) => w.length >= 4 && !_common.any(w.startsWith)).toList();
-  final scores = {for (final o in sorted) o: useful.where((w) => Filters(query: w.length > 6 ? w.substring(0, 6) : w).apply([o], now).isNotEmpty).length};
+  final scores = {
+    for (final o in sorted) o: useful.where((w) => Filters(query: w.length > 6 ? w.substring(0, 6) : w).apply([o], now).isNotEmpty).length,
+  };
   final found = sorted.where((o) => scores[o]! > 0).toList()..sort((a, b) => scores[b]! - scores[a]!);
   if (useful.isNotEmpty && found.isNotEmpty) return say('Bu sözlərə görə tapdıqlarım:', found);
   if (_starts(words, const ['furset', 'proqram', 'goster', 'tap', 'hansi', 'nece', 'ne'])) {
@@ -232,7 +240,25 @@ int answerScore(Answer a, List<String> words) => a.keywords.toSet().where((k) =>
 }
 
 /// Words that say nothing about which opening is meant.
-const _common = ['furset', 'proqram', 'goster', 'hansi', 'haqqinda', 'barede', 'isteyir', 'lazim', 'olan', 'acig', 'aciq', 'meni', 'mene', 'menim', 'varmi', 'necedir', 'edim'];
+const _common = [
+  'furset',
+  'proqram',
+  'goster',
+  'hansi',
+  'haqqinda',
+  'barede',
+  'isteyir',
+  'lazim',
+  'olan',
+  'acig',
+  'aciq',
+  'meni',
+  'mene',
+  'menim',
+  'varmi',
+  'necedir',
+  'edim',
+];
 
 String _facts(Opportunity o, List<String> words, DateTime now) {
   final deadline = 'Son tarix ${formatDate(o.deadline)} (${daysLeft(daysUntil(o.deadline, now)).toLowerCase()}).';

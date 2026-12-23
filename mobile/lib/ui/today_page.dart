@@ -52,7 +52,9 @@ class TodayPage extends StatelessWidget {
               SizedBox(width: margin - 8),
             ],
           ),
-          SliverToBoxAdapter(child: _Hello(open: open.length, margin: margin)),
+          SliverToBoxAdapter(
+            child: _Hello(open: open.length, margin: margin),
+          ),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(margin, 4, margin, 32),
             sliver: SliverList.list(
@@ -60,7 +62,9 @@ class TodayPage extends StatelessWidget {
                 if (store.waiting > 0) ...[const SizedBox(height: 14), const WaitingNote()],
                 if (due.isNotEmpty) ...[
                   Heading('Siyahından', link: 'Hamısı', onLink: () => Shell.open(context, Shell.saved), top: 16),
-                  Strip(children: [for (final o in due) _DueCard(o, store.saved[o.id]!, key: ValueKey(o.id), wide: due.length == 1)]),
+                  Strip(
+                    children: [for (final o in due) _DueCard(o, store.saved[o.id]!, key: ValueKey(o.id), wide: due.length == 1)],
+                  ),
                 ],
                 if (open.isNotEmpty) ...[
                   Heading('Nə vaxt bağlanır?', link: 'Təqvim', onLink: () => openPage<void>(context, const CalendarPage()), top: due.isEmpty ? 16 : 26),
@@ -361,10 +365,7 @@ class _DayButton extends StatelessWidget {
                             width: 6,
                             height: 6,
                             margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                            decoration: BoxDecoration(
-                              color: count == 0 ? Colors.transparent : (chosen ? sun : context.colors.primary),
-                              shape: BoxShape.circle,
-                            ),
+                            decoration: BoxDecoration(color: count == 0 ? Colors.transparent : (chosen ? sun : context.colors.primary), shape: BoxShape.circle),
                           ),
                       ],
                     ),

@@ -39,7 +39,10 @@ class OpportunityCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(color: sun, borderRadius: BorderRadius.circular(6)),
-                  child: Text('Yeni', style: context.text.labelSmall!.copyWith(color: const Color(0xFF1A1A1A), fontWeight: FontWeight.w600)),
+                  child: Text(
+                    'Yeni',
+                    style: context.text.labelSmall!.copyWith(color: const Color(0xFF1A1A1A), fontWeight: FontWeight.w600),
+                  ),
                 ),
               SaveButton(item.id),
             ],

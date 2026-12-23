@@ -155,12 +155,7 @@ class SettingsPage extends StatelessWidget {
                 subtitle: 'Google ilə daxil olursansa, e-poçtla giriş üçün şifrə təyin et',
                 onTap: () => _password(context),
               ),
-              LinkRow(
-                icon: Icons.logout_rounded,
-                title: 'Hesabdan çıx',
-                subtitle: store.backend.email,
-                onTap: () => _signOut(context),
-              ),
+              LinkRow(icon: Icons.logout_rounded, title: 'Hesabdan çıx', subtitle: store.backend.email, onTap: () => _signOut(context)),
               LinkRow(
                 icon: Icons.delete_forever_rounded,
                 title: 'Hesabı sil',
@@ -297,17 +292,27 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
           Text('Hesabın həmişəlik silinəcək', style: context.text.headlineSmall),
           const SizedBox(height: 6),
           Text(StoreScope.of(context).backend.email, style: context.text.bodyMedium!.copyWith(color: context.look.muted)),
-          Points('Bunlar tətbiqdən də, saytdan da silinir', const [
-            'Profilin, şəklin və CV məlumatların',
-            'Siyahın, qeydlərin, məktubların və axtarışların',
-            'Sual-cavabda yazdıqların, icma profilin və izləmələrin',
-          ], icon: Icons.remove_circle_outline_rounded, color: context.look.urgent),
+          Points(
+            'Bunlar tətbiqdən də, saytdan da silinir',
+            const [
+              'Profilin, şəklin və CV məlumatların',
+              'Siyahın, qeydlərin, məktubların və axtarışların',
+              'Sual-cavabda yazdıqların, icma profilin və izləmələrin',
+            ],
+            icon: Icons.remove_circle_outline_rounded,
+            color: context.look.urgent,
+          ),
           const SizedBox(height: 14),
           Text('Geri qaytarmaq mümkün olmayacaq. Müraciət etdiyin proqramlara təsir etmir.', style: context.text.bodyMedium),
           const SizedBox(height: 24),
           Labelled(
             'Təsdiq üçün "$_word" yaz',
-            TextField(controller: _text, enabled: !_busy, autocorrect: false, decoration: const InputDecoration(hintText: _word)),
+            TextField(
+              controller: _text,
+              enabled: !_busy,
+              autocorrect: false,
+              decoration: const InputDecoration(hintText: _word),
+            ),
           ),
           if (_error != null) ...[const SizedBox(height: 14), Notice(_error!, icon: Icons.error_outline_rounded, color: context.look.urgent)],
           const SizedBox(height: 18),

@@ -11,19 +11,32 @@ void main() {
       for (final backend in [
         signedIn({
           'interests': ['digital'],
+          'about': 'Könüllü',
         }),
-        studentBackend(),
+        FakeBackend(),
       ]) {
         final s = await open(tester, backend: backend);
         s.store.setTheme(theme);
         await s.store.save('a');
         await s.store.addNote('Bir qeyd', 'yellow');
         await tester.pumpAndSettle();
-        for (final tab in [s.store.student ? 'Tələbə' : 'Ana səhifə', 'Fürsətlər', 'Siyahım', 'Menyu']) {
+        Future<void> check(String where) async {
+          for (final guideline in [labeledTapTargetGuideline, androidTapTargetGuideline, textContrastGuideline]) {
+            await expectLater(tester, meetsGuideline(guideline), reason: where);
+          }
+        }
+
+        for (final tab in ['Ana səhifə', 'Fürsətlər', 'AI çat', 'Siyahım', 'Menyu']) {
           await tester.tab(tab);
-          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await check(tab);
+        }
+        await tester.menu('Qeydlərim');
+        await check('Qeydlərim');
+        await tester.back();
+        if (s.store.signedIn) {
+          await tester.tab('Ana səhifə');
+          await tester.touch(find.byTooltip('Profil'));
+          await check('Profil');
         }
         await tester.pumpWidget(const SizedBox());
       }

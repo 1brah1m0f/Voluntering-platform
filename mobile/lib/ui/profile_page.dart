@@ -285,7 +285,11 @@ class _TopState extends State<_Top> {
                       child: Column(
                         children: [
                           Text('$value', style: context.text.titleLarge!.copyWith(color: Colors.white)),
-                          Text(label, textAlign: TextAlign.center, style: context.text.bodySmall!.copyWith(color: const Color(0xFFDCE8FB))),
+                          Text(
+                            label,
+                            textAlign: TextAlign.center,
+                            style: context.text.bodySmall!.copyWith(color: const Color(0xFFDCE8FB)),
+                          ),
                         ],
                       ),
                     ),
@@ -383,11 +387,7 @@ class _Tags extends StatelessWidget {
   final List<String> names;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 8,
-    runSpacing: 8,
-    children: [for (final n in names) Tag(n, color: context.colors.primary)],
-  );
+  Widget build(BuildContext context) => Wrap(spacing: 8, runSpacing: 8, children: [for (final n in names) Tag(n, color: context.colors.primary)]);
 }
 
 /// The level as six steps, from A1 to C2.
@@ -525,7 +525,7 @@ class _Travels extends StatelessWidget {
                 fills: {
                   'AZ': sun,
                   for (final c in countries)
-                    if (codeOf(c) case final code?) code: context.colors.primary,
+                    ?codeOf(c): context.colors.primary,
                 },
               ),
             ),
@@ -1031,55 +1031,58 @@ class _WishesPage extends StatelessWidget {
     final p = StoreScope.of(context).profile;
     if (p == null) return const Scaffold();
     Future<void> set(String key, Object? value) => attempt(context, () => StoreScope.read(context).updatePrefs({key: value}));
-    return Scaffold(appBar: AppBar(title: const Text('Axtardığım proqramlar')), body: PageList(
-      children: [
-        Text('Uyğun olanlar siyahıda önə keçir. Hər seçim dərhal yadda qalır.', style: context.text.bodySmall),
-        const Heading('Hansı növlər maraqlıdır?', top: 14),
-        ChoiceWrap(options: kinds, chosen: p.wantedKinds, onChanged: (list) => set('kinds', list)),
-        const Heading('Müddət'),
-        SegmentedButton<String>(
-          showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: 'short', label: Text('Qısa')),
-            ButtonSegment(value: 'long', label: Text('Uzun')),
-            ButtonSegment(value: 'any', label: Text('Fərq etmir')),
-          ],
-          selected: {
-            const {'short', 'long'}.contains(p.duration) ? p.duration : 'any',
-          },
-          onSelectionChanged: (d) => set('duration', d.first),
-        ),
-        const SizedBox(height: 6),
-        Text('Qısa: 5–21 gün, mübadilə və təlim. Uzun: 2–12 ay, könüllülük.', style: context.text.bodySmall),
-        const SizedBox(height: 16),
-        Panel(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              SwitchListTile(
-                title: Text('Yalnız xərcləri tam qarşılanan', style: context.text.titleSmall),
-                value: p.fundedOnly,
-                onChanged: (on) => set('funded_only', on),
-              ),
-              const Divider(indent: 16),
-              SwitchListTile(
-                title: Text('Etibarlı xarici pasportum var', style: context.text.titleSmall),
-                value: p.passport,
-                onChanged: (on) => set('passport', on),
-              ),
+    return Scaffold(
+      appBar: AppBar(title: const Text('Axtardığım proqramlar')),
+      body: PageList(
+        children: [
+          Text('Uyğun olanlar siyahıda önə keçir. Hər seçim dərhal yadda qalır.', style: context.text.bodySmall),
+          const Heading('Hansı növlər maraqlıdır?', top: 14),
+          ChoiceWrap(options: kinds, chosen: p.wantedKinds, onChanged: (list) => set('kinds', list)),
+          const Heading('Müddət'),
+          SegmentedButton<String>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: 'short', label: Text('Qısa')),
+              ButtonSegment(value: 'long', label: Text('Uzun')),
+              ButtonSegment(value: 'any', label: Text('Fərq etmir')),
             ],
+            selected: {
+              const {'short', 'long'}.contains(p.duration) ? p.duration : 'any',
+            },
+            onSelectionChanged: (d) => set('duration', d.first),
           ),
-        ),
-        const Heading('Getmək istədiyin ölkələr'),
-        ChoiceWrap(
-          options: {
-            for (final c in Content.all.countries)
-              if (c != 'Azərbaycan') c: c,
-          },
-          chosen: p.destinations,
-          onChanged: (list) => set('destinations', list),
-        ),
-      ],
-    ));
+          const SizedBox(height: 6),
+          Text('Qısa: 5–21 gün, mübadilə və təlim. Uzun: 2–12 ay, könüllülük.', style: context.text.bodySmall),
+          const SizedBox(height: 16),
+          Panel(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                SwitchListTile(
+                  title: Text('Yalnız xərcləri tam qarşılanan', style: context.text.titleSmall),
+                  value: p.fundedOnly,
+                  onChanged: (on) => set('funded_only', on),
+                ),
+                const Divider(indent: 16),
+                SwitchListTile(
+                  title: Text('Etibarlı xarici pasportum var', style: context.text.titleSmall),
+                  value: p.passport,
+                  onChanged: (on) => set('passport', on),
+                ),
+              ],
+            ),
+          ),
+          const Heading('Getmək istədiyin ölkələr'),
+          ChoiceWrap(
+            options: {
+              for (final c in Content.all.countries)
+                if (c != 'Azərbaycan') c: c,
+            },
+            chosen: p.destinations,
+            onChanged: (list) => set('destinations', list),
+          ),
+        ],
+      ),
+    );
   }
 }

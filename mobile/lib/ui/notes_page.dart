@@ -61,7 +61,11 @@ class _NotesPageState extends State<NotesPage> {
             const SizedBox(height: 14),
           ],
           if (all.isEmpty)
-            const EmptyNote(icon: Icons.sticky_note_2_outlined, title: 'Hələ qeyd yoxdur', text: 'Fikirlərini, sənəd siyahısını, xatırlatmaları yaz. Yalnız sən görürsən.')
+            const EmptyNote(
+              icon: Icons.sticky_note_2_outlined,
+              title: 'Hələ qeyd yoxdur',
+              text: 'Fikirlərini, sənəd siyahısını, xatırlatmaları yaz. Yalnız sən görürsən.',
+            )
           else if (notes.isEmpty)
             const EmptyNote(icon: Icons.search_off_rounded, title: 'Belə qeyd tapılmadı')
           else
@@ -101,9 +105,7 @@ class _Board extends StatelessWidget {
             if (i > 0) const SizedBox(width: 10),
             Expanded(
               child: Column(
-                children: [
-                  for (final note in column) Padding(key: ValueKey(note.id), padding: const EdgeInsets.only(bottom: 10), child: NoteCard(note)),
-                ],
+                children: [for (final note in column) Padding(key: ValueKey(note.id), padding: const EdgeInsets.only(bottom: 10), child: NoteCard(note))],
               ),
             ),
           ],
@@ -192,10 +194,20 @@ class NoteCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (title.isNotEmpty) ...[
-                        Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.text.titleSmall!.copyWith(color: ink)),
+                        Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.text.titleSmall!.copyWith(color: ink),
+                        ),
                         const SizedBox(height: 4),
                       ],
-                      Text(body, maxLines: lines, overflow: TextOverflow.ellipsis, style: context.text.bodyMedium!.copyWith(color: ink)),
+                      Text(
+                        body,
+                        maxLines: lines,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text.bodyMedium!.copyWith(color: ink),
+                      ),
                     ],
                   ),
                 ),
@@ -213,7 +225,11 @@ class NoteCard extends StatelessWidget {
                         HapticFeedback.selectionClick();
                         attempt(context, () => store.change(Change.update(Section.notes, note.id, {'pinned': !note.pinned})));
                       },
-                      icon: Icon(note.pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined, size: 18, color: ink.withValues(alpha: note.pinned ? 1 : 0.55)),
+                      icon: Icon(
+                        note.pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
+                        size: 18,
+                        color: ink.withValues(alpha: note.pinned ? 1 : 0.55),
+                      ),
                     ),
                   ],
                 ),

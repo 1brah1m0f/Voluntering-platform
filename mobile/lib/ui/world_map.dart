@@ -9,15 +9,7 @@ import '../theme.dart';
 
 /// The app's own map: countries as shapes, with the ones that matter coloured.
 class WorldMap extends StatelessWidget {
-  const WorldMap({
-    super.key,
-    this.controller,
-    this.fills = const {},
-    this.markers = const [],
-    this.center = const LatLng(47, 22),
-    this.zoom = 2.7,
-    this.onTap,
-  });
+  const WorldMap({super.key, this.controller, this.fills = const {}, this.markers = const [], this.center = const LatLng(47, 22), this.zoom = 2.7, this.onTap});
   final MapController? controller;
 
   /// Colours by ISO code.
