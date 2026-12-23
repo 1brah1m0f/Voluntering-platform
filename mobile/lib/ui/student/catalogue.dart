@@ -137,7 +137,7 @@ class _Empty extends StatelessWidget {
         padding: EdgeInsets.all(48),
         child: Center(child: CircularProgressIndicator()),
       );
-}
+    }
     return EmptyNote(icon: Icons.cloud_off_rounded, title: 'Məlumat yüklənmədi', text: store.loadError, button: 'Yenidən cəhd et', onPressed: store.refresh);
   }
 }
@@ -328,7 +328,7 @@ class _UniversityListState extends State<UniversityList> with AutomaticKeepAlive
                                 onPressed: () {
                                   if (!_compare.contains(u.id) && _compare.length == 3) {
                                     return showMessage(context, 'Ən çox 3 universitet müqayisə etmək olar.');
-}
+                                  }
                                   setState(() => _compare.contains(u.id) ? _compare.remove(u.id) : _compare.add(u.id));
                                 },
                                 icon: Icon(_compare.contains(u.id) ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, size: 20),

@@ -373,7 +373,7 @@ class _EditMemberState extends State<_EditMember> {
                 : () async {
                     if (await confirm(context, 'İcma profilin və bütün izləmə əlaqələrin silinəcək. Davam edilsin?', 'Sil')) {
                       await _run(_store.backend.removeMember);
-}
+                    }
                   },
             child: const Text('İcma profilini sil'),
           ),

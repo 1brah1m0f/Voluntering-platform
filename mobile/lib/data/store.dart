@@ -181,7 +181,7 @@ class Store extends ChangeNotifier {
         for (final s in Section.values)
           if (s.studentOnly) load(s),
       ]);
-}
+    }
   }
 
   Future<void> _accountChanged() async {

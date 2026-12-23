@@ -52,7 +52,7 @@ class _CvPageState extends State<CvPage> {
           child: EmptyNote(icon: Icons.badge_outlined, title: 'Profil hələ yüklənməyib'),
         ),
       );
-}
+    }
     final parts = cvParts(p, sortByDeadline(store.opportunities.where((o) => store.saved[o.id]?.status == 'accepted'), store.now));
     return Scaffold(
       appBar: AppBar(
