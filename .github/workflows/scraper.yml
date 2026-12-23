@@ -1,7 +1,10 @@
 name: Scrape Opportunities
 
 # Runs every day at 06:00 Baku time (02:00 UTC) to fetch new opportunities,
-# filter for Azerbaijan, parse locally, and save dated calls as drafts in Supabase.
+# filter for Azerbaijan, parse locally, and save dated calls in Supabase.
+# Everything is saved as a draft unless the repository variable AUTO_PUBLISH is
+# "true"; then items that pass every rule in scraper/publish.py are published,
+# at most AUTO_PUBLISH_MAX (default 10) per run.
 on:
   schedule:
     - cron: '0 2 * * *'
@@ -26,17 +29,21 @@ on:
         options: [all, local, global]
         default: all
       limit:
-        description: 'Maximum opportunities to crawl'
-        type: number
-        default: 5
+        description: 'Maximum calls per source, 1-50 (empty = catalog values)'
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
+# Two runs at once could insert the same call twice.
+concurrency:
+  group: scrape-opportunities
+
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -48,35 +55,53 @@ jobs:
           cache-dependency-path: 'scraper/requirements.txt'
 
       - name: Install dependencies
+        id: install
         run: |
           pip install --upgrade pip
           pip install -r scraper/requirements.txt
 
       - name: Test scraper rules
-        run: python -m unittest discover -s scraper/tests
+        id: rules
+        # Test runs must not write to this job's summary page.
+        run: env -u GITHUB_STEP_SUMMARY python -m unittest discover -b -s scraper/tests
 
-      - name: Run Scraper Pipeline
+      - name: Check inputs
+        if: ${{ inputs.source && inputs.source != 'all' && inputs.category == 'both' }}
+        run: |
+          echo "::error::Select a single category when specifying a source id."
+          exit 1
+
+      - name: Collect volunteering calls
+        if: ${{ inputs.category != 'hackathons' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH || 'false' }}
+          AUTO_PUBLISH_MAX: ${{ vars.AUTO_PUBLISH_MAX }}
+          INPUT_SOURCE: ${{ inputs.source || 'all' }}
+          INPUT_SCOPE: ${{ inputs.scope || 'all' }}
+          INPUT_LIMIT: ${{ inputs.limit }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=(--source "$INPUT_SOURCE" --scope "$INPUT_SCOPE")
+          if [ -n "$INPUT_LIMIT" ]; then args+=(--limit "$INPUT_LIMIT"); fi
+          if [ "$INPUT_DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          python -u scrape.py --category volunteering "${args[@]}"
+
+      - name: Collect hackathons
+        # Runs even if the volunteering step failed; the job still ends as failed.
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.rules.outcome == 'success' && inputs.category != 'volunteering' && !(inputs.source && inputs.source != 'all' && inputs.category == 'both') }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           INPUT_SOURCE: ${{ inputs.source || 'all' }}
-          INPUT_CATEGORY: ${{ inputs.category || 'both' }}
           INPUT_SCOPE: ${{ inputs.scope || 'all' }}
-          INPUT_LIMIT: ${{ inputs.limit || 5 }}
+          INPUT_LIMIT: ${{ inputs.limit || '5' }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
           args=(--source "$INPUT_SOURCE" --scope "$INPUT_SCOPE" --limit "$INPUT_LIMIT")
           if [ "$INPUT_DRY_RUN" = "true" ]; then args+=(--dry-run); fi
-          if [ "$INPUT_CATEGORY" = "both" ] && [ "$INPUT_SOURCE" != "all" ]; then
-            echo "Select a single category when specifying a source id."
-            exit 1
-          fi
-          if [ "$INPUT_CATEGORY" != "hackathons" ]; then
-            python -u scrape.py --category volunteering "${args[@]}"
-          fi
-          if [ "$INPUT_CATEGORY" != "volunteering" ]; then
-            python -u scrape.py --category hackathons "${args[@]}"
-          fi
+          python -u scrape.py --category hackathons "${args[@]}"
 
       - name: Upload collection reports
         if: always()

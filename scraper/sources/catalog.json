@@ -6,8 +6,11 @@
     "url": "https://www.salto-youth.net/tools/european-training-calendar/browse/",
     "mode": "listing",
     "link_pattern": "/tools/european-training-calendar/training/[^/]+\\.\\d+/?$",
-    "note": "",
-    "program": "SALTO-Youth"
+    "note": "Rəsmi Aİ gənclər təlimləri təqvimi. Azərbaycan süzgəci ilə oxunur. Sayt salto-youth.net ünvanının tezliklə dayandırılacağını elan edib (yoxlama: 23.12.2026).",
+    "program": "SALTO-Youth",
+    "adapter": "salto",
+    "trusted": true,
+    "limit": 30
   },
   {
     "id": "youthop",
@@ -25,9 +28,9 @@
     "name": "Opportunity Desk — Volunteering",
     "scope": "global",
     "url": "https://opportunitydesk.org/category/jobs-and-internships/volunteering/",
-    "mode": "listing",
+    "mode": "manual",
     "link_pattern": "/20\\d\\d/\\d\\d/\\d\\d/[^/]+/?$",
-    "note": "",
+    "note": "Sayt avtomatik sorğulara HTTP 403 qaytarır; blok aşılmır.",
     "program": "Opportunity Desk"
   },
   {
@@ -35,10 +38,13 @@
     "name": "European Youth Portal / ESC",
     "scope": "global",
     "url": "https://youth.europa.eu/go-abroad/volunteering/opportunities_en",
-    "mode": "manual",
-    "link_pattern": "",
-    "note": "Elan siyahısı JavaScript tətbiqindədir; avtomatik import hazır deyil. Rəsmi portalda Azərbaycan filtri ilə yoxla.",
-    "program": "European Solidarity Corps"
+    "mode": "listing",
+    "link_pattern": "^/solidarity/opportunity/\\d+_en$",
+    "note": "Portalın açıq JSON axtarışı; yalnız “volunteer_countries” siyahısında AZ olan və son tarixi göstərilən elanlar. 22 dekabr 2026 – 4 yanvar 2027 portalda planlı fasilə var.",
+    "program": "European Solidarity Corps",
+    "adapter": "esc",
+    "trusted": true,
+    "limit": 30
   },
   {
     "id": "unv",
@@ -57,6 +63,19 @@
     "mode": "manual",
     "link_pattern": "",
     "note": "Avtomatik sorğu Cloudflare tərəfindən bloklandı; rəsmi kataloqdan yoxlama."
+  },
+  {
+    "id": "euneighbours",
+    "name": "EU NEIGHBOURS east",
+    "scope": "global",
+    "url": "https://euneighbourseast.eu/opportunities/",
+    "mode": "listing",
+    "link_pattern": "^/opportunities/[^/]+/?$",
+    "note": "Aİ-nin Şərq Tərəfdaşlığı üzrə rəsmi portalı; ölkə, növ və son tarix ayrıca sahədə göstərilir.",
+    "program": "EU NEIGHBOURS east",
+    "adapter": "euneighbours",
+    "trusted": true,
+    "limit": 25
   },
   {
     "id": "aiesec",
@@ -455,5 +474,17 @@
     "volunteer_only": true,
     "recruitment_only": true,
     "link_base": "https://afsa.gov.az/"
+  },
+  {
+    "id": "edumap",
+    "name": "Edumap — Könüllülük",
+    "scope": "local",
+    "url": "https://edumap.az/konulluluk",
+    "mode": "listing",
+    "link_pattern": "^/[^/]+/?$",
+    "note": "Yerli könüllülük elanları; “Son müraciət” tarixi strukturludur. Başqa təşkilatların elanlarını paylaşdığı üçün həmişə qaralama qalır.",
+    "program": "Könüllülük",
+    "adapter": "edumap",
+    "limit": 20
   }
 ]

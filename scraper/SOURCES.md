@@ -1,6 +1,7 @@
 # Könüllülük mənbələri
 
-Yoxlama tarixi: **18 oktyabr 2026**. 46 mənbə: **23 beynəlxalq, 23 yerli**.
+Yoxlama tarixi: **18 oktyabr 2026**; `esc`, `salto`, `euneighbours`, `edumap` və
+`opportunitydesk` — **23 dekabr 2026**. 48 mənbə: **24 beynəlxalq, 24 yerli**.
 
 Bu siyahı dünyadakı bütün platformaların tam inventarı deyil. Rəsmi proqramlar,
 elan paylaşan platformalar və ödənişli host mübadiləsi xidmətləri də əhatə olunur.
@@ -22,12 +23,13 @@ olduğunu və ya bütün şəxsi şərtlərin uyğunluğunu bildirmir.
 
 | ID | Mənbə | Rejim | Son yoxlama | Qeyd |
 | --- | --- | --- | --- | --- |
-| `salto` | [SALTO-Youth](https://www.salto-youth.net/tools/european-training-calendar/browse/) | `listing` | Oxundu |  |
+| `salto` | [SALTO-Youth](https://www.salto-youth.net/tools/european-training-calendar/browse/) | `listing` | Struktur yoxlanıb | Saytın öz “participants from: Azerbaijan” süzgəci ilə. Sayt ünvanının tezliklə dayandırılacağını elan edib; yeni ünvan çıxanda adapter yenilənməlidir. |
 | `youthop` | [Youth Opportunities](https://www.youthop.com/exchange-programs) | `listing` | Oxundu | Youth exchanges, training and related international opportunities; includes the previous source. |
-| `opportunitydesk` | [Opportunity Desk — Volunteering](https://opportunitydesk.org/category/jobs-and-internships/volunteering/) | `listing` | Oxundu |  |
-| `esc` | [European Youth Portal / ESC](https://youth.europa.eu/go-abroad/volunteering/opportunities_en) | `manual` | Əl ilə / ayrıca inteqrasiya | Elan siyahısı JavaScript tətbiqindədir; avtomatik import hazır deyil. Rəsmi portalda Azərbaycan filtri ilə yoxla. |
+| `opportunitydesk` | [Opportunity Desk — Volunteering](https://opportunitydesk.org/category/jobs-and-internships/volunteering/) | `manual` | Bloklanıb | Avtomatik sorğulara HTTP 403 qaytarır; blok aşılmır. |
+| `esc` | [European Youth Portal / ESC](https://youth.europa.eu/go-abroad/volunteering/opportunities_en) | `listing` | Struktur yoxlanıb | Portalın açıq JSON axtarışı. `volunteer_countries` siyahısında AZ olan, son tarixli elanlar. Portalda 22 dekabr 2026 – 4 yanvar 2027 planlı fasilə var. |
 | `unv` | [UN Volunteers / UVP](https://app.unv.org/) | `manual` | Əl ilə / ayrıca inteqrasiya | JavaScript portalı. Milli, beynəlxalq və onlayn tapşırıqlar; hər tapşırığın uyğunluğu ayrıca yoxlanmalıdır. |
 | `eurodesk` | [Eurodesk Opportunity Finder](https://programmes.eurodesk.eu/volunteering/) | `manual` | Əl ilə / ayrıca inteqrasiya | Avtomatik sorğu Cloudflare tərəfindən bloklandı; rəsmi kataloqdan yoxlama. |
+| `euneighbours` | [EU NEIGHBOURS east](https://euneighbourseast.eu/opportunities/) | `listing` | Struktur yoxlanıb | Aİ-nin Şərq Tərəfdaşlığı portalı; ölkə, növ və son tarix ayrıca sahələrdədir. `robots.txt` səhifələməni qadağan etdiyi üçün kateqoriyaların yalnız ilk səhifəsi oxunur. |
 | `aiesec` | [AIESEC Global Volunteer](https://aiesec.org/global-volunteer) | `program` | Oxundu | Proqram məlumatıdır; iştirak haqqı və yaş/ölkə şərtləri layihəyə görə dəyişir. |
 | `workaway` | [Workaway](https://www.workaway.info/) | `program` | Oxundu | Host mübadiləsi; üzvlük haqqı ola bilər, iş/viza və host şərtlərini yoxla. |
 | `wwoof` | [WWOOF](https://wwoof.net/) | `program` | Oxundu | Orqanik fermalar üzrə mübadilə; milli təşkilat və üzvlük şərtləri var. |
@@ -73,6 +75,7 @@ olduğunu və ya bütün şəxsi şərtlərin uyğunluğunu bildirmir.
 | `nakhchivan_tourism` | [Naxçıvan Turizm Könüllüləri](https://ntourism.gov.az/konulluluk) | `manual` | Əl ilə / ayrıca inteqrasiya | Naxçıvan Turizm Departamentinin rəsmi qeydiyyat məlumatı; yoxlamada TLS xətası. |
 | `justice` | [Ədliyyə Könüllüləri](https://justice.gov.az/az/volunteering) | `program` | Oxundu | Ədliyyə Nazirliyinin könüllü-təcrübə proqramı; ixtisas və seçim şərtlərini yoxla. |
 | `food` | [Könüllü Qida Nəzarətçisi / AQTA](https://afsa.gov.az/az/agentlik/konulluluk/konulluluk-xeberler) | `listing` | Skan edilən səhifədə uyğun çağırış yoxdur | AQTA-nın könüllülük xəbərləri; yalnız açıq qəbul elanları emala buraxılır. |
+| `edumap` | [Edumap — Könüllülük](https://edumap.az/konulluluk) | `listing` | Struktur yoxlanıb | Yerli könüllülük elanları, “Son müraciət” tarixi ilə. Başqa təşkilatların elanlarını paylaşır, ona görə həmişə qaralama qalır. |
 
 ## Yeni mənbə əlavə etmək
 
@@ -80,6 +83,15 @@ olduğunu və ya bütün şəxsi şərtlərin uyğunluğunu bildirmir.
 `listing` üçün konkret elan URL-lərini seçən `link_pattern` tələb olunur.
 Ümumi yenilik saytlarında `volunteer_only` və `recruitment_only` filtrlərindən istifadə et.
 Robot qaydalarını və real elan nümunəsini yoxlamadan mənbəni işlək sayma.
+
+Avtomatik dərc üçün mənbənin strukturlu `facts` qaytaran adapteri və `"trusted": true`
+işarəsi olmalıdır; bu işarə yalnız rəsmi, yoxlanılmış mənbəyə verilir.
+
+## Baxılıb, əlavə edilməyib (23 dekabr 2026)
+
+- **ReliefWeb API** — əvvəlcədən təsdiqlənmiş `appname` tələb edir; sahibi müraciət edib alandan sonra qoşula bilər.
+- **UN Volunteers** — yalnız JavaScript tətbiqi, açıq sənədləşdirilmiş API yoxdur.
+- **Eurodesk** — siyahı brauzerdə yüklənir; əvvəlki avtomatik sorğular bloklanıb.
 
 ## Araşdırma üçün əsas istinadlar
 

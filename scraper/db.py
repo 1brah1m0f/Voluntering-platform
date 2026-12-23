@@ -25,33 +25,50 @@ class DatabaseClient:
         else:
             print("[db] Notice: No Supabase credentials found in environment. Running in mock/local mode.")
 
+    def open_rows(self) -> List[dict]:
+        """URL, title and deadline of every row that has not expired (drafts too). Errors are not hidden."""
+        rows: List[dict] = []
+        while self.client:
+            page = (self.client.table("opportunities").select("id,url,title,deadline")
+                    .gte("deadline", datetime.utcnow().date().isoformat()).order("id")
+                    .range(len(rows), len(rows) + 999).execute().data)
+            rows.extend(page)
+            if len(page) < 1000:
+                break
+        return rows
+
+    def days_since_new_row(self) -> Optional[int]:
+        """Days since anything was last added, for the ‘nothing new’ warning; None when unknown."""
+        try:
+            rows = self.client.table("opportunities").select("created_at").order("created_at", desc=True).limit(1).execute().data
+            return (datetime.utcnow().date() - datetime.fromisoformat(rows[0]["created_at"][:10]).date()).days
+        except Exception:
+            return None
+
     def exists_by_url(self, url: str) -> bool:
         """Checks if an opportunity with this URL already exists in Supabase."""
         if not self.client:
             return False
 
-        try:
-            res = self.client.table("opportunities").select("id").eq("url", url).limit(1).execute()
-            return len(res.data) > 0
-        except Exception as e:
-            print(f"[db] Error checking duplicate for {url}: {e}")
-            return False
+        # An unanswered check must not look like ‘not a duplicate’, so errors reach the caller.
+        res = self.client.table("opportunities").select("id").eq("url", url).limit(1).execute()
+        return len(res.data) > 0
 
     def insert_opportunity(self, opp: OpportunityModel) -> bool:
-        """Inserts an opportunity with published = False (Draft / Pending Review)."""
+        """Inserts an opportunity: a draft unless run.py marked it published."""
+        state = "published" if opp.published else "draft"
         if not self.client:
-            print(f"[db] [MOCK INSERT] Would insert draft opportunity: '{opp.title}' ({opp.url})")
+            print(f"[db] [MOCK INSERT] Would insert {state} opportunity: '{opp.title}' ({opp.url})")
             return True
 
-        if self.exists_by_url(opp.url):
-            print(f"[db] Skipping duplicate opportunity: '{opp.title}'")
-            return False
-
         try:
+            if self.exists_by_url(opp.url):
+                print(f"[db] Skipping duplicate opportunity: '{opp.title}'")
+                return False
             payload = opp.to_supabase_dict()
             res = self.client.table("opportunities").insert(payload).execute()
             if res.data:
-                print(f"[db] Successfully inserted draft opportunity: '{opp.title}' (ID: {res.data[0].get('id')})")
+                print(f"[db] Successfully inserted {state} opportunity: '{opp.title}' (ID: {res.data[0].get('id')})")
                 return True
             return False
         except Exception as e:

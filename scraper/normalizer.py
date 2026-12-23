@@ -2,10 +2,15 @@ import json
 import os
 import re
 from datetime import datetime
-from typing import Optional
+from typing import List, Optional
 
 from .models import OpportunityModel, ScrapedRawItem, VALID_INTERESTS
 from .dates import stated_deadline
+from .publish import clean_text
+
+# Shown as ‘Mənbə: …’; SALTO, the EU portal and Edumap ask to be credited.
+SOURCE_NAMES = {"salto": "SALTO-Youth", "esc": "European Youth Portal", "euneighbours": "EU NEIGHBOURS east", "edumap": "Edumap.az"}
+
 
 class OpportunityNormalizer:
     """Transforms raw scraped text/HTML into a standardized Openly OpportunityModel."""
@@ -15,7 +20,9 @@ class OpportunityNormalizer:
         self.model_name = model_name or os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite")
 
     def normalize(self, raw: ScrapedRawItem) -> OpportunityModel:
-        """Uses local rules by default; Gemini requires explicit use_ai=True."""
+        """Structured facts first, then local rules; Gemini requires explicit use_ai=True."""
+        if raw.facts:
+            return self._from_facts(raw)
         if self.api_key:
             try:
                 result = self._gemini_extract(raw)
@@ -98,6 +105,54 @@ Respond ONLY with a JSON object in this exact schema:
         data["published"] = False  # Always draft
         return OpportunityModel(**data)
 
+    def _interests(self, text: str) -> List[str]:
+        keywords = {
+            "environment": r"climate|green|environment\w*|ecolog\w*|nature|sustainab\w*|ekolog\w*",
+            "digital": r"digital|ai|media|tech\w*|coding|cyber\w*|rəqəmsal",
+            "inclusion": r"inclusi\w*|disabilit\w*|deaf|diversity|minorit\w*|special needs|inklüziv\w*",
+            "education": r"education\w*|learning|pedagog\w*|training|youth work\w*|fellowship|school|təhsil\w*|təlim\w*",
+            "human_rights": r"human rights|equality|democra\w*|justice|activism|civic",
+            "culture_arts": r"cultur\w*|arts?|music|theatre|heritage|mədəni\w*",
+            "sports": r"sports?|outdoor|fitness|idman\w*",
+            "health": r"health\w*|well-?being|səhiyyə",
+            "entrepreneurship": r"business|entrepreneur\w*|startups?|sahibkar\w*",
+            "peace": r"peace\w*|dialogue|solidarity",
+        }
+        found = {interest: len(re.findall(rf"\b(?:{pattern})\b", text, re.IGNORECASE)) for interest, pattern in keywords.items()}
+        ranked = sorted((i for i in found if found[i]), key=lambda i: -found[i])
+        return ranked[:4] or ["education"]
+
+    def _from_facts(self, raw: ScrapedRawItem) -> OpportunityModel:
+        """Builds the draft from fields the source states itself; nothing is guessed."""
+        facts = raw.facts
+        title = clean_text(raw.raw_title, 160)
+        place = "Onlayn" if facts.get("is_online") else ", ".join(filter(None, [facts.get("city"), facts.get("country")]))
+        when = " – ".join(dict.fromkeys(".".join(reversed(day.split("-"))) for day in (facts.get("start_date"), facts.get("end_date")) if day))
+        source = SOURCE_NAMES.get(raw.source_name, raw.source_program)
+        parts = [
+            f"Yer: {place}." if place else "",
+            f"Tarix: {when}." if when else "",
+            facts.get("excerpt", ""),
+            f"Mənbə: {source}.",
+        ]
+        return OpportunityModel(
+            title=title,
+            program=clean_text(raw.source_program, 60),
+            organizer=clean_text(facts.get("organizer"), 120),
+            kind=facts.get("kind", "other"),
+            country=clean_text(facts.get("country"), 60),
+            city=clean_text(facts.get("city"), 60),
+            is_online=bool(facts.get("is_online")),
+            interests=self._interests(f"{title} {raw.raw_text}"),
+            deadline=facts["deadline"],
+            start_date=facts.get("start_date"),
+            end_date=facts.get("end_date"),
+            costs=facts.get("costs", "unknown"),
+            url=raw.source_url,
+            description=" ".join(part for part in parts if part),
+            published=False,
+        )
+
     def _heuristic_extract(self, raw: ScrapedRawItem) -> OpportunityModel:
         """Regex and rule-based heuristic extraction when AI is unavailable."""
         text = raw.raw_text
@@ -154,23 +209,7 @@ Respond ONLY with a JSON object in this exact schema:
         elif re.search(r"(participation fee|partially funded|qismən)", text, re.IGNORECASE):
             costs = "partial"
 
-        # Detect relevant interests
-        interests = []
-        interest_keywords = {
-            "environment": ["climate", "green", "environment", "ecology", "nature", "sustainability"],
-            "digital": ["digital", "ai", "media", "tech", "coding", "online tools", "cyber"],
-            "inclusion": ["inclusion", "disability", "deaf", "diversity", "minorities", "special needs"],
-            "education": ["education", "learning", "pedagogy", "training", "youth work", "fellowship", "school"],
-            "human_rights": ["human rights", "equality", "democracy", "justice", "activism", "civic"],
-            "sports": ["sport", "healthy", "outdoor", "fitness"],
-            "entrepreneurship": ["business", "finance", "entrepreneur", "startup", "economic autonomy"],
-        }
-        lower_text = text.lower()
-        for cat, keywords in interest_keywords.items():
-            if any(kw in lower_text for kw in keywords):
-                interests.append(cat)
-        if not interests:
-            interests = ["education"]
+        interests = self._interests(text)
 
         # Clean title to fit within 160 characters
         clean_title = re.sub(r"\s+", " ", raw.raw_title).strip()
@@ -193,7 +232,7 @@ Respond ONLY with a JSON object in this exact schema:
             country=country[:60],
             city="",
             is_online=is_online,
-            interests=interests[:4],
+            interests=interests,
             deadline=deadline,
             costs=costs,
             url=raw.source_url,
