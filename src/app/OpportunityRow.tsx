@@ -18,7 +18,7 @@ export function urgency(days: number): 'closed' | 'urgent' | 'soon' | 'calm' {
 const BAND = {
   closed: 'bg-slate-100 text-slate-500',
   urgent: 'bg-coral-600 text-white',
-  soon: 'bg-amber-400 text-[#14252b]',
+  soon: 'bg-amber-400 text-[#1a1a1a]',
   calm: 'bg-slate-100 text-slate-600',
 };
 const LEFT = {

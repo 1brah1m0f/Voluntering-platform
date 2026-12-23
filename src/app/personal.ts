@@ -6,10 +6,10 @@ import type { LangLevel, Opportunity, Profile, ProfileTheme, SavedItem, UserPref
 
 /** Cover colour and swatch per profile colour (full class names so Tailwind keeps them). */
 export const THEMES: Record<ProfileTheme, { cover: string; swatch: string }> = {
-  teal: { cover: 'bg-[#0a5a63]', swatch: 'bg-[#0a5a63]' },
-  coral: { cover: 'bg-[#a42c16]', swatch: 'bg-[#a42c16]' },
+  teal: { cover: 'bg-[#003b95]', swatch: 'bg-[#003b95]' },
+  coral: { cover: 'bg-[#a30000]', swatch: 'bg-[#a30000]' },
   violet: { cover: 'bg-[#5b3f8f]', swatch: 'bg-[#5b3f8f]' },
-  ocean: { cover: 'bg-[#1f4f91]', swatch: 'bg-[#1f4f91]' },
+  ocean: { cover: 'bg-[#0f6a9c]', swatch: 'bg-[#0f6a9c]' },
   forest: { cover: 'bg-[#23633f]', swatch: 'bg-[#23633f]' },
   sunset: { cover: 'bg-[#94500f]', swatch: 'bg-[#94500f]' },
 };

@@ -319,7 +319,7 @@ export default function OpportunitiesPage() {
         ref={sheet}
         aria-label={tx.list.filters}
         onClick={(e) => e.target === e.currentTarget && sheet.current?.close()}
-        className="m-0 mt-auto max-h-[85dvh] w-full max-w-none animate-[sheet-up_0.2s_ease-out] rounded-t-2xl bg-white p-0 text-slate-700 backdrop:bg-[#14252b]/50 lg:hidden"
+        className="m-0 mt-auto max-h-[85dvh] w-full max-w-none animate-[sheet-up_0.2s_ease-out] rounded-t-2xl bg-white p-0 text-slate-700 backdrop:bg-[#1a1a1a]/50 lg:hidden"
       >
         <div className="flex max-h-[85dvh] flex-col">
           <div className="flex items-center justify-between border-b border-line px-4 py-2">

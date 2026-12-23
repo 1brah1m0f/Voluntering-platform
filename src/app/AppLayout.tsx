@@ -62,9 +62,9 @@ export function StudentLayout() {
   return (
     <div className="app-surface min-h-screen">
       {backend.mode === 'demo' && <p className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">{tx.demoBanner}</p>}
-      <header className="sticky top-0 z-40 top-bar print:hidden">
+      <header className="sticky top-0 z-40 band print:hidden">
         <div className="container-x flex h-16 items-center gap-2">
-          <Link to="/student" className="logo-link flex shrink-0 items-center text-ink">
+          <Link to="/student" className="logo-link flex shrink-0 items-center">
             <Logo />
           </Link>
           <nav aria-label="App" className="ml-2 hidden items-center gap-1 sm:flex">
@@ -98,7 +98,7 @@ function TopLink({ to, end = false, label, active }: { to: string; end?: boolean
       to={to}
       end={end}
       className={({ isActive }) =>
-        `flex h-10 items-center rounded-full px-3.5 text-[0.9375rem] font-medium transition-colors ${(active ?? isActive) ? 'nav-on bg-[rgb(20_37_43/0.07)] text-ink' : 'text-slate-600 hover:text-ink'}`
+        `flex h-10 items-center rounded-full px-3.5 text-[0.9375rem] font-medium transition-colors ${(active ?? isActive) ? 'bg-[#fff]/15 text-[#fff] ring-1 ring-[#fff]' : 'text-[#fff]/90 hover:bg-[#fff]/10 hover:text-[#fff]'}`
       }
     >
       {label}
@@ -184,14 +184,14 @@ export default function AppLayout() {
         {guest ? (
           <Navbar back={back} />
         ) : (
-          <header className="sticky top-0 z-40 top-bar print:hidden">
+          <header className="sticky top-0 z-40 band print:hidden">
             <div className="container-x flex h-16 items-center gap-2">
               {/* Signed-in users never go back to the landing page from the logo. */}
-              <Link to={homeFor(profile)} className="logo-link flex shrink-0 items-center text-ink">
+              <Link to={homeFor(profile)} className="logo-link flex shrink-0 items-center">
                 <Logo />
               </Link>
               {!onboarding && (
-                <nav aria-label="App" className="ml-3 hidden items-center md:flex">
+                <nav aria-label="App" className="ml-3 hidden items-center gap-0.5 md:flex">
                   {main.map((item) => (
                     <TopLink key={item.to} to={item.to} end={item.end} label={item.label} active={item.active} />
                   ))}

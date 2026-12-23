@@ -171,7 +171,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     <DataContext.Provider value={value}>
       {children}
       {toast && (
-        <div role="status" className="fixed inset-x-4 top-18 z-60 md:bottom-6 md:top-auto mx-auto flex max-w-md items-center gap-3 rounded-lg bg-[#14252b] py-2 pl-4 pr-2 text-[#fff] shadow-soft print:hidden">
+        <div role="status" className="fixed inset-x-4 top-18 z-60 md:bottom-6 md:top-auto mx-auto flex max-w-md items-center gap-3 rounded-lg bg-[#1a1a1a] py-2 pl-4 pr-2 text-[#fff] shadow-soft print:hidden">
           <span className="flex-1 text-[0.9375rem]">{toast.text}</span>
           {toast.undo ? (
             <button

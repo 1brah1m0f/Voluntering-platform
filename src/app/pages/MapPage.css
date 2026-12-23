@@ -3,18 +3,18 @@
   --map-surface: var(--surface-card, #fff);
   --map-glass: #ffffffed;
   --map-sheet: #f7faf8f5;
-  --map-muted-surface: #edf3ef;
-  --map-border: #dce7e1;
-  --map-text: #284d48;
-  --map-muted: #52675f;
-  --map-accent: #0a5a63;
-  --map-accent-soft: #e6f1ee;
+  --map-muted-surface: #edf0f3;
+  --map-border: #dde1e6;
+  --map-text: #2a384b;
+  --map-muted: #535b66;
+  --map-accent: #0e315f;
+  --map-accent-soft: #e7ebf0;
   --map-shadow: #153d3c26;
-  --map-canvas: #e8eeea;
+  --map-canvas: #e8ebee;
   --map-vignette: #fafaf550;
   --map-pin-border: #fff;
   --map-pin-surface: #fffffffa;
-  --map-pin-text: #2d635d;
+  --map-pin-text: #304560;
   --map-pin-tip: #fff;
   --map-coral: #c33416;
   --map-coral-soft: #fff0e7;
@@ -23,23 +23,23 @@
   [data-theme='dark'] .openly-map {
     --map-glass: #162b2eed;
     --map-sheet: #15272bf5;
-    --map-muted-surface: #21363a;
-    --map-border: #31494c;
-    --map-text: #e5f0ed;
-    --map-muted: #a6bdb8;
-    --map-accent: #86d4d0;
-    --map-accent-soft: #233f42;
+    --map-muted-surface: #222c39;
+    --map-border: #323d4b;
+    --map-text: #e6eaef;
+    --map-muted: #a7b0bc;
+    --map-accent: #8aa8d0;
+    --map-accent-soft: #253140;
     --map-shadow: #00000060;
-    --map-canvas: #242829;
+    --map-canvas: #242629;
     --map-vignette: #10212545;
-    --map-pin-border: #c2dfd9;
+    --map-pin-border: #c3cfde;
     --map-pin-surface: #19363af7;
-    --map-pin-text: #d0ece5;
-    --map-pin-tip: #c2dfd9;
+    --map-pin-text: #d1dceb;
+    --map-pin-tip: #c3cfde;
     --map-coral: #df6b4d;
     --map-coral-soft: #4b2e27;
   }
-  [data-theme='dark'] .openly-map .map-style-swatch-clean { background: linear-gradient(135deg, #293637 25%, #374547 25% 55%, #607674 55% 60%, #243337 60%); color: #b2d2cb; }
+  [data-theme='dark'] .openly-map .map-style-swatch-clean { background: linear-gradient(135deg, #2a2f36 25%, #383e46 25% 55%, #616a75 55% 60%, #252c36 60%); color: #b4c0d0; }
 }
 .openly-map .map-page-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
 .openly-map .map-heading-icon { display: grid; width: 48px; height: 48px; flex-shrink: 0; place-items: center; border: 1px solid var(--map-border); border-radius: 15px; background: var(--map-accent-soft); color: var(--map-accent); }
@@ -58,7 +58,7 @@
 .openly-map .map-country-chips::-webkit-scrollbar { display: none; }
 .openly-map .map-country-chip { display: inline-flex; align-items: center; flex-shrink: 0; gap: 7px; min-height: 38px; border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 700; color: var(--map-text); cursor: pointer; transition: background 160ms ease, color 160ms ease; }
 .openly-map .map-country-chip:hover { background: var(--map-accent-soft); }
-.openly-map .map-country-chip.is-active { background: #0a5a63; color: #fff; }
+.openly-map .map-country-chip.is-active { background: #0e315f; color: #fff; }
 .openly-map .map-chip-flag { font-size: 17px; line-height: 1; }
 .openly-map .map-chip-count { display: grid; min-width: 20px; height: 20px; padding: 0 4px; place-items: center; border-radius: 6px; background: var(--map-muted-surface); color: var(--map-muted); font-size: 10px; font-variant-numeric: tabular-nums; }
 .openly-map .is-active .map-chip-count { background: #ffffff25; color: #fff; }
@@ -73,11 +73,11 @@
 .openly-map .map-style-option { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 54px; padding: 4px; border-radius: 10px; font-size: 10px; font-weight: 700; color: var(--map-muted); cursor: pointer; transition: color 160ms ease, background 160ms ease; }
 .openly-map .map-style-option:hover { color: var(--map-accent); background: var(--map-muted-surface); }
 .openly-map .map-style-option.is-active { color: var(--map-accent); background: var(--map-accent-soft); }
-.openly-map .map-style-swatch { display: grid; place-items: center; width: 48px; height: 32px; border: 1px solid #ffffff50; border-radius: 7px; color: #457265; overflow: hidden; }
-.openly-map .map-style-swatch-clean { background: linear-gradient(135deg, #deead8 25%, #eef1e8 25% 55%, #cbdedc 55% 60%, #e6ecd9 60%); }
-.openly-map .map-style-swatch-standard { background: repeating-linear-gradient(35deg, transparent 0 10px, #ffffffb0 10px 12px), linear-gradient(135deg, #e0e8b6, #badbe3); }
+.openly-map .map-style-swatch { display: grid; place-items: center; width: 48px; height: 32px; border: 1px solid #ffffff50; border-radius: 7px; color: #475970; overflow: hidden; }
+.openly-map .map-style-swatch-clean { background: linear-gradient(135deg, #d9e0e9 25%, #eef1e8 25% 55%, #ccd3dd 55% 60%, #e6ecd9 60%); }
+.openly-map .map-style-swatch-standard { background: repeating-linear-gradient(35deg, transparent 0 10px, #ffffffb0 10px 12px), linear-gradient(135deg, #e0e8b6, #bccce1); }
 .openly-map .map-style-swatch-terrain { background: repeating-radial-gradient(ellipse at 15% 90%, #d9e1b3 0 3px, #e9e7c8 3px 6px); }
-.openly-map .map-style-swatch-satellite { background: linear-gradient(145deg, #a7ad69, #4d705a 55%, #354d52); color: #fff; }
+.openly-map .map-style-swatch-satellite { background: linear-gradient(145deg, #a7ad69, #4f5c6e 55%, #364251); color: #fff; }
 .openly-map .map-loading { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; background: var(--map-sheet); backdrop-filter: blur(6px); }
 .openly-map .map-loading-compass { display: grid; place-items: center; width: 72px; height: 72px; color: var(--map-accent); border: 1px dashed var(--map-border); border-radius: 50%; background: var(--map-surface); }
 .openly-map .map-loading-compass svg { animation: map-compass-turn 3s ease-in-out infinite; }
@@ -89,7 +89,7 @@
 .openly-map .openly-map-marker { border: 0; background: transparent; cursor: pointer; }
 .openly-map .map-pin { position: relative; display: flex; width: 68px; height: 58px; flex-direction: column; align-items: center; animation: map-pin-in 350ms cubic-bezier(.16,1,.3,1) var(--pin-delay, 0ms) both; }
 .openly-map .map-pin-body { position: relative; z-index: 2; display: flex; align-items: center; gap: 6px; height: 38px; padding: 5px 8px 5px 5px; border: 2px solid var(--map-pin-border); border-radius: 12px; background: var(--map-pin-surface); box-shadow: 0 5px 14px -5px var(--map-shadow); transition: transform 200ms ease, background 200ms ease, border-color 200ms ease; }
-.openly-map .map-pin-flag { display: grid; place-items: center; width: 27px; height: 25px; border-radius: 7px; background: #eff4ed; font-size: 21px; line-height: 1; }
+.openly-map .map-pin-flag { display: grid; place-items: center; width: 27px; height: 25px; border-radius: 7px; background: #edf0f4; font-size: 21px; line-height: 1; }
 .openly-map .map-pin-count { color: var(--map-pin-text); font-family: var(--font-display), sans-serif; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .openly-map .map-pin-tip { position: relative; z-index: 1; width: 12px; height: 12px; margin-top: -7px; border-radius: 2px; background: var(--map-pin-tip); transform: rotate(45deg); }
 .openly-map .map-pin-ground { position: absolute; bottom: 1px; width: 24px; height: 6px; border-radius: 50%; background: var(--map-shadow); filter: blur(2px); transition: transform 200ms ease; }
@@ -117,8 +117,8 @@
 .openly-map .map-event { animation: map-card-in 300ms cubic-bezier(.2,.8,.2,1) var(--card-delay, 0ms) both; }
 .openly-map .map-event-link { border-color: var(--map-border); border-radius: 14px; background: var(--map-surface); transition: transform 160ms ease, border-color 160ms ease; }
 .openly-map .map-event-link:hover { transform: translateY(-2px); border-color: var(--map-accent); }
-.openly-map .map-panel-link { display: flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0; margin: 3px 16px 14px; padding: 12px; border-radius: 12px; background: #0a5a63; color: #fff; font-size: 12px; font-weight: 700; transition: background 160ms ease, gap 160ms ease; }
-.openly-map .map-panel-link:hover { gap: 12px; background: #0f3a42; }
+.openly-map .map-panel-link { display: flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0; margin: 3px 16px 14px; padding: 12px; border-radius: 12px; background: #0e315f; color: #fff; font-size: 12px; font-weight: 700; transition: background 160ms ease, gap 160ms ease; }
+.openly-map .map-panel-link:hover { gap: 12px; background: #12253f; }
 .openly-map .map-panel-empty { margin: 0 16px 16px; padding: 28px 16px; border: 1px dashed var(--map-border); border-radius: 14px; background: var(--map-surface); color: var(--map-muted); font-size: 13px; text-align: center; }
 
 @keyframes map-frame-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
