@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Kept inside the middle 66dp, which every launcher shape shows. -->
+    <group android:scaleX="0.88" android:scaleY="0.88" android:translateX="25.84" android:translateY="27.6">
+        <path android:fillColor="#FFC83D" android:pathData="M18.5 54H17V33A15 15 0 0 1 30 18.13V48.5z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M12.4 54A28 28 0 1 1 51.6 54H45.5V33a13.5 13.5 0 0 0-27 0V54z" />
+    </group>
+</vector>
