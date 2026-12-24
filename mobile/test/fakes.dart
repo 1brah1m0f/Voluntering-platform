@@ -103,6 +103,25 @@ final sampleRows = [
   row('old', 'Keçən ayın seminarı', '2026-11-30', kind: 'seminar'),
 ];
 
+/// A local programme, written by scraper/local_programs.py: no deadline, and lists in its text.
+final alwaysOpenRow = row(
+  'local',
+  'Nümunə könüllüsü ol',
+  '2099-12-31',
+  program: 'Nümunə Könüllüləri',
+  kind: 'volunteering',
+  country: 'Azərbaycan',
+  city: 'Bakı',
+  costs: 'unknown',
+  interests: ['environment'],
+  description:
+      'Könüllülər parklarda ağac əkir.\n\n'
+      'Minimum şərtlər:\n• 14–35 yaş\n• Azərbaycan vətəndaşı\n\n'
+      'Sənədlər:\n• CV\n\n'
+      'Seçim mərhələləri:\n1. Onlayn forma\n2. Müsahibə\n\n'
+      'Məlumat 24 dekabr 2026 tarixində yoxlanılıb.',
+);
+
 class FakeBackend implements Backend {
   FakeBackend({List<Map<String, dynamic>>? openings}) {
     tables[Section.opportunities] = openings ?? sampleRows;

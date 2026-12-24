@@ -13,6 +13,7 @@ import 'community_page.dart';
 import 'cv_page.dart';
 import 'documents_page.dart';
 import 'learn_pages.dart';
+import 'local_pages.dart';
 import 'map_page.dart';
 import 'notes_page.dart';
 import 'profile_page.dart';
@@ -67,6 +68,7 @@ class MenuPage extends StatelessWidget {
           if (store.waiting > 0) ...[const SizedBox(height: 14), const WaitingNote()],
           const Heading('Kəşf et', top: 20),
           LinkPanel([
+            LinkRow(icon: Icons.volunteer_activism_rounded, title: 'Yerli proqramlar', onTap: () => go(const LocalProgramsPage())),
             LinkRow(icon: Icons.map_rounded, title: 'Xəritə', onTap: () => go(const MapPage())),
             LinkRow(icon: Icons.calendar_month_rounded, title: 'Təqvim', onTap: () => go(const CalendarPage())),
             LinkRow(icon: Icons.menu_book_rounded, title: 'Bələdçilər və proqramlar', onTap: () => go(const LearnPage())),

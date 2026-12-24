@@ -152,7 +152,7 @@ class Tag extends StatelessWidget {
   }
 }
 
-/// How long is left. Yellow means a week or less, and nothing else in the app is marked so.
+/// How long is left. Yellow means a week or less, and nothing else in the app is marked so. Green: there is no deadline.
 class DeadlineTag extends StatelessWidget {
   const DeadlineTag(this.day, this.days, {super.key, this.short = false});
   final DateTime day;
@@ -163,6 +163,7 @@ class DeadlineTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (days > 9999) return Tag(daysLeft(days), icon: Icons.event_available_rounded, color: context.look.good);
     final label = short ? daysLeft(days) : '${day.day} ${monthName(day)}, ${daysLeft(days).toLowerCase()}';
     return days >= 0 && days <= 7
         ? Tag(label, icon: Icons.schedule_rounded, color: const Color(0xFF1A1A1A), fill: sun)

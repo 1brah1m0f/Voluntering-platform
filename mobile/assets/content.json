@@ -243,6 +243,2009 @@
    "costs": "Onlayn könüllülük ödənişsizdir; sahə tapşırıqlarında müavinət və xərclər proqram tərəfindən qarşılanır."
   }
  ],
+ "local": {
+  "checked": "2026-12-24",
+  "programs": [
+   {
+    "id": "kelbecer-konulluleri",
+    "name": "Kəlbəcər Könüllüləri",
+    "aka": [],
+    "organizer": "“Böyük Qayıdış” Gənclər Təşkilatı",
+    "status": "open",
+    "deadline": "2026-12-31",
+    "season": null,
+    "title": "Kəlbəcər Könüllüləri qrupuna qoşul",
+    "tagline": "Kəlbəcərdə tədbir, qonaq qarşılama və bərpa işləri",
+    "about": "Könüllülər Kəlbəcərdə tədbirlərin təşkilinə kömək edir, yerli və xarici qonaqları qarşılayır. Bərpa işlərində və sakinlərin geri qayıdışına hazırlıqda da iştirak edirlər.",
+    "requirements": [
+     "18–29 yaş",
+     "Əslən Kəlbəcər rayonundan olmaq",
+     "Təhsil səviyyəsi fərq etmir"
+    ],
+    "documents": [],
+    "steps": [
+     "qayidish.konullu.az ünvanında qeydiyyat",
+     "Seçim",
+     "Təlim və hazırlıq",
+     "Kəlbəcərdə könüllü fəaliyyət"
+    ],
+    "benefits": [],
+    "note": "Şərtlər və son tarix AZƏRTAC xəbərindəndir. Qeydiyyat forması Google hesabı ilə açılır.",
+    "city": "Kəlbəcər",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "culture_arts",
+     "peace"
+    ],
+    "url": "https://qayidish.konullu.az",
+    "info_url": "https://azertag.az/xeber/kelbecer_konulluleri_qrupuna_qebula_start_verilib-4555473"
+   },
+   {
+    "id": "konullu-tebib",
+    "name": "Könüllü TƏBİB",
+    "aka": [
+     "xəstəxana",
+     "poliklinika"
+    ],
+    "organizer": "TƏBİB (Tibbi Ərazi Bölmələrini İdarəetmə Birliyi)",
+    "status": "open",
+    "deadline": "2027-01-14",
+    "season": null,
+    "title": "TƏBİB-in tibb müəssisələrində könüllü ol",
+    "tagline": "Tibb müəssisələrinə gələnlərə kömək",
+    "about": "Könüllülər TƏBİB-in tibb müəssisələrinə gələn vətəndaşlara kömək edir və xidmətdən razı olub-olmadıqlarını öyrənmək üçün sorğu keçirir.",
+    "requirements": [
+     "18–29 yaş",
+     "2 ay vaxt ayırmaq",
+     "Ünsiyyət və komandada işləmək bacarığı",
+     "Məsuliyyətli və intizamlı olmaq"
+    ],
+    "documents": [
+     "Şəxsiyyət vəsiqəsinin nömrəsi və FİN kodu (formada yazılır)",
+     "Universitet və ixtisas haqqında məlumat (formada yazılır)"
+    ],
+    "steps": [
+     "Onlayn forma",
+     "İşə başlamazdan əvvəl təlim"
+    ],
+    "benefits": [
+     "Təlim",
+     "Vətəndaşlara xidmət təcrübəsi",
+     "Sonda sertifikat"
+    ],
+    "note": "Şərtlər və son tarix Edumap və CareerBridge elanlarındandır. Fəaliyyət ödənişsizdir.",
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "health"
+    ],
+    "url": "https://docs.google.com/forms/d/e/1FAIpQLSfEhiN0hdFLUcS5J1f-aZXvMmTqJ2AtoWEaTv40cWmTjowB3Q/viewform",
+    "info_url": "https://edumap.az/konullu-tebib-layihesi-davam-etdirilir"
+   },
+   {
+    "id": "sabuncu-gencler-evi",
+    "name": "Sabunçu Gənclər Evi",
+    "aka": [],
+    "organizer": "Sabunçu Gənclər Evi (Gənclər və İdman Nazirliyi)",
+    "status": "open",
+    "deadline": "2027-01-15",
+    "season": null,
+    "title": "Sabunçu Gənclər Evinin 22-ci Könüllülük Proqramı",
+    "tagline": "Gənclər üçün layihələr və sosial tədbirlər",
+    "about": "Könüllülər Gənclər Evinin layihələrində və sosial tədbirlərində iştirak edir, onların təşkilinə kömək edir. Fəaliyyət dərsdən və ya işdən kənar vaxtda olur.",
+    "requirements": [
+     "14–29 yaş",
+     "3 ay vaxt ayırmaq"
+    ],
+    "documents": [],
+    "steps": [
+     "Onlayn forma"
+    ],
+    "benefits": [
+     "Bitirənlərə sertifikat",
+     "Ən fəal könüllülərə hədiyyə",
+     "Yerli və beynəlxalq layihələrdə iştirak şansı"
+    ],
+    "note": "Təşkilatçının formasında son tarix 15 yanvar, inkishaf.az portalında isə 10 yanvar yazılıb. Yaxşısı budur, 10 yanvara qədər müraciət et.",
+    "city": "Bakı",
+    "regions": "Bakı, Sabunçu rayonu",
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "education",
+     "culture_arts"
+    ],
+    "url": "https://docs.google.com/forms/d/e/1FAIpQLSclKcsvW30C50qVwq-QhlcgfbaLOBIRqXCDWJc2r_YTZfBZQQ/viewform",
+    "info_url": "https://inkishaf.az/az/volunteering/sabuncu-gencler-evi-22-ci-konulluluk-proqrami"
+   },
+   {
+    "id": "asan-konulluleri",
+    "name": "ASAN Könüllüləri",
+    "aka": [],
+    "organizer": "“ASAN xidmət”",
+    "status": "rolling",
+    "deadline": null,
+    "season": null,
+    "title": "ASAN könüllüsü ol",
+    "tagline": "“ASAN xidmət” mərkəzlərinə gələnlərə kömək",
+    "about": "Könüllülər “ASAN xidmət” mərkəzlərinə gələnləri qarşılayır, elektron növbədən istifadəyə və formaların doldurulmasına kömək edir. Əlilliyi olan şəxslərə və uşaqla gələn valideynlərə də dəstək olurlar.",
+    "requirements": [
+     "15–26 yaş",
+     "Təhsil səviyyəsi fərq etmir",
+     "2 ay vaxt ayırmaq",
+     "Gündə 3 növbədən birini seçmək",
+     "İntizamlı, xoşrəftar və ünsiyyətcil olmaq",
+     "Kompüterdən istifadə bacarığı"
+    ],
+    "documents": [],
+    "steps": [
+     "Portalda qeydiyyat",
+     "Müsahibə"
+    ],
+    "benefits": [
+     "Təlimlər",
+     "Sonda sertifikat",
+     "“ASAN Kadr” portalı ilə iş tapmaq imkanı"
+    ],
+    "note": "18 yaşdan yuxarı olanlar portala myGov ID ilə girir, kiçiklər üçün ayrıca giriş var.",
+    "city": "",
+    "regions": "Bakı və rayonlardakı “ASAN xidmət” mərkəzləri",
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "inclusion",
+     "education"
+    ],
+    "url": "https://portal.asanvolunteers.az",
+    "info_url": "https://asan.gov.az/media/announcements/koenuellue-siralarimiza-sen-de-qatil"
+   },
+   {
+    "id": "genc-dost",
+    "name": "Gənc DOST",
+    "aka": [
+     "DOST"
+    ],
+    "organizer": "DOST Agentliyi",
+    "status": "rolling",
+    "deadline": null,
+    "season": null,
+    "title": "DOST mərkəzlərində könüllü ol",
+    "tagline": "DOST mərkəzlərinə gələnlərə kömək",
+    "about": "Könüllülər DOST mərkəzlərinə gələnləri qarşılayıb lazımi pəncərəyə yönləndirir, növbənin idarə olunmasına və elektron sistemlərdən istifadəyə kömək edir. Əlilliyi olan şəxslərə xüsusi diqqət göstərirlər.",
+    "requirements": [
+     "16–29 yaş",
+     "2 ay vaxt ayırmaq",
+     "3 saatlıq növbə: 09:00–12:00, 12:00–15:00 və ya 15:00–18:00",
+     "Təhsil səviyyəsi fərq etmir"
+    ],
+    "documents": [
+     "Şəxsiyyət vəsiqəsinin FİN kodu (formada yazılır)"
+    ],
+    "steps": [
+     "Onlayn forma",
+     "Seçdiyin mərkəz üzrə müsahibə",
+     "Nəticə 10–14 iş günü ərzində e-poçta gəlir",
+     "Yer açılanda çağırış"
+    ],
+    "benefits": [
+     "Vətəndaşlara xidmət təcrübəsi",
+     "İlk iş vərdişləri"
+    ],
+    "note": "Gözləmə uzun çəkə bilər, çünki proqrama 100 mindən çox müraciət olub. Müsahibədən keçməyənlər hazırda yenidən müraciət edə bilmir.",
+    "city": "",
+    "regions": "Bakı, Abşeron, Qarabağ və Naxçıvandakı DOST mərkəzləri",
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "inclusion"
+    ],
+    "url": "https://docs.google.com/forms/d/e/1FAIpQLScQiZBR5Wmgcu3YSCDnClXUKB2C2F5eHcDm-hRKvdqKczZ_Pw/viewform",
+    "info_url": "https://konullu.dost.gov.az/sehife/15"
+   },
+   {
+    "id": "inkluziv-dost",
+    "name": "İnklüziv DOST",
+    "aka": [],
+    "organizer": "DOST Agentliyi",
+    "status": "rolling",
+    "deadline": null,
+    "season": null,
+    "title": "DOST İnklüziv İnkişaf və Yaradıcılıq Mərkəzində könüllü ol",
+    "tagline": "Əlilliyi olan şəxslərə və uşaqlara dəstək",
+    "about": "Könüllülər mərkəzdə əlilliyi olan şəxslərə, şəhid ailələrinə, qazilərə və həssas qrupdan olan uşaqlara dəstək olur. Böyük tədbirlərdə qonaqları qarşılayır, gələnlərə mərkəz haqqında məlumat verirlər.",
+    "requirements": [
+     "16–35 yaş",
+     "3 saatlıq növbə: 09:30–12:30, 12:30–15:30 və ya 15:30–18:30"
+    ],
+    "documents": [
+     "Şəxsiyyət vəsiqəsinin FİN kodu (formada yazılır)"
+    ],
+    "steps": [
+     "Onlayn forma",
+     "Müsahibə"
+    ],
+    "benefits": [],
+    "note": null,
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "inclusion"
+    ],
+    "url": "https://docs.google.com/forms/d/e/1FAIpQLSdvpcTGTF-9f3ZhchOomDdieQUiRuAF8uTTyfepZu7I-HAI0A/viewform",
+    "info_url": "https://konullu.dost.gov.az/sehife/15"
+   },
+   {
+    "id": "digidost",
+    "name": "DigiDOST",
+    "aka": [],
+    "organizer": "DOST Agentliyi",
+    "status": "rolling",
+    "deadline": null,
+    "season": null,
+    "title": "DOST Rəqəmsal İnnovasiyalar Mərkəzində könüllü ol",
+    "tagline": "IT üzrə oxuyanlar və bu sahəni bilənlər üçün",
+    "about": "Könüllülər mərkəzdə sorğulara cavab verir, məlumat bazaları ilə işləyir və iş proseslərinin yaxşılaşdırılmasına kömək edir. Rəqəmsal savadlılıq layihələrində də iştirak edirlər.",
+    "requirements": [
+     "16–29 yaş",
+     "IT üzrə oxumaq və ya bu sahədə bilik və bacarığı olmaq"
+    ],
+    "documents": [
+     "Şəxsiyyət vəsiqəsinin FİN kodu (formada yazılır)"
+    ],
+    "steps": [
+     "Onlayn forma"
+    ],
+    "benefits": [],
+    "note": "Müddət və iş saatları rəsmi səhifədə yazılmayıb.",
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "digital"
+    ],
+    "url": "https://docs.google.com/forms/d/e/1FAIpQLSd9odHAIOoWeJh1dUptJLBbJd-JHoIvD3ySmSyXhAoNvkQclg/viewform",
+    "info_url": "https://konullu.dost.gov.az/sehife/15"
+   },
+   {
+    "id": "teledost",
+    "name": "TeleDOST",
+    "aka": [],
+    "organizer": "DOST Agentliyi",
+    "status": "rolling",
+    "deadline": null,
+    "season": null,
+    "title": "DOST TV-də könüllü ol",
+    "tagline": "Jurnalistika, aparıcılıq, montaj və çəkiliş təcrübəsi",
+    "about": "Könüllülər DOST TV-də xəbər xülasələri hazırlayır, veriliş və layihələrin təşkilinə kömək edir, vətəndaş müraciətlərini araşdırır.",
+    "requirements": [
+     "16–29 yaş",
+     "Jurnalistika, filologiya, sənətşünaslıq və ya aktyor sənəti üzrə ali təhsil almaq",
+     "Yaxud radiotexnika və telekommunikasiya üzrə ali və ya orta ixtisas təhsili almaq"
+    ],
+    "documents": [
+     "Şəxsiyyət vəsiqəsinin FİN kodu (formada yazılır)"
+    ],
+    "steps": [
+     "Onlayn forma"
+    ],
+    "benefits": [
+     "Teleaparıcılıq, xəbər, reportaj, montaj və foto üzrə təcrübə",
+     "Peşəkarların yanında öyrənmək"
+    ],
+    "note": "Təcrübə ödənişsizdir. Müddət və iş saatları yazılmayıb.",
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "culture_arts",
+     "digital"
+    ],
+    "url": "https://docs.google.com/forms/d/e/1FAIpQLSdqxzzeZpo2IQeg1qk-Sm0jCkyjpucDGjIC7z09fiNYcjlrLg/viewform",
+    "info_url": "https://konullu.dost.gov.az/sehife/15"
+   },
+   {
+    "id": "vergi-konulluleri",
+    "name": "Vergi könüllüləri",
+    "aka": [
+     "vergi xidməti"
+    ],
+    "organizer": "Dövlət Vergi Xidməti",
+    "status": "rolling",
+    "deadline": null,
+    "season": null,
+    "title": "Vergi ödəyicilərinə xidmət mərkəzlərində könüllü ol",
+    "tagline": "Vergi xidmət mərkəzləri, əsasən rayonlarda",
+    "about": "Könüllülər vergi ödəyicilərinə xidmət mərkəzlərində çalışır, vergi sahəsini iş başında öyrənir. İşə başlamazdan əvvəl təlim keçirlər.",
+    "requirements": [
+     "Ən çoxu 35 yaş",
+     "Təhsil səviyyəsi fərq etmir",
+     "2 ay vaxt ayırmaq",
+     "Həftədə 5 iş günü, gündə 4 saat"
+    ],
+    "documents": [],
+    "steps": [
+     "Onlayn forma",
+     "Yer açılanda müraciət sırası ilə əlaqə",
+     "Müsahibə",
+     "Təlim və 2 aylıq müqavilə"
+    ],
+    "benefits": [
+     "Vergi sahəsində bilik və təcrübə",
+     "Sonda sertifikat"
+    ],
+    "note": "Hazırda könüllülər əsasən rayonlardakı mərkəzlərə lazımdır. Forma Google hesabı ilə açılır.",
+    "city": "",
+    "regions": "Ölkə üzrə vergi xidmət mərkəzləri, əsasən rayonlar",
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "entrepreneurship",
+     "education"
+    ],
+    "url": "https://forms.gle/g4vgWTEJHXm4pauB9",
+    "info_url": "https://www.taxes.gov.az/az/post/5200"
+   },
+   {
+    "id": "naxcivan-vergi-konulluleri",
+    "name": "Naxçıvan vergi könüllüləri",
+    "aka": [],
+    "organizer": "Naxçıvan MR Dövlət Vergi Xidməti",
+    "status": "rolling",
+    "deadline": null,
+    "season": null,
+    "title": "Naxçıvanda vergi xidmət mərkəzlərində könüllü ol",
+    "tagline": "Naxçıvan, Şərur, Babək və Ordubad",
+    "about": "Könüllülər Naxçıvandakı vergi ödəyicilərinə xidmət mərkəzlərində çalışır. Mərkəzi və növbəni formada özün seçirsən.",
+    "requirements": [
+     "Ən çoxu 35 yaş",
+     "Universitetdə oxumaq və ya universiteti bitirmək",
+     "2 ay vaxt ayırmaq",
+     "Həftədə 5 iş günü, gündə 4 saat: 09:00–13:00 və ya 14:00–18:00"
+    ],
+    "documents": [],
+    "steps": [
+     "Onlayn forma"
+    ],
+    "benefits": [
+     "Vergi sahəsində bilik və təcrübə",
+     "Sonda sertifikat"
+    ],
+    "note": "Yerlərin sayı məhduddur. Sual üçün: (036) 544-08-96.",
+    "city": "Naxçıvan",
+    "regions": "Naxçıvan şəhəri, Şərur, Babək və Ordubad",
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "entrepreneurship",
+     "education"
+    ],
+    "url": "https://forms.gle/ke356bYhJ5FbvTF98",
+    "info_url": "https://www.taxes.gov.az/az/post/5215"
+   },
+   {
+    "id": "konullu-gomrukcu",
+    "name": "Könüllü gömrükçü",
+    "aka": [
+     "gömrük"
+    ],
+    "organizer": "Dövlət Gömrük Komitəsi",
+    "status": "rolling",
+    "deadline": null,
+    "season": null,
+    "title": "Gömrük orqanlarında könüllü ol",
+    "tagline": "Gömrük idarələrində 3 aylıq təcrübə",
+    "about": "Könüllülər Dövlət Gömrük Komitəsində və gömrük idarələrində işə cəlb olunur. Əvvəlcə etik davranış, informasiya təhlükəsizliyi və gömrük işi haqqında təlim keçirlər.",
+    "requirements": [
+     "18–29 yaş",
+     "Universitetdə oxumaq və ya universiteti bitirmək",
+     "3 ay vaxt ayırmaq",
+     "3 saatlıq növbə: 09:00–12:00 və ya 15:00–18:00",
+     "Üstünlük: yüksək orta bal, xarici dil və kompüter bilikləri"
+    ],
+    "documents": [
+     "Foto (jpg və ya png, 3 MB-dək)",
+     "Şəxsiyyət vəsiqəsinin seriyası və nömrəsi (formada yazılır)"
+    ],
+    "steps": [
+     "E-poçtu kodla təsdiqləyib formanı doldurmaq",
+     "Müraciət ehtiyat siyahısına düşür",
+     "Növbə çatanda müsahibə",
+     "Təlim və 3 aylıq müqavilə"
+    ],
+    "benefits": [
+     "Təlimlər",
+     "Xüsusi geyim",
+     "Qiymətləndirmədən sonra sertifikat"
+    ],
+    "note": null,
+    "city": "",
+    "regions": "Bakı, Sumqayıt, Gəncə, Şəki, Lənkəran, Naxçıvan və başqa gömrük idarələri",
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [],
+    "url": "https://customs.gov.az/az/muracietler/volunteer",
+    "info_url": null
+   },
+   {
+    "id": "kob-konulluleri",
+    "name": "KOB Könüllüləri",
+    "aka": [],
+    "organizer": "KOBİA (Kiçik və Orta Biznesin İnkişafı Agentliyi)",
+    "status": "rolling",
+    "deadline": null,
+    "season": null,
+    "title": "KOB evlərində könüllü ol",
+    "tagline": "Sahibkarlara xidmətdə və tədbirlərdə kömək",
+    "about": "Könüllülər agentlikdə və KOB evlərində real tapşırıqlar üzərində işləyir, tədbirlərin təşkilinə və sahibkarlara xidmətə kömək edir.",
+    "requirements": [
+     "Ali və ya orta ixtisas təhsili alan tələbə olmaq",
+     "3 ay vaxt ayırmaq",
+     "4 saatlıq növbə: 09:00–13:00 və ya 14:00–18:00",
+     "Üstünlük: idarəetmə və biznes ixtisasları, kompüter və dil bilikləri"
+    ],
+    "documents": [
+     "CV",
+     "Foto"
+    ],
+    "steps": [
+     "Onlayn forma",
+     "Müraciətlərə baxış",
+     "Müsahibə"
+    ],
+    "benefits": [
+     "İş təcrübəsi",
+     "Bitirənlərə sertifikat"
+    ],
+    "note": "Yaş həddi qeydiyyat səhifəsində yazılmayıb, 2023-cü il elanında 16–25 yaş idi.",
+    "city": "",
+    "regions": "Bakı, Gəncə, Yevlax, Xaçmaz və Şuşa",
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "entrepreneurship"
+    ],
+    "url": "https://smb.gov.az/az/volunteer",
+    "info_url": "https://www.smb.gov.az/en/all-news/interest-in-the-sme-volunteers-programme-continues-to-increase"
+   },
+   {
+    "id": "edliyye-konulluleri",
+    "name": "Ədliyyə Könüllüləri",
+    "aka": [
+     "probasiya",
+     "notariat"
+    ],
+    "organizer": "Ədliyyə Nazirliyi",
+    "status": "rolling",
+    "deadline": null,
+    "season": null,
+    "title": "Ədliyyə Könüllüləri proqramına qoşul",
+    "tagline": "Notariat, probasiya, psixologiya, IT və başqa sahələr",
+    "about": "Könüllülər seçdikləri istiqamət üzrə ədliyyə qurumlarında təcrübə keçir: notariat, probasiya, icra, insan resursları, sosial iş, psixologiya, kargüzarlıq, rəqəmsal ədliyyə, ekspertiza və s.",
+    "requirements": [
+     "Ən çoxu 25 yaş (26 yaşı tamam olanlar qəbul edilmir)",
+     "Seçdiyin istiqamətə uyğun ixtisas üstünlük verir",
+     "Kargüzarlıq üçün ixtisas və ali təhsil tələb olunmur",
+     "Qanun yaradıcılığı istiqaməti yalnız hüquq təhsili olanlar üçündür"
+    ],
+    "documents": [
+     "Şəxsiyyət vəsiqəsinin FİN kodu və seriya nömrəsi (formada yazılır)"
+    ],
+    "steps": [
+     "Onlayn forma"
+    ],
+    "benefits": [
+     "Seçdiyin sahə üzrə bilik və təcrübə"
+    ],
+    "note": "Müddət, iş saatları və seçim qaydası rəsmi səhifədə yazılmayıb.",
+    "city": "",
+    "regions": "Nazirlik, tabe qurumlar və yerli ədliyyə qurumları",
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "human_rights"
+    ],
+    "url": "https://forms.gle/pRFx5RknKmF4VLf3A",
+    "info_url": "https://justice.gov.az/az/volunteering"
+   },
+   {
+    "id": "islahat-konulluleri",
+    "name": "İslahat Könüllüləri",
+    "aka": [],
+    "organizer": "İqtisadi İslahatların Təhlili və Kommunikasiya Mərkəzi",
+    "status": "rolling",
+    "deadline": null,
+    "season": null,
+    "title": "İslahat Könüllüləri proqramına qoşul",
+    "tagline": "İqtisadi təhlil, IT və ictimaiyyətlə əlaqələr",
+    "about": "Könüllülər mərkəzin ekspertləri ilə iqtisadi təhlil, IT, ictimaiyyətlə əlaqələr, insan resursları və innovativ layihələr üzərində işləyir. Üçüncü ayda seçdikləri mövzuda təqdimat hazırlayırlar.",
+    "requirements": [
+     "3 ay vaxt ayırmaq",
+     "3 saatlıq növbə: 10:00–13:00 və ya 14:00–17:00",
+     "Azərbaycan və ingilis dillərində araşdırma apara bilmək"
+    ],
+    "documents": [
+     "CV (doc, docx və ya pdf, 2 MB-dək)"
+    ],
+    "steps": [
+     "Saytda qeydiyyat",
+     "Müraciətlərə baxış",
+     "Müsahibə",
+     "Sınaq müddəti"
+    ],
+    "benefits": [
+     "Maliyyə, rəqəmsal iqtisadiyyat, IT və marketinq təlimləri",
+     "Fərqlənənlərə sertifikat və tövsiyə məktubu"
+    ],
+    "note": "Yaş həddi yazılmayıb. Formada universitet və kurs soruşulur, yəni əsasən tələbələr üçündür.",
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "entrepreneurship",
+     "digital"
+    ],
+    "url": "https://volunteer.ereforms.gov.az/az/be-volunteer",
+    "info_url": "https://volunteer.ereforms.gov.az/az/about-us"
+   },
+   {
+    "id": "idea-konulluleri",
+    "name": "IDEA Könüllüləri",
+    "aka": [],
+    "organizer": "IDEA İctimai Birliyi",
+    "status": "rolling",
+    "deadline": null,
+    "season": null,
+    "title": "IDEA könüllüsü ol",
+    "tagline": "Ağacəkmə, çimərlik təmizliyi, vəhşi təbiət",
+    "about": "Könüllülər ağac əkir, çimərlik təmizliyinə çıxır, vəhşi təbiətin qorunmasına və ekoloji dərslərə kömək edir. Tədbir təşkilində və sosial media üçün material hazırlamaqda da iştirak etmək olar.",
+    "requirements": [
+     "Həftə içi və ya həftə sonu boş vaxtın olması",
+     "Maraqlandığın işi formada seçmək"
+    ],
+    "documents": [],
+    "steps": [
+     "Saytdakı forma",
+     "Təşkilat müraciətə baxıb cavab yazır"
+    ],
+    "benefits": [
+     "Ekologiya və liderlik haqqında bilik",
+     "Yeni bacarıqlar",
+     "Könüllülər icmasına qoşulmaq"
+    ],
+    "note": "Yaş həddi yazılmayıb. CV yükləmək üçün yer var, amma məcburi olub-olmadığı göstərilməyib.",
+    "city": "",
+    "regions": "Şəhər və ya rayonu formada özün seçirsən",
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "environment",
+     "education"
+    ],
+    "url": "https://ideacampaign.org/konullu",
+    "info_url": "https://ideacampaign.org/en/volunteer"
+   },
+   {
+    "id": "qizil-aypara-konulluleri",
+    "name": "Azərbaycan Qızıl Aypara Cəmiyyəti",
+    "aka": [
+     "Qızıl Aypara"
+    ],
+    "organizer": "Azərbaycan Qızıl Aypara Cəmiyyəti",
+    "status": "rolling",
+    "deadline": null,
+    "season": null,
+    "title": "Qızıl Aypara könüllüsü ol",
+    "tagline": "Maarifləndirmə, qanvermə aksiyaları və sosial yardım",
+    "about": "Könüllülər məktəblərdə maarifləndirmə seminarları keçirir, uşaq evlərinə və qocalar evinə baş çəkir, qan verməyi təbliğ edən aksiyalarda iştirak edir.",
+    "requirements": [
+     "Baş ofisə gəlib könüllü formasını doldurmaq"
+    ],
+    "documents": [],
+    "steps": [
+     "Bakıda, Səməd Vurğun küçəsi 112 ünvanındakı baş ofisə getmək",
+     "Könüllü formasını doldurmaq"
+    ],
+    "benefits": [
+     "Yeni könüllülər üçün təlim"
+    ],
+    "note": "Onlayn forma yoxdur, yaş həddi də yazılmayıb. Getməzdən əvvəl zəng et: (012) 493 84 81.",
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "health",
+     "inclusion"
+    ],
+    "url": "https://redcrescent.org.az/be-a-volunter",
+    "info_url": "https://redcrescent.org.az/youth-red-cresncent"
+   },
+   {
+    "id": "irs-dostu",
+    "name": "İrs Dostu",
+    "aka": [],
+    "organizer": "Mədəni İrsin Qorunması, İnkişafı və Bərpası üzrə Dövlət Xidməti",
+    "status": "rolling",
+    "deadline": null,
+    "season": null,
+    "title": "İrs Dostu: mədəni irsin könüllüsü ol",
+    "tagline": "Muzeylər, qoruqlar və tarixi abidələr",
+    "about": "Könüllülər mədəni irsin qorunmasında, maarifləndirmə tədbirlərində, araşdırma və təşkilat işlərində kömək edir. Proqram 140-dan çox muzey, qoruq və mədəni irs müəssisəsini əhatə edir.",
+    "requirements": [
+     "18–35 yaş",
+     "Mədəni irsə maraq",
+     "Müsahibədə xarici dil, kompüter və ünsiyyət bacarığına baxılır"
+    ],
+    "documents": [
+     "CV",
+     "Motivasiya məktubu"
+    ],
+    "steps": [
+     "Saytda müraciət",
+     "Müsahibə",
+     "Təlimlər"
+    ],
+    "benefits": [
+     "Xüsusi təlimlər",
+     "Bitirənlərə sertifikat",
+     "“İrs Dostu” şəbəkəsinə üzvlük"
+    ],
+    "note": "Sayt açılmasa, CV və motivasiya məktubunu volunteer@heritage.gov.az ünvanına göndər.",
+    "city": "",
+    "regions": "Bakı və bütün regionlar",
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "culture_arts"
+    ],
+    "url": "https://irs.gov.az/irs-dostu/",
+    "info_url": "https://edumap.az/i-rs-dostu-konullu-proqramina-qebul-davam-edir"
+   },
+   {
+    "id": "turizm-konulluleri",
+    "name": "Turizm Könüllüləri",
+    "aka": [],
+    "organizer": "“Turizm Könüllüləri” İctimai Birliyi",
+    "status": "check",
+    "deadline": null,
+    "season": null,
+    "title": "Turizm Könüllülərinə qoşul",
+    "tagline": "Qoruqların və tarixi yerlərin tanıdılması",
+    "about": "Könüllülər turizmlə bağlı maarifləndirmədə, qoruqların və tarixi abidələrin tanıdılmasında, Dövlət Turizm Agentliyinin layihələrində iştirak edir.",
+    "requirements": [
+     "Turizm üzrə oxumaq və ya bu sahədə işləmək istəmək"
+    ],
+    "documents": [],
+    "steps": [
+     "Səhifədəki forma (Google hesabı ilə açılır)"
+    ],
+    "benefits": [
+     "Təlim və seminarlar"
+    ],
+    "note": "Səhifədə üzv qəbulunun başladığı yazılıb, amma tarix göstərilməyib. Yaş həddi də yoxdur.",
+    "city": "",
+    "regions": "Bakı və regionlar",
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "culture_arts",
+     "environment"
+    ],
+    "url": "https://www.tourism.gov.az/voluntourism",
+    "info_url": null
+   },
+   {
+    "id": "miqrasiya-konulluleri",
+    "name": "Miqrasiya könüllüləri",
+    "aka": [],
+    "organizer": "Dövlət Miqrasiya Xidməti",
+    "status": "check",
+    "deadline": null,
+    "season": null,
+    "title": "Miqrasiya könüllüsü ol",
+    "tagline": "Tələbələr üçün, 4 istiqamət",
+    "about": "Könüllülər Dövlət Miqrasiya Xidmətinə təşkilati işlərdə, ictimaiyyətlə əlaqələrdə, layihələrdə və beynəlxalq əlaqələrdə kömək edir. İstiqaməti formada özün seçirsən.",
+    "requirements": [
+     "Bakalavr və ya magistr tələbəsi olmaq",
+     "Kompüterdən istifadə bacarığı",
+     "Ünsiyyət, komanda və təşkilatçılıq bacarığı",
+     "İntizamlı və təşəbbüskar olmaq"
+    ],
+    "documents": [],
+    "steps": [
+     "Saytdakı forma"
+    ],
+    "benefits": [],
+    "note": "Forma saytda var, amma səhifə 2024-cü ilin oktyabrından yenilənməyib. Yaş həddi və müddət yazılmayıb.",
+    "city": "",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "human_rights"
+    ],
+    "url": "https://migration.gov.az/az/form/3",
+    "info_url": null
+   },
+   {
+    "id": "ekokonulluler",
+    "name": "Ekokönüllülər",
+    "aka": [],
+    "organizer": "Ekologiya və Təbii Sərvətlər Nazirliyi",
+    "status": "check",
+    "deadline": null,
+    "season": null,
+    "title": "Ekokönüllülərə qoşul",
+    "tagline": "Nazirliyin ekoloji təlim və tədbirləri",
+    "about": "Könüllülər nazirliyin ekologiya ilə bağlı təlim və tədbirlərində iştirak edir.",
+    "requirements": [
+     "Nazirliyin CV formasını doldurmaq"
+    ],
+    "documents": [
+     "Nazirliyin CV forması (səhifədən yüklənir)"
+    ],
+    "steps": [
+     "CV formasını doldurmaq",
+     "ecoschool@eco.gov.az ünvanına göndərmək"
+    ],
+    "benefits": [],
+    "note": "Yaş həddi, müddət və qəbul tarixi səhifədə yazılmayıb.",
+    "city": "",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "environment"
+    ],
+    "url": "https://eco.gov.az/index.php?ln=az&pg=616",
+    "info_url": "https://eco.gov.az/az/konullu_fealiyyet"
+   },
+   {
+    "id": "iqtisadiyyat-konulluleri",
+    "name": "İqtisadiyyat Nazirliyi könüllüləri",
+    "aka": [],
+    "organizer": "İqtisadiyyat Nazirliyi",
+    "status": "check",
+    "deadline": null,
+    "season": null,
+    "title": "İqtisadiyyat Nazirliyində könüllü ol",
+    "tagline": "Nazirlikdə kuratorla 2 aylıq təcrübə",
+    "about": "Könüllülər nazirlikdə və onun yerli qurumlarında kuratorun rəhbərliyi ilə işləyir, sahə üzrə mütəmadi təlim keçir.",
+    "requirements": [
+     "21–29 yaş",
+     "Ali təhsil",
+     "2 ay vaxt ayırmaq (razılıqla uzadılır)",
+     "Üstünlük: ingilis və rus dilləri, kompüter bilikləri"
+    ],
+    "documents": [
+     "CV"
+    ],
+    "steps": [
+     "Onlayn müraciət və ya CV-ni nazirliyə aparmaq"
+    ],
+    "benefits": [
+     "Təlim və kurator dəstəyi",
+     "Bitirənlərə sertifikat"
+    ],
+    "note": "Son qəbul elanı 2025-ci ilin aprelində olub.",
+    "city": "",
+    "regions": "Bakı və nazirliyin rayonlardakı qurumları",
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "entrepreneurship"
+    ],
+    "url": "https://www.economy.gov.az/az/page/konullu-fealiyyeti/tez-tez-sorusulan-suallar",
+    "info_url": null
+   },
+   {
+    "id": "sehersalma-konulluleri",
+    "name": "Şəhərsalma Komitəsi könüllüləri",
+    "aka": [],
+    "organizer": "Dövlət Şəhərsalma və Arxitektura Komitəsi",
+    "status": "check",
+    "deadline": null,
+    "season": null,
+    "title": "Şəhərsalma və Arxitektura Komitəsində könüllü ol",
+    "tagline": "Memarlıq və şəhərsalma ilə maraqlananlar üçün",
+    "about": "Komitə öz fəaliyyət sahələri üzrə oxuyan və ya oxumuş gəncləri könüllü qəbul edir.",
+    "requirements": [
+     "19–29 yaş",
+     "Komitənin işinə uyğun ali və ya texniki peşə təhsili"
+    ],
+    "documents": [
+     "CV"
+    ],
+    "steps": [
+     "CV-ni hr@arxkom.gov.az ünvanına göndərmək, mövzu yerinə “Könüllü” yazmaq"
+    ],
+    "benefits": [],
+    "note": "Elanın tarixi yazılmayıb. CV-ni Bakıda, Füzuli küçəsi 65 ünvanına da aparmaq olar.",
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [],
+    "url": "https://arxkom.gov.az/elanlar/elan",
+    "info_url": null
+   },
+   {
+    "id": "asan-ttkf-konulluleri",
+    "name": "ASAN TTKF könüllüləri",
+    "aka": [],
+    "organizer": "Təhsil Tələbə Krediti Fondu və “ASAN xidmət”",
+    "status": "check",
+    "deadline": null,
+    "season": null,
+    "title": "ASAN TTKF könüllülük proqramına qoşul",
+    "tagline": "Təhsil krediti alan tələbələr üçün",
+    "about": "Təhsil krediti alan tələbələr yaşadıqları yerə yaxın “ASAN xidmət” mərkəzində könüllü işləyir.",
+    "requirements": [
+     "Təhsil tələbə krediti alan tələbə olmaq"
+    ],
+    "documents": [],
+    "steps": [
+     "Elandakı forma (Google hesabı ilə açılır)",
+     "Müraciət təsdiqlənəndən sonra mərkəzə yönləndirmə"
+    ],
+    "benefits": [
+     "“ASAN xidmət” mərkəzində iş təcrübəsi"
+    ],
+    "note": "Elan 7 dekabr 2026-da çıxıb, son tarix yazılmayıb.",
+    "city": "",
+    "regions": "Bakı və rayonlardakı “ASAN xidmət” mərkəzləri",
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "education"
+    ],
+    "url": "https://inkishaf.az/az/volunteering/asan-ttkf-konulluluk-proqramina-qosul",
+    "info_url": null
+   },
+   {
+    "id": "aqrar-inkisaf-konulluleri",
+    "name": "Aqrar İnkişaf Könüllüləri",
+    "aka": [],
+    "organizer": "Aqrar İnkişaf Könüllüləri Təşkilatı",
+    "status": "check",
+    "deadline": null,
+    "season": null,
+    "title": "Aqrar İnkişaf Könüllülərinə qoşul",
+    "tagline": "Kənd təsərrüfatı: təlim, sahə və laboratoriya",
+    "about": "Könüllülər aqrar sahədə təlimlərə, sahə səfərlərinə və laboratoriya məşğələlərinə qatılır, tədbirlərin təşkilinə kömək edir.",
+    "requirements": [
+     "2 ay vaxt ayırmaq"
+    ],
+    "documents": [],
+    "steps": [
+     "Elandakı forma (Google hesabı ilə açılır)"
+    ],
+    "benefits": [
+     "Təlimlər və sahə səfərləri",
+     "Sertifikat və karyera dəstəyi"
+    ],
+    "note": "Son qəbul elanı 4 sentyabr 2026-da çıxıb. Yaş həddi yazılmayıb.",
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "environment",
+     "education"
+    ],
+    "url": "https://careerbridge.az/aqrar-inkisaf-konullul%C9%99ri-konullu-q%C9%99buluna-start-verir/",
+    "info_url": null
+   },
+   {
+    "id": "naxcivan-gencler-konulluleri",
+    "name": "Naxçıvan Gənclər Nazirliyi könüllüləri",
+    "aka": [],
+    "organizer": "Naxçıvan MR Gənclər və İdman Nazirliyi",
+    "status": "check",
+    "deadline": null,
+    "season": null,
+    "title": "Naxçıvanda gənclər və idman könüllüsü ol",
+    "tagline": "Naxçıvanda gənclər və idman tədbirləri",
+    "about": "Proqram könüllü gəncləri ortaq layihələrdə bir araya gətirir və asudə vaxtlarını faydalı keçirmələrinə kömək edir.",
+    "requirements": [
+     "Nazirliyə şəxsən gəlib qeydiyyatdan keçmək"
+    ],
+    "documents": [
+     "Şəxsiyyəti təsdiq edən sənəd",
+     "3x4 ölçülü bir foto"
+    ],
+    "steps": [
+     "İş günləri 9:00–18:00 arası nazirliyə getmək"
+    ],
+    "benefits": [],
+    "note": "Səhifənin tarixi və yaş həddi yazılmayıb. Əvvəlcə zəng et: (036) 545 84 45.",
+    "city": "Naxçıvan",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "sports",
+     "education"
+    ],
+    "url": "https://www.nmys.gov.az/qanunvericilik/konulluluk/nazirliyin-konulluluk-proqrami",
+    "info_url": null
+   },
+   {
+    "id": "aile-konulluleri",
+    "name": "Ailə könüllüləri",
+    "aka": [],
+    "organizer": "Ailə, Qadın və Uşaq Problemləri üzrə Dövlət Komitəsi",
+    "status": "check",
+    "deadline": null,
+    "season": null,
+    "title": "Ailənlə birlikdə könüllü ol",
+    "tagline": "Ailəlikcə könüllülük",
+    "about": "Ailələr sosial təşəbbüslərdə birlikdə iştirak edir və həssas vəziyyətdə olan ailələrə dəstək olur.",
+    "requirements": [
+     "Ailəlikcə qoşulmaq"
+    ],
+    "documents": [],
+    "steps": [
+     "Elandakı qeydiyyat faylı"
+    ],
+    "benefits": [
+     "Sertifikat",
+     "Komitənin tədbirlərində iştirak"
+    ],
+    "note": "Elan 1 sentyabr 2026-da çıxıb, son tarix yazılmayıb. Sual üçün: (012) 493 79 62.",
+    "city": "",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "inclusion"
+    ],
+    "url": "https://family.gov.az/az/news/aile-konulluleri-layihesine-siz-de-qosulun",
+    "info_url": null
+   },
+   {
+    "id": "ailem-konulluleri",
+    "name": "Ailəm könüllüləri",
+    "aka": [],
+    "organizer": "Ailə, Qadın və Uşaq Problemləri üzrə Dövlət Komitəsi",
+    "status": "closed",
+    "deadline": null,
+    "season": "İldə bir neçə qəbul olur. 2026-da: aprel–may, avqust və noyabr.",
+    "title": "Ailəm könüllüləri proqramına qoşul",
+    "tagline": "Uşaq və ailələrə dəstək mərkəzləri",
+    "about": "Könüllülər Dövlət Komitəsində və rayonlardakı uşaq və ailə dəstək mərkəzlərində gündəlik işlərə, tədbirlərə və maarifləndirməyə kömək edir.",
+    "requirements": [
+     "16–29 yaş",
+     "Universitetdə oxumaq və ya universiteti bitirmək",
+     "3 ay vaxt ayırmaq",
+     "Həftədə 2 dəfə, hər dəfə 2 saat",
+     "Kompüter və xarici dil bilikləri",
+     "Təşkilatçılıq və komandada işləmək bacarığı"
+    ],
+    "documents": [],
+    "steps": [
+     "Onlayn forma",
+     "Seçim",
+     "Ümumi təlim",
+     "3 aylıq müqavilə"
+    ],
+    "benefits": [
+     "Bitirənlərə komitənin sertifikatı"
+    ],
+    "note": "Şərtlər 2026-cı ilin avqust qəbulundandır.",
+    "city": "",
+    "regions": "Bakı, Goranboy, Zaqatala, Qəbələ, İsmayıllı, Göygöl, Ağdam, Hacıqabul, Saatlı, Sabirabad və Zərdab",
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "inclusion",
+     "human_rights"
+    ],
+    "url": "https://family.gov.az/az/news/ailem-konulluleri-proqrami-cercivesinde-novbeti-konullu-qebulu-elan-edilir",
+    "info_url": null
+   },
+   {
+    "id": "diaspor-konulluleri",
+    "name": "Diaspor Könüllüləri",
+    "aka": [],
+    "organizer": "Diasporla İş üzrə Dövlət Komitəsi",
+    "status": "closed",
+    "deadline": null,
+    "season": "Son iki qəbul dekabrda açılıb (sonuncusu: 10 dekabr 2025 – 10 yanvar 2026). Yenisi bu günlərdə çıxa bilər.",
+    "title": "Azərbaycan Diaspor Könüllülərinə qoşul",
+    "tagline": "Diaspor layihələri və tədbirləri",
+    "about": "Könüllülər Dövlət Komitəsinin yerli və beynəlxalq layihələrində, diaspor gənclərinin tədbirlərində və maarifləndirmə kampaniyalarında iştirak edir.",
+    "requirements": [
+     "18–29 yaş",
+     "6 ay vaxt ayırmaq"
+    ],
+    "documents": [],
+    "steps": [
+     "Komitənin saytındakı forma"
+    ],
+    "benefits": [
+     "Təlimlər",
+     "Bitirənlərə sertifikat"
+    ],
+    "note": null,
+    "city": "",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "culture_arts"
+    ],
+    "url": "https://diaspor.gov.az/az/news-detail/konulluler-proqrami-na-qebul-elan-edilir-6418",
+    "info_url": null
+   },
+   {
+    "id": "gencler-idman-konulluleri",
+    "name": "Gənclər və İdman Nazirliyi könüllüləri",
+    "aka": [],
+    "organizer": "Gənclər və İdman Nazirliyi",
+    "status": "closed",
+    "deadline": null,
+    "season": "Son qəbul 2026-cı ilin yanvarının sonunda olub.",
+    "title": "Gənclər və İdman Nazirliyinin könüllülük proqramı",
+    "tagline": "Forum, festival və idman tədbirləri",
+    "about": "Könüllülər nazirliyin il ərzindəki tədbirlərinə kömək edir: Gənclər Həftəsi, forumlar, konfranslar, festivallar və beynəlxalq görüşlər.",
+    "requirements": [
+     "16–25 yaş",
+     "Azərbaycan vətəndaşı olmaq",
+     "Tədbirlərdə iştirak üçün vaxtın olması",
+     "Məsuliyyətli, intizamlı və operativ olmaq",
+     "Ünsiyyət və komandada işləmək bacarığı",
+     "Üstünlük: xarici dil və könüllülük təcrübəsi"
+    ],
+    "documents": [],
+    "steps": [
+     "Onlayn forma"
+    ],
+    "benefits": [
+     "Sertifikat",
+     "Fəallara nazirlikdən tövsiyə məktubu",
+     "Növbəti seçimlərdə üstünlük"
+    ],
+    "note": null,
+    "city": "",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "sports",
+     "culture_arts"
+    ],
+    "url": "https://gencler.az/events/konulluluk-proqrami",
+    "info_url": null
+   },
+   {
+    "id": "dim-konulluleri",
+    "name": "DİM Könüllüləri",
+    "aka": [
+     "İmtahan Mərkəzi"
+    ],
+    "organizer": "Dövlət İmtahan Mərkəzi",
+    "status": "closed",
+    "deadline": null,
+    "season": "Qəbul payızda olur (2026: 26 oktyabr – 13 noyabr).",
+    "title": "Dövlət İmtahan Mərkəzində könüllü ol",
+    "tagline": "Dövlət İmtahan Mərkəzində 3 aylıq təcrübə",
+    "about": "Könüllülər Dövlət İmtahan Mərkəzinin işi ilə yaxından tanış olur və iş vərdişləri qazanır.",
+    "requirements": [
+     "16–25 yaş",
+     "Azərbaycan vətəndaşı olmaq",
+     "Ali və ya orta ixtisas təhsili almaq, yaxud bitirmiş olmaq",
+     "3 ay vaxt ayırmaq"
+    ],
+    "documents": [],
+    "steps": [
+     "DİM-in portalında qeydiyyat",
+     "Sonrakı mərhələləri DİM elan edir"
+    ],
+    "benefits": [],
+    "note": "Şərtlər son elandandır, növbəti qəbulda dəyişə bilər.",
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "education"
+    ],
+    "url": "https://dim.gov.az",
+    "info_url": "https://edumap.az/dovlet-i-mtahan-merkezinde-konullu-ol"
+   },
+   {
+    "id": "media-konulluleri",
+    "name": "MEDİA könüllüləri",
+    "aka": [],
+    "organizer": "Medianın İnkişafı Agentliyi",
+    "status": "closed",
+    "deadline": null,
+    "season": "Qəbul ildə bir-iki dəfə açılır (sonuncusu: 18 mart – 5 aprel 2026).",
+    "title": "MEDİA könüllüləri proqramına qoşul",
+    "tagline": "Jurnalistika kursları və media təcrübəsi",
+    "about": "Könüllülər agentliyin şöbələrində və media qurumlarında təcrübə keçir. Jurnalistikanın əsasları, media savadlılığı, etika və nitq mədəniyyəti üzrə kurslar da var.",
+    "requirements": [
+     "18–29 yaş",
+     "3 ay vaxt ayırmaq"
+    ],
+    "documents": [],
+    "steps": [
+     "Onlayn forma"
+    ],
+    "benefits": [
+     "Jurnalistika və media kursları",
+     "Media qurumlarında təcrübə",
+     "Bitirənlərə sertifikat"
+    ],
+    "note": null,
+    "city": "",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "culture_arts",
+     "digital"
+    ],
+    "url": "https://media.gov.az/layiheler/media-konulluleri/",
+    "info_url": null
+   },
+   {
+    "id": "diplomatiya-konulluleri",
+    "name": "Diplomatiya Könüllüləri",
+    "aka": [
+     "Xarici İşlər Nazirliyi"
+    ],
+    "organizer": "Xarici İşlər Nazirliyi",
+    "status": "closed",
+    "deadline": null,
+    "season": "Qəbul ildə bir dəfə, payızda olur (2026: 20 oktyabr – 6 noyabr).",
+    "title": "Diplomatiya Könüllüləri qrupuna qoşul",
+    "tagline": "Xarici İşlər Nazirliyində 6 ay",
+    "about": "Könüllülər 6 ay Xarici İşlər Nazirliyində işləyir, idarələrə və tədbirlərə kömək edir. Nazirliyin quruluşu və diplomatik iş haqqında təlim alırlar.",
+    "requirements": [
+     "18–25 yaş",
+     "Beynəlxalq münasibətlər, hüquq, regionşünaslıq, dövlət idarəçiliyi, dünya iqtisadiyyatı və ya yaxın ixtisasda bakalavr və ya magistr tələbəsi olmaq",
+     "İngilis dili C1",
+     "Azərbaycan dilində səlis danışıq və yazı",
+     "Ofis proqramlarını yaxşı bilmək",
+     "Həftədə 5 dəfə yarım gün, 6 ay",
+     "Üstünlük: əlavə xarici dil"
+    ],
+    "documents": [],
+    "steps": [
+     "Nazirliyin saytında müraciət",
+     "Müsahibə",
+     "Könüllü müqaviləsi"
+    ],
+    "benefits": [
+     "Nazirliyin işi haqqında təlimlər",
+     "Sonda rəy"
+    ],
+    "note": null,
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "peace"
+    ],
+    "url": "https://mfa.gov.az/az/category/uzvluk-ucun-telebler",
+    "info_url": null
+   },
+   {
+    "id": "ttkf-konulluleri",
+    "name": "TTKF Könüllü Proqramı",
+    "aka": [
+     "TTKF"
+    ],
+    "organizer": "Təhsil Tələbə Krediti Fondu",
+    "status": "closed",
+    "deadline": null,
+    "season": "Qəbul yayın sonunda olur (2026: 6–16 avqust).",
+    "title": "Təhsil Tələbə Krediti Fondunda könüllü ol",
+    "tagline": "Tələbələr üçün 2 aylıq yarımgünlük təcrübə",
+    "about": "Tələbələr 2 ay yarımgün rejimdə fondun işinə kömək edir və iş təcrübəsi qazanır.",
+    "requirements": [
+     "Bakalavrın 3-cü və ya 4-cü kursunda, yaxud magistraturada oxumaq",
+     "2 ay, yarımgün iş",
+     "Azərbaycan dilində səlis yazı və danışıq",
+     "MS Office proqramlarını bilmək",
+     "Komandada işləmək bacarığı"
+    ],
+    "documents": [
+     "CV"
+    ],
+    "steps": [
+     "CV göndərmək",
+     "Uyğun namizədlərlə əlaqə"
+    ],
+    "benefits": [],
+    "note": null,
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "education"
+    ],
+    "url": "https://ttkf.edu.az/konulluttkf",
+    "info_url": null
+   },
+   {
+    "id": "fovqelade-hallar-konulluleri",
+    "name": "Fövqəladə Hallar Könüllüləri",
+    "aka": [
+     "FHN",
+     "xilasedici"
+    ],
+    "organizer": "Fövqəladə Hallar Nazirliyi",
+    "status": "closed",
+    "deadline": null,
+    "season": "Qəbul yayda olur (2026: 8–31 avqust).",
+    "title": "Fövqəladə Hallar Könüllülərinə qoşul",
+    "tagline": "İlk yardım, yanğın təhlükəsizliyi və xilasetmə",
+    "about": "Seçilənlər FHN mütəxəssislərindən yanğın təhlükəsizliyi, axtarış-xilasetmə, ilk yardım, psixoloji yardım və suda təhlükəsizlik üzrə təlim keçir. Sonra maarifləndirmə və kömək işlərinə qoşulurlar.",
+    "requirements": [
+     "18–30 yaş",
+     "Təhsil səviyyəsi fərq etmir"
+    ],
+    "documents": [],
+    "steps": [
+     "Onlayn forma",
+     "Müsahibə",
+     "FHN mütəxəssislərinin təlimləri"
+    ],
+    "benefits": [
+     "Pulsuz təlimlər",
+     "Bitirənlərə FHN sertifikatı"
+    ],
+    "note": "Şərtlər son elandandır, növbəti qəbulda dəyişə bilər.",
+    "city": "",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "health"
+    ],
+    "url": "https://www.fhn.gov.az",
+    "info_url": null
+   },
+   {
+    "id": "metro-konulluleri",
+    "name": "Metro könüllüləri",
+    "aka": [],
+    "organizer": "Bakı Metropoliteni",
+    "status": "closed",
+    "deadline": null,
+    "season": "2026-da qəbul iyul–sentyabrda olub (son gün 30 sentyabr).",
+    "title": "Bakı Metropolitenində könüllü ol",
+    "tagline": "Metroda növbəli könüllülük",
+    "about": "Könüllülər Bakı metrosunda növbə ilə işləyir.",
+    "requirements": [
+     "17–29 yaş",
+     "Azərbaycan vətəndaşı olmaq",
+     "Bakıda yaşamaq",
+     "2 ay vaxt ayırmaq",
+     "Növbəli iş: 07:30–14:00 və ya 14:00–20:30, həftədə 1 istirahət günü",
+     "Üstünlük: ingilis və rus dilləri"
+    ],
+    "documents": [],
+    "steps": [
+     "Metropolitenin saytında müraciət"
+    ],
+    "benefits": [
+     "Metrodan pulsuz istifadə",
+     "Yemək dəstəyi",
+     "“Apar” velosipedlərindən pulsuz istifadə",
+     "Sonda sertifikat"
+    ],
+    "note": "Şərtlər son elandandır, növbəti qəbulda dəyişə bilər.",
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "partial",
+    "interests": [],
+    "url": "https://hr.metro.gov.az",
+    "info_url": "https://edumap.az/seherin-ritmini-saxlamaq-ucun-sen-de-konullu-ol"
+   },
+   {
+    "id": "neqliyyat-konulluleri",
+    "name": "Nəqliyyat Könüllüləri",
+    "aka": [
+     "AYNA"
+    ],
+    "organizer": "AYNA (Azərbaycan Yerüstü Nəqliyyat Agentliyi)",
+    "status": "closed",
+    "deadline": null,
+    "season": "4-cü qrupa qəbul 2026-cı ilin sentyabrında olub.",
+    "title": "AYNA-da Nəqliyyat Könüllüsü ol",
+    "tagline": "Nəqliyyat sahəsində 3 aylıq təcrübə",
+    "about": "Könüllülər AYNA-nın layihələrində iştirak edir, komandada işləyir və nəqliyyat sahəsini yaxından tanıyır.",
+    "requirements": [
+     "18–29 yaş (2025-ci il elanı)",
+     "3 ay vaxt ayırmaq",
+     "Həftədə 5 gün, növbəli qrafik"
+    ],
+    "documents": [],
+    "steps": [
+     "Onlayn forma"
+    ],
+    "benefits": [
+     "Real layihələrdə iştirak",
+     "Sahənin peşəkarlarından öyrənmək"
+    ],
+    "note": "Şərtlər son elandandır, növbəti qəbulda dəyişə bilər.",
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [],
+    "url": "https://ayna.gov.az",
+    "info_url": "https://edumap.az/neqliyyat-konulluleri-ne-qosulmaq-isteyenlerin-nezerine"
+   },
+   {
+    "id": "mek-konulluleri",
+    "name": "MEK könüllüləri",
+    "aka": [
+     "kitabxana"
+    ],
+    "organizer": "AMEA Mərkəzi Elmi Kitabxana",
+    "status": "closed",
+    "deadline": null,
+    "season": "Son qəbul: 3 sentyabr – 1 oktyabr 2026.",
+    "title": "Mərkəzi Elmi Kitabxanada könüllü ol",
+    "tagline": "Kitabxana, tədbirlər və elektron resurslar",
+    "about": "Könüllülər kitabxanada oxuculara xidmət edir, tədbirlərin təşkilinə, elektron resurslara və sosial şəbəkələrə kömək edir.",
+    "requirements": [
+     "18–35 yaş",
+     "Kitabxana işinə maraq",
+     "3 ay vaxt ayırmaq",
+     "Məsuliyyətli, intizamlı və ünsiyyətcil olmaq"
+    ],
+    "documents": [
+     "CV"
+    ],
+    "steps": [
+     "CV-ni e-poçtla göndərmək",
+     "Müsahibə"
+    ],
+    "benefits": [
+     "Təlimlər",
+     "Sertifikat",
+     "Fərqlənənlərə tövsiyə məktubu"
+    ],
+    "note": "Şərtlər son elandandır, növbəti qəbulda dəyişə bilər.",
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "education",
+     "culture_arts"
+    ],
+    "url": "https://edumap.az/merkezi-elmi-kitabxana-gencleri-mek-konulluleri-proqramina-devet-edir",
+    "info_url": null
+   },
+   {
+    "id": "kardiologiya-konulluleri",
+    "name": "Kardiologiya İnstitutu könüllüləri",
+    "aka": [
+     "kardiologiya"
+    ],
+    "organizer": "Elmi-Tədqiqat Kardiologiya İnstitutu",
+    "status": "closed",
+    "deadline": null,
+    "season": "2026-da qəbul fevral və iyulda olub (son gün 15 iyul).",
+    "title": "Kardiologiya İnstitutunda könüllü ol",
+    "tagline": "Tibb, maliyyə, PR, hüquq və kadr işi",
+    "about": "Könüllülər institutda beş istiqamətdən birində işləyir: tibb, maliyyə, ictimaiyyətlə əlaqələr, hüquq və ya insan resursları.",
+    "requirements": [
+     "2 ay vaxt ayırmaq",
+     "Həftədə 5 gün, gündə 3 saat"
+    ],
+    "documents": [
+     "CV"
+    ],
+    "steps": [
+     "CV-ni hr@etki.az ünvanına göndərmək",
+     "Uyğun namizədlərlə əlaqə"
+    ],
+    "benefits": [],
+    "note": "Yaş həddi elanda yazılmayıb. Şərtlər son elandandır.",
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "health"
+    ],
+    "url": "https://careerbridge.az/elmi-t%C9%99dqiqat-kardiologiya-institutu-konulluluk-proqramina-q%C9%99bul-elan-edib/",
+    "info_url": null
+   },
+   {
+    "id": "abseron-xizi-konulluleri",
+    "name": "Abşeron-Xızı könüllülük proqramı",
+    "aka": [],
+    "organizer": "Abşeron-Xızı Regional Gənclər və İdman İdarəsi",
+    "status": "closed",
+    "deadline": null,
+    "season": "2026-da qəbul aprel və sentyabr–oktyabrda olub.",
+    "title": "Abşeron-Xızı Gənclər və İdman İdarəsində könüllü ol",
+    "tagline": "Abşeronda gənclər üçün 3 aylıq proqram",
+    "about": "Gənclər 3 ay regional gənclər və idman idarəsində könüllü olur, komandada işləyir və ictimai fəaliyyət təcrübəsi qazanır.",
+    "requirements": [
+     "14–29 yaş",
+     "3 ay vaxt ayırmaq"
+    ],
+    "documents": [],
+    "steps": [
+     "Onlayn forma"
+    ],
+    "benefits": [
+     "İctimai fəaliyyət təcrübəsi",
+     "Yeni bilik və bacarıqlar"
+    ],
+    "note": "Şərtlər son elandandır, növbəti qəbulda dəyişə bilər.",
+    "city": "Abşeron",
+    "regions": "Abşeron və Xızı",
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "sports",
+     "education"
+    ],
+    "url": "https://edumap.az/abseron-xizi-regional-gencler-ve-i-dman-i-daresi-3-ayliq-konulluluk-proqramina-start-verir",
+    "info_url": null
+   },
+   {
+    "id": "sumqayit-gencler-evi",
+    "name": "Sumqayıt Gənclər Evi",
+    "aka": [],
+    "organizer": "Sumqayıt Gənclər Evi",
+    "status": "closed",
+    "deadline": null,
+    "season": "Son bildiyimiz qəbul 2025-ci ilin dekabrında olub.",
+    "title": "Sumqayıt Gənclər Evinin Könüllülük Akademiyası",
+    "tagline": "Sumqayıtda gənclər üçün 3 aylıq proqram",
+    "about": "Könüllülər şəxsi inkişaf təlimlərinə qatılır, komandada işləməyi öyrənir, yerli və beynəlxalq layihələrə qoşulur.",
+    "requirements": [
+     "14–25 yaş",
+     "3 ay vaxt ayırmaq"
+    ],
+    "documents": [],
+    "steps": [
+     "Onlayn forma"
+    ],
+    "benefits": [
+     "Şəxsi inkişaf dəstəyi",
+     "Bitirənlərə sertifikat"
+    ],
+    "note": "Şərtlər son elandandır, növbəti qəbulda dəyişə bilər.",
+    "city": "Sumqayıt",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "education",
+     "culture_arts"
+    ],
+    "url": "https://careerbridge.az/sumqayit-g%C9%99ncl%C9%99r-evi-konulluluk-akademiyasi/",
+    "info_url": null
+   },
+   {
+    "id": "iz-qoy-konulluleri",
+    "name": "İz Qoy",
+    "aka": [],
+    "organizer": "Bakı Gənclər Mərkəzi",
+    "status": "closed",
+    "deadline": null,
+    "season": "Son qəbul: 18–30 sentyabr 2026.",
+    "title": "İz Qoy: Bakı Gənclər Mərkəzinin könüllülük proqramı",
+    "tagline": "Layihələr, düşərgələr və ekskursiyalar",
+    "about": "Könüllülər sosial layihələrdə, yerli və beynəlxalq tədbirlərdə iştirak edir. Proqrama təlimlər, düşərgələr və ekskursiyalar da daxildir.",
+    "requirements": [
+     "14–29 yaş",
+     "3 ay vaxt ayırmaq"
+    ],
+    "documents": [],
+    "steps": [
+     "Onlayn forma"
+    ],
+    "benefits": [
+     "Təlim və seminarlar",
+     "Düşərgə və ekskursiyalar",
+     "Psixoloqla fərdi görüşlər",
+     "Sertifikat"
+    ],
+    "note": "Şərtlər son elandandır, növbəti qəbulda dəyişə bilər.",
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "education",
+     "culture_arts"
+    ],
+    "url": "https://edumap.az/i-z-qoy-konulluluk-proqramina-qeydiyyat-basladi",
+    "info_url": null
+   },
+   {
+    "id": "formula-1-konulluleri",
+    "name": "Formula 1 könüllüləri",
+    "aka": [
+     "F1",
+     "Formula"
+    ],
+    "organizer": "Bakı Şəhər Halqası",
+    "status": "closed",
+    "deadline": null,
+    "season": "2026-cı il yarışına qəbul 4 mayda açılmışdı. Növbəti yarış: 24–26 sentyabr 2027.",
+    "title": "Formula 1 Azərbaycan Qran-prisində könüllü ol",
+    "tagline": "Formula 1 yarışında 2000-ə yaxın könüllü",
+    "about": "Könüllülər yarışdan əvvəl və yarış günlərində işləyir: azarkeşləri qarşılayır, yol göstərir, media və təşkilat işlərinə kömək edir.",
+    "requirements": [
+     "Ən azı 16 yaş",
+     "Gərgin və sürətli mühitdə işləyə bilmək",
+     "Məsuliyyətli və ünsiyyətcil olmaq",
+     "Üstünlük: xarici dil"
+    ],
+    "documents": [],
+    "steps": [
+     "BCC mobil tətbiqində qeydiyyat",
+     "Müraciətlərin seçilməsi",
+     "Fərdi müsahibə",
+     "Təlim"
+    ],
+    "benefits": [
+     "Beynəlxalq tədbirdə iş təcrübəsi",
+     "Bakı Şəhər Halqası Akademiyasında təlim"
+    ],
+    "note": null,
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "sports"
+    ],
+    "url": "https://www.bakucitycircuit.com/az/volunteers",
+    "info_url": null
+   },
+   {
+    "id": "formula-1-marsallari",
+    "name": "Formula 1 marşalları",
+    "aka": [
+     "marşal"
+    ],
+    "organizer": "Bakı Şəhər Halqası və Azərbaycan Avtomobil Federasiyası",
+    "status": "closed",
+    "deadline": null,
+    "season": "2026-cı il yarışına qəbul 12 martda açılmışdı. Növbəti yarış: 24–26 sentyabr 2027.",
+    "title": "Formula 1 yarışında marşal ol",
+    "tagline": "Trekdə təhlükəsizlik",
+    "about": "Marşallar yarış zamanı trekdə çalışır və yarışın təhlükəsiz keçməsinə kömək edir.",
+    "requirements": [
+     "Ən azı 21 yaş",
+     "Yarışa maraq",
+     "Əvvəlcədən xüsusi bacarıq tələb olunmur"
+    ],
+    "documents": [],
+    "steps": [
+     "Marşal portalında qeydiyyat",
+     "Təlim"
+    ],
+    "benefits": [
+     "FIA-nın tanıdığı beynəlxalq marşal lisenziyası",
+     "Başqa ölkələrdəki yarışlarda marşal olmaq imkanı"
+    ],
+    "note": null,
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "sports"
+    ],
+    "url": "https://www.bakucitycircuit.com/az/marshals",
+    "info_url": null
+   },
+   {
+    "id": "qlobal-baki-forumu-konulluleri",
+    "name": "Qlobal Bakı Forumu",
+    "aka": [],
+    "organizer": "Nizami Gəncəvi Beynəlxalq Mərkəzi",
+    "status": "closed",
+    "deadline": null,
+    "season": "XIV foruma (11–13 mart 2027) qəbul 14 dekabr 2026-da bitib.",
+    "title": "Qlobal Bakı Forumunda könüllü ol",
+    "tagline": "Dövlət başçıları və alimlərin gəldiyi beynəlxalq forum",
+    "about": "Könüllülər hər yaz Bakıda keçirilən beynəlxalq forumun təşkilinə kömək edir.",
+    "requirements": [
+     "Ən azı 18 yaş",
+     "İngilis dilində yaxşı danışmaq və yazmaq",
+     "Üstünlük: könüllülük təcrübəsi və MS Office bilikləri"
+    ],
+    "documents": [],
+    "steps": [
+     "Onlayn forma"
+    ],
+    "benefits": [],
+    "note": "Şərtlər son elandandır, növbəti qəbulda dəyişə bilər.",
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "peace",
+     "education"
+    ],
+    "url": "https://www.nizamiganjavi-ic.org/en/post/117",
+    "info_url": null
+   },
+   {
+    "id": "baki-marafonu-konulluleri",
+    "name": "Bakı Marafonu",
+    "aka": [
+     "marafon"
+    ],
+    "organizer": "“Regional İnkişaf” İctimai Birliyi",
+    "status": "closed",
+    "deadline": null,
+    "season": "Qəbul qışın sonunda olur (2026: 19–28 fevral).",
+    "title": "Bakı Marafonunda könüllü ol",
+    "tagline": "Böyük qaçış yarışının təşkili",
+    "about": "Könüllülər Bakıda hər il mayda keçirilən marafonun təşkilində iştirak edir. Seçilənlər yarışdan əvvəl təlim və görüşlərə qatılır.",
+    "requirements": [
+     "16–29 yaş"
+    ],
+    "documents": [],
+    "steps": [
+     "Onlayn forma",
+     "Müsahibə",
+     "Təlim"
+    ],
+    "benefits": [
+     "Təlim",
+     "Böyük idman tədbirində təcrübə"
+    ],
+    "note": "Şərtlər son elandandır, növbəti qəbulda dəyişə bilər.",
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "sports",
+     "health"
+    ],
+    "url": "https://www.marathon.az",
+    "info_url": "https://edumap.az/baki-marafonu-2026-konulluluk-proqrami"
+   },
+   {
+    "id": "gimnastika-konulluleri",
+    "name": "Gimnastika könüllüləri",
+    "aka": [],
+    "organizer": "Azərbaycan Gimnastika Federasiyası",
+    "status": "closed",
+    "deadline": null,
+    "season": "Qəbul adətən dekabrın sonu – yanvarda açılır (son tapdığımız elan: 8–20 yanvar 2025).",
+    "title": "Gimnastika yarışlarında könüllü ol",
+    "tagline": "Bakıdakı gimnastika yarışlarının təşkili",
+    "about": "Könüllülər Bakıda keçirilən yerli və beynəlxalq gimnastika yarışlarında təşkilat, akkreditasiya, mətbuat, tərcümə, tamaşaçılarla iş və nəqliyyat sahələrində çalışır.",
+    "requirements": [
+     "Onlayn müraciət formasını doldurmaq",
+     "Yarışdan əvvəl təlimdə iştirak etmək"
+    ],
+    "documents": [],
+    "steps": [
+     "Onlayn forma",
+     "Təlim"
+    ],
+    "benefits": [
+     "Yarışların təşkili üzrə təlim",
+     "Təcrübə və yeni dostluqlar"
+    ],
+    "note": "Yaş, dil və təhsil tələbləri elanlarda yazılmayıb.",
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "sports"
+    ],
+    "url": "https://agf.az/az/news/-birlikde-gucluyuk---adli-konu294777/",
+    "info_url": null
+   },
+   {
+    "id": "affa-konulluleri",
+    "name": "AFFA Könüllüləri",
+    "aka": [
+     "futbol"
+    ],
+    "organizer": "AFFA",
+    "status": "closed",
+    "deadline": null,
+    "season": "Media könüllülərinə son qəbul 3 dekabr 2026-da elan olunub, forma artıq bağlıdır.",
+    "title": "AFFA Könüllülərinə qoşul",
+    "tagline": "Futbol oyunları, media və tədbirlər",
+    "about": "Könüllülər futbol oyunlarında və AFFA-nın tədbirlərində qonaqları qarşılayır, akkreditasiya, bilet, nəqliyyat və marketinq işlərinə kömək edir. Media könüllüləri foto, video və canlı yayımda çalışır.",
+    "requirements": [
+     "Öyrənməyə həvəs və yaradıcı yanaşma",
+     "Media könüllüsü üçün təcrübə tələb olunmur"
+    ],
+    "documents": [],
+    "steps": [
+     "Onlayn forma"
+    ],
+    "benefits": [
+     "Peşəkar təlimlər",
+     "Real layihələrdə iş"
+    ],
+    "note": "Yaş həddi elanda yazılmayıb.",
+    "city": "",
+    "regions": "Bakı, Sumqayıt, Mingəçevir, Quba, Lənkəran, Şəmkir, Qəbələ və başqa zonalar",
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "sports",
+     "digital"
+    ],
+    "url": "https://www.affa.az/index.php/community/volunteers/1913",
+    "info_url": null
+   },
+   {
+    "id": "yarat-konulluleri",
+    "name": "YARAT Könüllüləri",
+    "aka": [],
+    "organizer": "YARAT",
+    "status": "closed",
+    "deadline": null,
+    "season": "Son qəbul: 24 sentyabr – 1 oktyabr 2026.",
+    "title": "YARAT Könüllülük proqramına qoşul",
+    "tagline": "Müasir incəsənət, sərgilər və tədbirlər",
+    "about": "Könüllülər müasir incəsənət təşkilatı YARAT-ın gündəlik işinə qoşulur, tədbirlərdə komandaya kömək edir. Sərgi, kino, teatr, musiqi və dizayn işini içəridən görürlər.",
+    "requirements": [
+     "Ən azı 16 yaş",
+     "3 ay vaxt ayırmaq (qrafik çevikdir)"
+    ],
+    "documents": [],
+    "steps": [
+     "Onlayn forma"
+    ],
+    "benefits": [
+     "3 ayı başa vurana sertifikat"
+    ],
+    "note": "Şərtlər son elandandır, növbəti qəbulda dəyişə bilər.",
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "culture_arts"
+    ],
+    "url": "https://yarat.az",
+    "info_url": "https://edumap.az/yarat-konulluluk-proqramina-muracietler-aciqdir"
+   },
+   {
+    "id": "baki-zooparki-konulluleri",
+    "name": "Bakı Zooloji Parkı könüllüləri",
+    "aka": [
+     "zoopark",
+     "heyvanat parkı"
+    ],
+    "organizer": "Bakı Zooloji Parkı və Azərbaycan Könüllü Təşkilatları İttifaqı",
+    "status": "closed",
+    "deadline": null,
+    "season": "2026-da qəbul təxminən ayda bir dəfə açılıb (son gün 28 noyabr).",
+    "title": "Bakı Zooloji Parkında könüllü ol",
+    "tagline": "Zooparka gələnləri qarşılamaq və məlumat vermək",
+    "about": "Könüllülər zooparka gələnləri qarşılayır, yol göstərir və heyvanlarla necə davranmaq lazım olduğunu başa salır.",
+    "requirements": [
+     "16–26 yaş",
+     "1 ay vaxt ayırmaq"
+    ],
+    "documents": [],
+    "steps": [
+     "Onlayn forma"
+    ],
+    "benefits": [
+     "Bitirənlərə sertifikat"
+    ],
+    "note": "Şərtlər son elandandır, növbəti qəbulda dəyişə bilər.",
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "environment",
+     "education"
+    ],
+    "url": "https://bakuzoo.az",
+    "info_url": "https://edumap.az/baki-zooloji-parkinin-konulluluk-proqramina-qeydiyyati-davam-edir-14"
+   },
+   {
+    "id": "ecohub-konulluleri",
+    "name": "EcoHub",
+    "aka": [],
+    "organizer": "EcoHub",
+    "status": "closed",
+    "deadline": null,
+    "season": "2026-da qəbul iyun və oktyabrda olub (son gün 10 oktyabr).",
+    "title": "EcoHub könüllüsü ol",
+    "tagline": "Ekoloji layihələr və tədbirlər",
+    "about": "Könüllülər EcoHub-un Bakıdakı ofisində işləyir, ekoloji layihə və tədbirlərdə iştirak edir.",
+    "requirements": [
+     "17–25 yaş",
+     "2 ay vaxt ayırmaq"
+    ],
+    "documents": [],
+    "steps": [
+     "Onlayn forma"
+    ],
+    "benefits": [
+     "Karyera və şəxsi inkişaf üçün təcrübə"
+    ],
+    "note": "Şərtlər son elandandır, növbəti qəbulda dəyişə bilər.",
+    "city": "Bakı",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "environment"
+    ],
+    "url": "https://edumap.az/ecohub-konullu-qeydiyyati-yeniden-aciqdir",
+    "info_url": null
+   },
+   {
+    "id": "aukaa-konulluleri",
+    "name": "AUKAA könüllüləri",
+    "aka": [],
+    "organizer": "AUKAA (Azərbaycan – Britaniya Məzunları İctimai Birliyi)",
+    "status": "closed",
+    "deadline": null,
+    "season": "Son qəbul: 7–18 dekabr 2026.",
+    "title": "AUKAA könüllüsü ol",
+    "tagline": "Britaniya məzunları şəbəkəsi, sosial media və tədbirlər",
+    "about": "Könüllülər üç işdən birinə kömək edir: sosial media üçün material hazırlamaq, tədbir təşkil etmək, yeni üzvləri qarşılamaq.",
+    "requirements": [
+     "Universitet tələbəsi və ya məzunu olmaq",
+     "İngilis dilində sərbəst danışmaq və yazmaq",
+     "Həftədə bir neçə saat vaxt ayırmaq",
+     "Ünsiyyət bacarığı və məsuliyyət"
+    ],
+    "documents": [],
+    "steps": [
+     "Onlayn forma"
+    ],
+    "benefits": [
+     "Könüllü sertifikatı",
+     "Məzunlar şəbəkəsi ilə tanışlıq"
+    ],
+    "note": "Şərtlər son elandandır, növbəti qəbulda dəyişə bilər.",
+    "city": "",
+    "regions": null,
+    "online": false,
+    "start_date": null,
+    "end_date": null,
+    "costs": "unknown",
+    "interests": [
+     "education",
+     "digital"
+    ],
+    "url": "https://edumap.az/we-are-looking-for-volunteers",
+    "info_url": null
+   }
+  ]
+ },
  "answers": [
   {
    "id": "start",

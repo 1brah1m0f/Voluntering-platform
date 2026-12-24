@@ -386,13 +386,14 @@ class _QuickFilters extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(margin, 10, margin - 8, 2),
       child: Row(
         children: [
-          if (f.country != null) chosen(f.country!, f.copyWith(country: () => null)),
+          if (f.country != null && f.country != Opportunity.home) chosen(f.country!, f.copyWith(country: () => null)),
           if (f.topic != null) chosen(topics[f.topic] ?? f.topic!, f.copyWith(topic: () => null)),
           if (f.program != null) chosen(f.program!, f.copyWith(program: () => null)),
           if (f.closed) chosen('Bağlananlar da', f.copyWith(closed: false)),
           if (personal) chip('Mənə uyğun', f.mine, f.copyWith(mine: !f.mine)),
           chip('Bu həftə bağlanır', f.soon, f.copyWith(soon: !f.soon)),
           chip('Xərclər qarşılanır', f.funded, f.copyWith(funded: !f.funded)),
+          chip('Azərbaycanda', f.country == Opportunity.home, f.copyWith(country: () => f.country == Opportunity.home ? null : Opportunity.home)),
           chip('Onlayn', f.online, f.copyWith(online: !f.online)),
           for (final MapEntry(key: id, value: name) in kinds.entries)
             // "Onlayn" as a kind would be a second chip with the same name.
@@ -451,8 +452,8 @@ class _DayHeader extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(margin, 6, margin, 8),
         child: Semantics(
           header: true,
-          child: day == null
-              ? Text('Bağlananlar', style: context.text.titleMedium)
+          child: day == null || day.year >= 2090
+              ? Text(day == null ? 'Bağlananlar' : 'Daimi qəbul: istənilən vaxt müraciət et', style: context.text.titleMedium)
               : Row(
                   children: [
                     Expanded(

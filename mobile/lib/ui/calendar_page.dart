@@ -37,7 +37,7 @@ class _CalendarPageState extends State<CalendarPage> {
     for (final o in all) {
       if (_monthOf(o.deadline) == _month) byDay.putIfAbsent(o.deadline.day, () => []).add(o);
     }
-    final next = sortByDeadline(all.where(store.isOpen), now).firstOrNull;
+    final next = sortByDeadline(all.where((o) => store.isOpen(o) && !o.alwaysOpen), now).firstOrNull;
     final shown = sortByDeadline(_day == null ? byDay.values.expand((l) => l) : byDay[_day!.day] ?? const [], now)
       ..sort((a, b) => a.deadline.compareTo(b.deadline));
     final days = DateTime(_month.year, _month.month + 1, 0).day;

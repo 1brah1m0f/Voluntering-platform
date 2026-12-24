@@ -11,6 +11,7 @@ import 'ai_pages.dart';
 import 'auth_page.dart';
 import 'common.dart';
 import 'learn_pages.dart';
+import 'local_pages.dart';
 import 'opportunity_card.dart';
 
 /// Questions about the openings. Most have a template, answered at once from the list on the phone.
@@ -343,6 +344,11 @@ class _Bubble extends StatelessWidget {
           ),
           if (openings.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: OpeningGroup(openings)),
           if (Content.all.guide(line.guide) case final guide?) Padding(padding: const EdgeInsets.only(top: 8), child: GuideCard(guide)),
+          if (Content.all.localPrograms.where((p) => p.id == line.local).firstOrNull case final p?)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: LinkPanel([LinkRow(icon: Icons.volunteer_activism_rounded, title: p.name, onTap: () => openPage<void>(context, LocalProgramPage(p)))]),
+            ),
           if (line.source.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 6, left: 4),

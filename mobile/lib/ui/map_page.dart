@@ -283,7 +283,7 @@ class _CountryCard extends StatelessWidget {
                     Text(first.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodySmall),
                     const SizedBox(height: 4),
                     Text(
-                      items.length == 1 ? daysLeft(days) : 'İlk son tarix: ${daysLeft(days).toLowerCase()}',
+                      items.length == 1 || first.alwaysOpen ? daysLeft(days) : 'İlk son tarix: ${daysLeft(days).toLowerCase()}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: context.text.labelMedium!.copyWith(color: context.look.deadline(days)),

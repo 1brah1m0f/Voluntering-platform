@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/config.dart';
 import '../data/content.dart';
 import '../data/dates.dart';
+import '../data/details.dart';
 import '../data/model.dart';
 import '../data/person.dart';
 import '../data/section.dart';
@@ -13,6 +14,7 @@ import 'chat_page.dart';
 import 'common.dart';
 import 'documents_page.dart';
 import 'learn_pages.dart';
+import 'listing_text.dart';
 import 'opportunity_card.dart';
 import 'profile_page.dart';
 import 'questions.dart';
@@ -118,7 +120,7 @@ class _DetailPageState extends State<DetailPage> {
           _AgeHint(o),
           if (saved?.status == 'accepted') ...[const SizedBox(height: 12), _Peers(o.id, sharing: saved!.shareContact)],
           if (o.sendingOrg.isNotEmpty) ...[const SizedBox(height: 12), _SendingOrg(o)],
-          if (o.description.isNotEmpty) ...[const Heading('Haqqında'), _Description(o.description)],
+          if (o.description.isNotEmpty) ListingText(Details.of(o.description)),
           const Heading('Müraciətə hazırlaş'),
           LinkPanel([
             LinkRow(
@@ -145,11 +147,11 @@ class _DetailPageState extends State<DetailPage> {
               subtitle: 'AI məktubunu və ya CV-ni elana görə qiymətləndirir',
               onTap: () => openPage<void>(context, ReviewPage(o)),
             ),
-            if (days >= 0)
+            if (days >= 0 && !o.alwaysOpen)
               LinkRow(icon: Icons.edit_calendar_rounded, title: 'Son tarixi təqvimə əlavə et', outside: true, onTap: () => openLink(context, _calendarLink(o))),
           ]),
           const Heading('Faydalı oxu'),
-          GuideLinks(kind: o.kind),
+          GuideLinks(kind: o.kind, atHome: o.atHome),
           Questions(scope: 'opportunity:${o.id}'),
           if (similar.isNotEmpty) ...[
             const Heading('Oxşar fürsətlər'),
@@ -223,7 +225,9 @@ class _AgeHint extends StatelessWidget {
               onPressed: () => openPage<void>(context, const ProfilePage()),
             )
           : Notice(
-              'Bu növ proqramlar adətən ${range.$2 == null ? '${range.$1}+' : '${range.$1}–${range.$2}'} yaş üçündür. Şərtləri rəsmi səhifədə yoxla.',
+              o.statedAges == null
+                  ? 'Bu növ proqramlar adətən ${ageText(range)} üçündür. Şərtləri rəsmi səhifədə yoxla.'
+                  : 'Yaş həddi: ${ageText(range)}. Sənin yaşın bu şərtə uyğun gəlmir.',
               icon: Icons.warning_amber_rounded,
               color: context.look.soon,
             ),
@@ -327,18 +331,20 @@ class _KeyFacts extends StatelessWidget {
     return Column(
       children: [
         fact(
-          tile(
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text('${o.deadline.day}', style: context.text.titleLarge!.copyWith(height: 1.05, color: ink)),
-                Text(monthName(o.deadline).substring(0, 3), style: context.text.labelSmall!.copyWith(height: 1.2, color: ink)),
-              ],
-            ),
-            color: near ? sun : null,
-          ),
+          o.alwaysOpen
+              ? tile(Icon(Icons.event_available_rounded, color: context.look.good), color: context.look.good.withValues(alpha: 0.12))
+              : tile(
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text('${o.deadline.day}', style: context.text.titleLarge!.copyWith(height: 1.05, color: ink)),
+                      Text(monthName(o.deadline).substring(0, 3), style: context.text.labelSmall!.copyWith(height: 1.2, color: ink)),
+                    ],
+                  ),
+                  color: near ? sun : null,
+                ),
           daysLeft(days),
-          'Son tarix ${formatDate(o.deadline)}, ${weekday(o.deadline)}',
+          o.alwaysOpen ? 'Son tarix yoxdur, istənilən vaxt müraciət edə bilərsən' : 'Son tarix ${formatDate(o.deadline)}, ${weekday(o.deadline)}',
         ),
         if (trip.isNotEmpty)
           fact(tile(Icon(Icons.date_range_outlined, color: context.look.muted)), trip, length > 1 ? 'Proqram $length gün çəkir' : 'Proqramın tarixi'),
@@ -357,32 +363,6 @@ class _KeyFacts extends StatelessWidget {
   }
 }
 
-/// The first lines, and the rest when asked for.
-class _Description extends StatefulWidget {
-  const _Description(this.text);
-  final String text;
-
-  @override
-  State<_Description> createState() => _DescriptionState();
-}
-
-class _DescriptionState extends State<_Description> {
-  static const _short = 420;
-  bool _all = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final long = widget.text.length > _short * 1.3;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SelectableText(!long || _all ? widget.text : '${widget.text.substring(0, widget.text.lastIndexOf(' ', _short))}…', style: context.text.bodyLarge),
-        if (long && !_all) TextButton(style: flatButton, onPressed: () => setState(() => _all = true), child: const Text('Davamını oxu')),
-      ],
-    );
-  }
-}
-
 class _Facts extends StatelessWidget {
   const _Facts(this.o);
   final Opportunity o;
@@ -391,8 +371,8 @@ class _Facts extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = [
       (kindLook(context, o.kind).$2, 'Növ', kinds[o.kind]!),
-      (Icons.payments_rounded, 'Xərclər', costNames[o.costs]!),
-      if (o.ages case (final min, final max)) (Icons.cake_rounded, 'Yaş', max == null ? 'Adətən $min+' : 'Adətən $min–$max'),
+      if (!(o.atHome && o.costs == 'unknown')) (Icons.payments_rounded, 'Xərclər', costNames[o.costs]!),
+      if (o.ages case final ages?) (Icons.cake_rounded, 'Yaş', '${o.statedAges == null ? 'Adətən ' : ''}${ageText(ages)}'),
       (Icons.sell_rounded, 'Mövzular', o.interests.map((id) => topics[id] ?? id).join(', ')),
       (Icons.apartment_rounded, 'Təşkilatçı', o.organizer),
       // Next to a logo the name still helps, for example when searching for it.

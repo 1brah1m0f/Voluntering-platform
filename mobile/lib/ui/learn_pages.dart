@@ -5,6 +5,7 @@ import '../data/filters.dart';
 import '../data/store.dart';
 import '../theme.dart';
 import 'common.dart';
+import 'local_pages.dart';
 import 'opportunity_card.dart';
 import 'questions.dart';
 import 'shell.dart';
@@ -87,13 +88,16 @@ class GuideStrip extends StatelessWidget {
 
 /// Guides one under another; without [kind], all of them.
 class GuideLinks extends StatelessWidget {
-  const GuideLinks({super.key, this.kind, this.except});
+  const GuideLinks({super.key, this.kind, this.except, this.atHome = false});
   final String? kind;
   final String? except;
 
+  /// Nobody needs a visa or a sending organisation at home.
+  final bool atHome;
+
   @override
   Widget build(BuildContext context) {
-    var guides = Content.all.guides.where((g) => g.slug != except).toList();
+    var guides = Content.all.guides.where((g) => g.slug != except && !(atHome && const {'visa-documents', 'sending-organisation'}.contains(g.slug))).toList();
     if (kind != null) {
       // The guide for this kind first, then the general ones.
       guides = (guides.where((g) => g.kinds.contains(kind)).toList()..sort((a, b) => a.kinds.length - b.kinds.length)).take(2).toList();
@@ -151,6 +155,15 @@ class LearnPage extends StatelessWidget {
           const Heading('Addım-addım bələdçilər', top: 4),
           const GuideLinks(),
           const Heading('Proqramlar'),
+          LinkPanel([
+            LinkRow(
+              icon: Icons.volunteer_activism_rounded,
+              title: 'Azərbaycanda könüllülük',
+              subtitle: '${Content.all.localPrograms.length} yerli proqram, şərtləri ilə',
+              onTap: () => openPage<void>(context, const LocalProgramsPage()),
+            ),
+          ]),
+          const SizedBox(height: 12),
           for (final p in Content.all.programs)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),

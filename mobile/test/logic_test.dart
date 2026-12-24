@@ -9,6 +9,7 @@ import 'package:openly/data/backend.dart';
 import 'package:openly/data/chat.dart';
 import 'package:openly/data/content.dart';
 import 'package:openly/data/dates.dart';
+import 'package:openly/data/details.dart';
 import 'package:openly/data/documents.dart';
 import 'package:openly/data/filters.dart';
 import 'package:openly/data/local.dart';
@@ -330,6 +331,91 @@ void main() {
     final open = all.where((o) => o.id != 'old');
     expect([for (final t in Content.all.volunteers.take(3)) openingsFor(t, open, today).first.id], ['b', 'd', 'a']);
     expect(openingsFor(Content.all.volunteers.last, open, today).first.id, 'c');
+  });
+
+  group('a programme without a deadline', () {
+    setUpAll(() => Content.load(File('assets/content.json').readAsStringSync()));
+    final o = Opportunity.fromJson(alwaysOpenRow)!;
+    test('its text has the requirements as a list', () {
+      final d = Details.of(o.description);
+      expect(d.intro, 'Könüllülər parklarda ağac əkir.');
+      expect(d.requirements, ['14–35 yaş', 'Azərbaycan vətəndaşı']);
+      expect([for (final p in d.parts) (p.title, p.items.length, p.numbered)], [('Minimum şərtlər', 2, false), ('Sənədlər', 1, false), ('Seçim mərhələləri', 2, true)]);
+      expect(d.note, startsWith('Məlumat 24 dekabr'));
+      // Other openings have no lists; a colon alone makes none.
+      final plain = Details.of('Təlim üç gün çəkir. Mövzular:\nliderlik və ünsiyyət\n\nYol xərci qaytarılır.');
+      expect((plain.parts, plain.note), (isEmpty, ''));
+      expect(plain.intro, contains('Yol xərci'));
+    });
+    test('ages come from the requirements', () {
+      expect((o.ages, o.statedAges), ((14, 35), (14, 35)));
+      expect(agesIn(['Ünsiyyət bacarığı', 'Ən azı 16 yaş']), (16, null));
+      expect(agesIn(['Həftədə ən azı 3 gün', '18-29 yaş']), (18, 29));
+      expect(agesIn(['Ali təhsil']), isNull);
+      expect(agesIn(['Ən çoxu 35 yaş']), (0, 35));
+      expect([for (final r in [(14, 35), (16, null), (0, 35)]) ageText(r)], ['14–35 yaş', '16+ yaş', '35 yaşadək']);
+      final year = DateTime.now().year;
+      expect(ageFit(o, year - 20), AgeFit.ok);
+      expect(ageFit(o, year - 12), AgeFit.young);
+      expect(ageFit(o, year - 50), AgeFit.old);
+    });
+    test('says so instead of a far date', () {
+      expect(o.alwaysOpen, isTrue);
+      expect(daysLeft(daysUntil(o.deadline, today)), 'Daimi qəbul');
+      expect(planReminders([o], today), isEmpty);
+      expect(Story.about(o, today).first.name, 'Bu proqram var');
+    });
+    test('the chat knows it', () {
+      Reply ask(String q, {Opportunity? about, int turn = 0, List<Opportunity>? open}) =>
+          answerFromList(Asked(q, open: open ?? [...all.where((o) => o.id != 'old'), o], now: today, about: about, turn: turn));
+      expect(ask('Son tarix nə vaxtdır?', about: o).line.text, 'Son tarix yoxdur, istənilən vaxt müraciət edə bilərsən.');
+      expect(ask('Şərtləri nədir?', about: o).line.text, 'Minimum şərtlər: 14–35 yaş; Azərbaycan vətəndaşı.');
+      expect(ask('Yaş həddi var?', about: o).line.text, contains('14–35'));
+      expect(ask('Azərbaycanda nə var?').line.ids, ['d', 'local']);
+      expect(ask('Dekabrda nə var?').line.ids, isNot(contains('local')));
+      for (var turn = 0; turn < 3; turn++) {
+        expect(ask('Salam', turn: turn, open: [o]).line.text, isNot(contains('2099')));
+        expect(ask('Azərbaycanda nə var?', turn: turn, open: [o]).line.text, isNot(contains('31 dekabr')));
+        expect(ask('Mənə nə uyğundur?', turn: turn, open: [o]).line.text, contains('Qəbul daimidir.'));
+      }
+    });
+  });
+
+  group('local programmes', () {
+    setUpAll(() => Content.load(File('assets/content.json').readAsStringSync()));
+    Reply ask(String q, {List<Opportunity> open = const []}) => answerFromList(Asked(q, open: open, now: today));
+    test('say what they ask for', () {
+      for (final p in Content.all.localPrograms) {
+        expect(p.details.requirements, isNotEmpty, reason: p.id);
+        expect(p.status == 'closed', p.season.isNotEmpty, reason: p.id);
+      }
+    });
+    test('are found by name, and by what people call them', () {
+      for (final p in Content.all.localPrograms) {
+        for (final q in [p.name, '${p.name} şərtləri nədir?']) {
+          expect(localIn(q)?.id, p.id, reason: q);
+        }
+      }
+      for (final (q, id) in [
+        ('DOST könüllüsü olmaq istəyirəm', 'genc-dost'),
+        ('F1-də könüllü olmaq olar?', 'formula-1-konulluleri'),
+        ('gömrükdə könüllü', 'konullu-gomrukcu'),
+        ('Qızıl Ayparaya necə qoşulum?', 'qizil-aypara-konulluleri'),
+        ('IDEA necədir?', 'idea-konulluleri'),
+      ]) {
+        expect(localIn(q)?.id, id, reason: q);
+      }
+      for (final q in ['Dostumla birlikdə könüllü ola bilərəm?', 'Yaxşı idea var?', 'Naxçıvanda nə var?', 'İdman üzrə könüllülük', 'Azərbaycanda nə var?']) {
+        expect(localIn(q), isNull, reason: q);
+      }
+    });
+    test('the chat tells what a closed one asks for', () {
+      final line = ask('Metroda könüllü olmaq olar?').line;
+      expect(line.local, 'metro-konulluleri');
+      expect(line.text, allOf(contains('Qəbul hazırda bağlıdır.'), contains('17–29 yaş')));
+      expect(ChatLine.fromJson(jsonDecode(jsonEncode(line.toJson())))!.local, line.local);
+      expect(ask('Turizm könüllüləri').line.text, contains('əvvəlcə dəqiqləşdir'));
+    });
   });
 
   test('stories say only what is true of the opening', () {

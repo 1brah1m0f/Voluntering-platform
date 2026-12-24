@@ -14,7 +14,7 @@ class Reminder {
 
 /// 7, 3 and 1 day before each deadline, at 10 in the morning.
 List<Reminder> planReminders(Iterable<Opportunity> list, DateTime now) => [
-  for (final o in list)
+  for (final o in list.where((o) => !o.alwaysOpen))
     for (final days in const [7, 3, 1])
       if (DateTime(o.deadline.year, o.deadline.month, o.deadline.day - days, 10) case final at when at.isAfter(now))
         Reminder(o.id, at, days == 1 ? 'Sabah bağlanır' : 'Bağlanmasına $days gün qalıb', o.title),
