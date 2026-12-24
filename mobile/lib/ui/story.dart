@@ -135,6 +135,7 @@ class Story {
 
   /// The same about a local programme: people also get into one that has no opening here.
   static List<Story> aboutProgram(LocalProgram p, DateTime now) {
+    const home = Opportunity.home;
     final country = p.online ? '' : home;
     final facts = [p.online ? 'Onlayn' : '${Content.all.places[home]?.flag ?? ''} ${p.city.isEmpty ? home : '${p.city}, $home'}'.trim()];
     final link = '$siteUrl/programs/${p.id}';
