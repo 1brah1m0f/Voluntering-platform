@@ -1,3 +1,4 @@
+import { localProgramByName, type LocalProgram } from '../../content/local';
 import type { Lang } from '../../i18n';
 import { programLogo } from '../../lib/programs';
 import { around, loadWorld, mainBox, mainland, projection } from '../../lib/world';
@@ -5,7 +6,7 @@ import { inPlace } from '../chat/templates';
 import { countryCode } from '../personal';
 import { KINDS } from '../taxonomy';
 import type { Opportunity } from '../types';
-import { dayMonth, daysUntil, formatRange, isOpenEnded } from '../util';
+import { OPEN_ENDED, dayMonth, daysUntil, formatRange, isOpenEnded } from '../util';
 
 /** Colours of a picture. They don't follow the site's theme: others see them. */
 export const LOOKS = {
@@ -38,6 +39,9 @@ export interface Story {
   link: string;
 }
 
+const until = (deadline: string, lang: Lang) =>
+  isOpenEnded(deadline) ? (lang === 'az' ? 'Daimi qəbul' : 'Always open') : `${lang === 'az' ? 'Son tarix' : 'Apply by'} ${dayMonth(deadline, lang).join(' ')}`;
+
 /** Everything that can be said about an opportunity. */
 export function storiesAbout(o: Opportunity, lang: Lang): Story[] {
   const az = lang === 'az';
@@ -47,15 +51,29 @@ export function storiesAbout(o: Opportunity, lang: Lang): Story[] {
   const base = { country: o.is_online ? '' : o.country, program: o.program, link: `${window.location.origin}/o/${o.id}` };
   const days = o.start_date ? daysUntil(o.start_date) : -1;
   const where = o.is_online || !o.country ? '' : inPlace(o.country, lang);
+  // The title of a local one is a call, "ASAN könüllüsü ol": odd after "Müraciət etdim".
+  const what = localProgramByName(o.program)?.name ?? o.title;
   return [
     ...(daysUntil(o.deadline) >= 0
-      ? [{ ...base, id: 'open', name: az ? 'Bu proqram var' : 'This is open', lead: KINDS[o.kind][lang], headline: o.title, facts, label: isOpenEnded(o.deadline) ? (az ? 'Daimi qəbul' : 'Always open') : `${az ? 'Son tarix' : 'Apply by'} ${dayMonth(o.deadline, lang).join(' ')}` }]
+      ? [{ ...base, id: 'open', name: az ? 'Bu proqram var' : 'This is open', lead: KINDS[o.kind][lang], headline: o.title, facts, label: until(o.deadline, lang) }]
       : []),
-    { ...base, id: 'applied', name: az ? 'Müraciət etdim' : 'I applied', headline: az ? 'Müraciət etdim' : 'I applied', text: o.title, facts: facts.slice(0, 2) },
-    { ...base, id: 'accepted', name: az ? 'Qəbul olundum' : 'I got in', headline: az ? 'Qəbul olundum!' : 'I got in!', text: o.title, facts: facts.slice(0, 2) },
+    { ...base, id: 'applied', name: az ? 'Müraciət etdim' : 'I applied', headline: az ? 'Müraciət etdim' : 'I applied', text: what, facts: facts.slice(0, 2) },
+    { ...base, id: 'accepted', name: az ? 'Qəbul olundum' : 'I got in', headline: az ? 'Qəbul olundum!' : 'I got in!', text: what, facts: facts.slice(0, 2) },
     ...(days > 0 && where
       ? [{ ...base, id: 'going', name: az ? 'Gedirəm' : 'I’m going', big: String(days), headline: az ? `gün sonra ${where}${where.endsWith('a') ? 'yam' : 'yəm'}` : `days and I’ll be ${where}`, text: o.title, facts: [trip] }]
       : []),
+  ];
+}
+
+/** The same about a local programme: people also get into one that has no opening here. */
+export function storiesAboutProgram(p: LocalProgram, open: boolean, lang: Lang): Story[] {
+  const az = lang === 'az';
+  const facts = [p.online ? (az ? 'Onlayn' : 'Online') : [p.city, 'Azərbaycan'].filter(Boolean).join(', ')];
+  const base = { country: p.online ? '' : 'Azərbaycan', program: p.name, facts, link: `${window.location.origin}/programs/${p.id}` };
+  return [
+    ...(open ? [{ ...base, id: 'open', name: az ? 'Bu proqram var' : 'This is open', lead: KINDS.volunteering[lang], headline: p.name, text: p.tagline, label: until(p.deadline ?? OPEN_ENDED, lang) }] : []),
+    { ...base, id: 'applied', name: az ? 'Müraciət etdim' : 'I applied', headline: az ? 'Müraciət etdim' : 'I applied', text: p.name },
+    { ...base, id: 'accepted', name: az ? 'Qəbul olundum' : 'I got in', headline: az ? 'Qəbul olundum!' : 'I got in!', text: p.name },
   ];
 }
 

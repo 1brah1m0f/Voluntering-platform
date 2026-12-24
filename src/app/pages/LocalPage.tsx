@@ -8,6 +8,8 @@ import { OpportunityRow, RowList } from '../OpportunityRow';
 import { ListingText } from '../ListingText';
 import { ageText, agesIn } from '../details';
 import { Heading } from '../panels';
+import { StoryButton } from '../story/StoryButton';
+import { storiesAboutProgram } from '../story/draw';
 import { COSTS, INTERESTS, type InterestId } from '../taxonomy';
 import { useAppText } from '../text';
 import type { Opportunity } from '../types';
@@ -151,7 +153,10 @@ export function LocalProgramPage({ p }: { p: LocalProgram }) {
   const about = p.info_url ?? p.url;
   return (
     <div>
-      <BackLink to="/programs" label={tx.local.short} />
+      <div className="flex items-center justify-between gap-3">
+        <BackLink to="/programs" label={tx.local.short} />
+        <StoryButton stories={storiesAboutProgram(p, accepts(p), lang)} />
+      </div>
       <header className="mt-3">
         {programLogo(p.name) && <ProgramLogo program={p.name} className="mb-3 h-11! w-fit max-w-48!" />}
         <h1 className="page-title">{p.name}</h1>

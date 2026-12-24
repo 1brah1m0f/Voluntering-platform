@@ -87,6 +87,8 @@ class Story {
     final link = '$siteUrl/o/${o.id}';
     final days = o.startDate == null ? -1 : daysUntil(o.startDate!, now);
     final where = o.isOnline || o.country.isEmpty ? '' : inPlace(o.country);
+    // The title of a local one is a call, "ASAN könüllüsü ol": odd after "Müraciət etdim".
+    final what = Content.all.localPrograms.any((p) => p.name == o.program) ? o.program : o.title;
     return [
       if (daysUntil(o.deadline, now) >= 0)
         Story(
@@ -102,7 +104,7 @@ class Story {
       Story(
         name: 'Müraciət etdim',
         headline: 'Müraciət etdim',
-        text: o.title,
+        text: what,
         facts: facts.take(2).toList(),
         country: o.country,
         program: o.program,
@@ -111,7 +113,7 @@ class Story {
       Story(
         name: 'Qəbul olundum',
         headline: 'Qəbul olundum!',
-        text: o.title,
+        text: what,
         facts: facts.take(2).toList(),
         country: o.country,
         program: o.program,
@@ -128,6 +130,29 @@ class Story {
           program: o.program,
           link: link,
         ),
+    ];
+  }
+
+  /// The same about a local programme: people also get into one that has no opening here.
+  static List<Story> aboutProgram(LocalProgram p, DateTime now) {
+    final country = p.online ? '' : home;
+    final facts = [p.online ? 'Onlayn' : '${Content.all.places[home]?.flag ?? ''} ${p.city.isEmpty ? home : '${p.city}, $home'}'.trim()];
+    final link = '$siteUrl/programs/${p.id}';
+    return [
+      if (p.accepts(now))
+        Story(
+          name: 'Bu proqram var',
+          lead: kinds['volunteering']!,
+          headline: p.name,
+          text: p.tagline,
+          facts: facts,
+          country: country,
+          program: p.name,
+          deadline: p.deadline ?? DateTime(2099, 12, 31),
+          link: link,
+        ),
+      for (final (name, headline) in const [('Müraciət etdim', 'Müraciət etdim'), ('Qəbul olundum', 'Qəbul olundum!')])
+        Story(name: name, headline: headline, text: p.name, facts: facts, country: country, program: p.name, link: link),
     ];
   }
 }
@@ -424,8 +449,16 @@ class _StoryPageState extends State<StoryPage> {
   }
 }
 
+Future<void> shareOpening(BuildContext context, Opportunity o) {
+  final until = o.alwaysOpen ? 'Daimi qəbul' : 'Son tarix: ${formatDate(o.deadline)}';
+  return _shareAs(context, Story.about(o, StoreScope.read(context).now), title: o.title, text: '${o.title}\n$until\n$siteUrl/o/${o.id}');
+}
+
+Future<void> shareProgram(BuildContext context, LocalProgram p) =>
+    _shareAs(context, Story.aboutProgram(p, StoreScope.read(context).now), title: p.name, text: '${p.name}\n${p.tagline}\n$siteUrl/programs/${p.id}');
+
 /// A picture for a story, or a plain link.
-Future<void> shareOpening(BuildContext context, Opportunity o) async {
+Future<void> _shareAs(BuildContext context, List<Story> stories, {required String title, required String text}) async {
   final how = await showModalBottomSheet<String>(
     context: context,
     constraints: const BoxConstraints(maxWidth: 640),
@@ -452,9 +485,8 @@ Future<void> shareOpening(BuildContext context, Opportunity o) async {
     ),
   );
   if (how == null || !context.mounted) return;
-  if (how == 'story') return openPage<void>(context, StoryPage(Story.about(o, StoreScope.read(context).now)));
-  final until = o.alwaysOpen ? 'Daimi qəbul' : 'Son tarix: ${formatDate(o.deadline)}';
-  await SharePlus.instance.share(ShareParams(text: '${o.title}\n$until\n$siteUrl/o/${o.id}', subject: o.title));
+  if (how == 'story') return openPage<void>(context, StoryPage(stories));
+  await SharePlus.instance.share(ShareParams(text: text, subject: title));
 }
 
 /// After good news: offers to tell others.
