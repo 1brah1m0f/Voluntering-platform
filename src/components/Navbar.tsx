@@ -10,6 +10,7 @@ export default function Navbar({ back }: { back?: { from: string } }) {
   const links = [
     { to: '/app', label: t.nav.opportunities, end: true },
     { to: '/app/map', label: t.nav.map },
+    { to: '/app/chat', label: t.nav.chat },
     { to: '/guides', label: t.nav.guides },
   ];
   return (
@@ -17,7 +18,7 @@ export default function Navbar({ back }: { back?: { from: string } }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-10 focus:rounded-md focus:bg-white focus:px-3 focus:py-2">
         {t.nav.skip}
       </a>
-      <div className="container-x flex h-16 items-center gap-2 sm:gap-6">
+      <div className="container-x flex h-16 items-center gap-2 sm:gap-3 lg:gap-6">
         <Link to="/" className="logo-link flex shrink-0 items-center">
           <Logo />
         </Link>
@@ -27,14 +28,14 @@ export default function Navbar({ back }: { back?: { from: string } }) {
               key={l.to}
               to={l.to}
               end={l.end}
-              className={({ isActive }) => `rounded-full px-3.5 py-2 text-[0.9375rem] font-medium transition-colors ${isActive ? 'bg-[#fff]/15 text-[#fff] ring-1 ring-[#fff]' : 'text-[#fff]/90 hover:bg-[#fff]/10 hover:text-[#fff]'}`}
+              className={({ isActive }) => `whitespace-nowrap rounded-full px-2.5 py-2 text-[0.9375rem] lg:px-3.5 font-medium transition-colors ${isActive ? 'bg-[#fff]/15 text-[#fff] ring-1 ring-[#fff]' : 'text-[#fff]/90 hover:bg-[#fff]/10 hover:text-[#fff]'}`}
             >
               {l.label}
             </NavLink>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
-          <Link to="/login" state={back} className="hidden rounded-lg px-3 py-2 text-[0.9375rem] font-semibold transition-colors hover:bg-[#fff]/10 sm:block">
+          <Link to="/login" state={back} className="hidden whitespace-nowrap rounded-lg px-3 py-2 text-[0.9375rem] font-semibold transition-colors hover:bg-[#fff]/10 sm:block">
             {t.nav.login}
           </Link>
           <Link to="/register" state={back} className="btn-band">

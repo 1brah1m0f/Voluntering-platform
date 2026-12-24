@@ -1,9 +1,9 @@
-import TemplateChat from '../chat/TemplateChat';
 import { Link } from 'react-router-dom';
-import { ClipboardCheck, PenLine, Search } from 'lucide-react';
+import { ClipboardCheck, PenLine, Search, Sparkles } from 'lucide-react';
 import { AiQuota, useAiInfo } from '../AiTools';
 import { useAuth } from '../AuthContext';
 import { useData } from '../DataContext';
+import { LinkPanel, LinkRow } from '../panels';
 import { useAppText } from '../text';
 import { DeadlineChip, ProgramBadge, Spinner } from '../ui';
 import { daysUntil } from '../util';
@@ -29,7 +29,7 @@ export function useAiStatus(): AiStatus {
  * themselves live on the opportunity page (/o/:id?tab=letter|review).
  */
 export default function AiPage() {
-  const { tx } = useAppText();
+  const { tx, lang } = useAppText();
   const h = tx.aiHub;
   const { profile } = useAuth();
   const { opportunities, saved } = useData();
@@ -58,7 +58,7 @@ export default function AiPage() {
       <AiQuota info={info} />
 
       <div className="grid items-start gap-4 lg:grid-cols-3">
-        <section className="min-w-0 rounded-3xl border border-line bg-white p-5 sm:p-6 lg:col-span-2" aria-labelledby="ai-pick">
+        <section className="min-w-0 card p-5 sm:p-6 lg:col-span-2" aria-labelledby="ai-pick">
           <h2 id="ai-pick" className="text-xl font-bold">
             {h.pickTitle}
           </h2>
@@ -110,7 +110,7 @@ export default function AiPage() {
         </section>
 
         <div className="space-y-4">
-          <section className="rounded-3xl border border-line bg-white p-5 sm:p-6">
+          <section className="card p-5 sm:p-6">
             <h2 className="font-bold">{h.aboutTitle}</h2>
             <p className="mt-1.5 text-[0.9375rem] text-slate-600">{aboutLength ? h.aboutFilled(aboutLength) : h.aboutEmpty}</p>
             <Link to="/app/profile" className="mt-3 inline-block font-semibold text-brand-700 underline-offset-4 hover:underline">
@@ -118,7 +118,7 @@ export default function AiPage() {
             </Link>
           </section>
 
-          <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+          <section className="card p-5 sm:p-6">
             <h2 className="font-bold">{h.howTitle}</h2>
             <ol className="mt-3 space-y-3">
               {h.how.map((step, i) => (
@@ -135,7 +135,9 @@ export default function AiPage() {
         </div>
       </div>
 
-      <TemplateChat />
+      <LinkPanel>
+        <LinkRow to="/app/chat" Icon={Sparkles} title={lang === 'az' ? 'AI çatdan soruş' : 'Ask the AI chat'} sub={lang === 'az' ? 'Fürsətlər, müraciət və viza barədə' : 'About opportunities, applications and visas'} />
+      </LinkPanel>
     </div>
   );
 }

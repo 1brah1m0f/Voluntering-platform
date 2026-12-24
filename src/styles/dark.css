@@ -52,6 +52,7 @@
 @layer utilities {
   @media screen {
     :root[data-theme='dark'] {
+      .logo-plain:has(img) { background-color: #ffffff; border-radius: 0.5rem; padding: 0.25rem 0.5rem; box-sizing: content-box; }
       .app-surface { background-color: var(--surface-base); }
       .bg-white\/70 { background-color: rgb(27 41 63 / 0.8); }
 

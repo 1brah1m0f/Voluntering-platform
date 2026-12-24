@@ -66,26 +66,3 @@ export const answers: Entry[] = [
     link: { to: '/app/profile', label: { az: 'Profili aç', en: 'Open profile' } },
   },
 ];
-
-export function normalizeQuestion(text: string): string {
-  return text.toLocaleLowerCase('az').replace(/ı/g, 'i').replace(/ə/g, 'e')
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-}
-
-export function findAnswer(question: string): Entry | undefined {
-  const tokens = new Set(normalizeQuestion(question).split(' '));
-  let best: Entry | undefined;
-  let bestScore = 0;
-  for (const entry of answers) {
-    const score = [...new Set(entry.keywords)].reduce((sum, keyword) => {
-      const matched = tokens.has(keyword) || (keyword.length >= 4 && [...tokens].some(token => token.startsWith(keyword)));
-      return sum + Number(matched);
-    }, 0);
-    if (score > bestScore) { best = entry; bestScore = score; }
-  }
-  return best;
-}
-
-export function answerById(id: string): Entry | undefined {
-  return answers.find(entry => entry.id === id);
-}

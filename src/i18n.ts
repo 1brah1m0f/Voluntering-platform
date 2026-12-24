@@ -10,6 +10,7 @@ const az = {
   nav: {
     opportunities: 'Fürsətlər',
     map: 'Xəritə',
+    chat: 'AI çat',
     guides: 'Bələdçilər',
     calendar: 'Son tarixlər təqvimi',
     cta: 'Qeydiyyat',
@@ -144,6 +145,7 @@ const en: Dict = {
   nav: {
     opportunities: 'Opportunities',
     map: 'Map',
+    chat: 'AI chat',
     guides: 'Guides',
     calendar: 'Deadline calendar',
     cta: 'Sign up',

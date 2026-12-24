@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BookmarkPlus, Search, SlidersHorizontal, X } from 'lucide-react';
+import { BookmarkPlus, SlidersHorizontal, X } from 'lucide-react';
 import { backend } from '../backend';
-import { ONLINE, applyFilters, filterQuery, plain, readFilters } from '../filters';
+import { NO_FILTERS, ONLINE, applyFilters, filterQuery, plain, readFilters, type Filters } from '../filters';
 import { useAuth } from '../AuthContext';
 import { BrowseHeader } from '../BrowseHeader';
 import { useData } from '../DataContext';
 import { DeadlineTimeline, OpportunityRow, RowList } from '../OpportunityRow';
+import { BandSearch } from '../panels';
 import { INTERESTS, INTEREST_IDS, KINDS } from '../taxonomy';
 import { useAppText } from '../text';
 import type { Kind, Opportunity, SavedSearch } from '../types';
@@ -97,6 +98,16 @@ export default function OpportunitiesPage() {
     showClosed && { key: 'closed', label: tx.list.showClosed },
   ].filter((x) => !!x);
 
+  // What each quick choice would show, whatever else is chosen now.
+  const count = (f: Partial<Filters>) => applyFilters(published, { ...NO_FILTERS, ...f }, myInterests).length;
+  const quick = [
+    ...(myInterests.length ? [{ key: 'mine', label: tx.list.forYou, on: forYou, press: toggle('mine'), n: count({ forYou: true }) }] : []),
+    { key: 'soon', label: tx.list.closingSoon, on: soon, press: toggle('soon'), n: count({ soon: true }) },
+    { key: 'funded', label: tx.list.fullyFunded, on: funded, press: toggle('funded'), n: count({ funded: true }) },
+    { key: 'online', label: tx.list.online, on: country === ONLINE, press: () => setParam('country', country === ONLINE ? null : ONLINE), n: count({ country: ONLINE }) },
+    ...(['volunteering', 'training', 'youth_exchange', 'seminar'] as Kind[]).map((k) => ({ key: k, label: KINDS[k][lang], on: kind === k, press: () => setParam('kind', kind === k ? null : k), n: count({ kind: k }) })),
+  ].filter((c) => c.on || c.n > 0);
+
   if (error) return <ErrorState onRetry={reload} />;
   if (!opportunities) return <Spinner label={tx.loading} />;
 
@@ -109,7 +120,7 @@ export default function OpportunitiesPage() {
   const rows = (list: Opportunity[]) => (
     <RowList>
       {list.map((o) => (
-        <OpportunityRow key={o.id} o={o} fits={fitText(o)} action={<SaveButton id={o.id} withLabel />} />
+        <OpportunityRow key={o.id} o={o} fits={fitText(o)} action={<SaveButton id={o.id} plain />} />
       ))}
     </RowList>
   );
@@ -179,40 +190,42 @@ export default function OpportunitiesPage() {
 
   return (
     <div>
-      <BrowseHeader sub={tx.list.sub(openCount)} />
+      <BrowseHeader sub={tx.list.sub(openCount)}>
+        <BandSearch value={query} onChange={(v) => setParam('q', v)} placeholder={tx.list.search}>
+          <button
+            type="button"
+            onClick={() => sheet.current?.showModal()}
+            aria-label={tx.list.filters}
+            title={tx.list.filters}
+            className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink transition-colors hover:bg-slate-100 lg:hidden"
+          >
+            <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
+            {active.some((f) => f.key !== 'q') && <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-sun ring-2 ring-white" aria-hidden="true" />}
+          </button>
+        </BandSearch>
+      </BrowseHeader>
 
       <div className="items-start gap-8 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
         {/* Wide screens: filters stay next to the list. */}
-        <aside aria-label={tx.list.filters} className="sticky top-24 hidden space-y-5 lg:block">
+        <aside aria-label={tx.list.filters} className="sticky top-22 hidden space-y-5 lg:block">
           {selects}
           <div>{checks}</div>
         </aside>
 
         <div className="min-w-0">
-          <div className="flex gap-2">
-            <label className="relative block min-w-0 flex-1">
-              <span className="sr-only">{tx.list.search}</span>
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" aria-hidden="true" />
-              <input type="search" value={query} onChange={(e) => setParam('q', e.target.value)} placeholder={tx.list.search} className={`${inputClass} min-h-12 pl-11`} />
-            </label>
-            <button type="button" onClick={() => sheet.current?.showModal()} className="btn-secondary min-h-12! px-4! lg:hidden">
-              <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
-              {tx.list.filters}
-            </button>
-          </div>
+          {/* Phones and tablets: the questions everyone asks, each with how many answers it has. */}
+          <ul className="chip-row lg:hidden!">
+            {quick.map((c) => (
+              <li key={c.key} className="shrink-0">
+                <Chip on={c.on} onClick={c.press}>
+                  {c.label} <span className="tabular-nums">{c.n}</span>
+                </Chip>
+              </li>
+            ))}
+          </ul>
 
-          {/* Phones: the two questions everyone asks, without opening the filters. */}
-          <div className="mt-3 flex flex-wrap gap-2 lg:hidden">
-            <Chip on={funded} onClick={toggle('funded')}>
-              {tx.list.fullyFunded}
-            </Chip>
-            <Chip on={country === ONLINE} onClick={() => setParam('country', country === ONLINE ? null : ONLINE)}>
-              {tx.list.online}
-            </Chip>
-          </div>
-
-          <div className="mt-4 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <p className="font-semibold text-ink" role="status">
+          <div className="mt-2 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2 lg:mt-0">
+            <p className="text-slate-600" role="status">
               {tx.list.results(results.length)}
             </p>
             {profile && results.length > 1 && (
@@ -287,7 +300,7 @@ export default function OpportunitiesPage() {
           )}
 
           {results.length === 0 ? (
-            <div className="mt-3 rounded-2xl border border-line bg-white px-6 py-12 text-center">
+            <div className="mt-3 card px-6 py-12 text-center">
               <p className="text-slate-700">{tx.list.empty}</p>
               {active.length > 0 && (
                 <button type="button" onClick={clear} className="btn-primary mt-5">
@@ -299,7 +312,7 @@ export default function OpportunitiesPage() {
             <div className="mt-3">{rows(ordered)}</div>
           ) : (
             <div className="mt-5">
-              <DeadlineTimeline list={ordered} fits={fitText} action={(o) => <SaveButton id={o.id} withLabel />} />
+              <DeadlineTimeline list={ordered} fits={fitText} action={(o) => <SaveButton id={o.id} plain />} />
             </div>
           )}
 

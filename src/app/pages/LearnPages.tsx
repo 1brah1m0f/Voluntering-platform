@@ -36,7 +36,7 @@ export function GuidesPage() {
       <p className="mt-1 max-w-2xl text-slate-600">{tx.learn.sub}</p>
 
       <h2 className="mt-8 text-xl font-bold">{tx.learn.guidesTitle}</h2>
-      <ol className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+      <ol className="mt-3 divide-y divide-line overflow-hidden card">
         {path.map((g, i) => (
           <li key={g.slug} className="group relative flex gap-4 px-4 py-4 transition-colors hover:bg-slate-50 sm:gap-5 sm:px-5 sm:py-5">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-lg font-bold text-brand-800" aria-hidden="true">
@@ -56,7 +56,7 @@ export function GuidesPage() {
       </ol>
 
       <h2 className="mt-10 text-xl font-bold">{tx.learn.programsTitle}</h2>
-      <ul className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+      <ul className="mt-3 divide-y divide-line overflow-hidden card">
         {PROGRAM_PAGES.map((p) => (
           <li key={p.slug} className="group relative flex items-center gap-4 px-4 py-4 transition-colors hover:bg-slate-50 sm:gap-5 sm:px-5">
             <ProgramBadge program={p.name} />
@@ -229,7 +229,7 @@ export function ProgramPage() {
       </header>
 
       <p className="mt-6 max-w-[68ch] text-[1.0625rem] leading-[1.7] text-slate-800">{t.about}</p>
-      <dl className="mt-5 divide-y divide-line rounded-2xl border border-line bg-white px-4 sm:px-5">
+      <dl className="mt-5 divide-y divide-line card px-4 sm:px-5">
         {[
           [tx.program.who, t.who],
           [tx.program.costs, t.costs],

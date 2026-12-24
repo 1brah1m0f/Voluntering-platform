@@ -97,6 +97,7 @@ export type OpportunityInput = Omit<Opportunity, 'id' | 'created_at'>;
 // --- Free AI assistant (supabase/functions/ai) ---------------------------
 
 export type AiRequest =
+  | { action: 'chat'; lang: 'az' | 'en'; messages: { role: 'user' | 'assistant'; text: string }[] }
   | { action: 'questions'; opportunityId: string; lang: 'az' | 'en' }
   | { action: 'draft'; opportunityId: string; lang: 'az' | 'en'; letterLang: 'az' | 'en'; answers: { question: string; answer: string }[] }
   | {

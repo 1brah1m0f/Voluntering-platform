@@ -1,316 +1,253 @@
-import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Bell, Briefcase, Camera, Globe, Heart, IdCard, KeyRound, Languages, Loader2, LogOut, PenLine, Plus, UserRound, Wrench } from 'lucide-react';
-import { NotesBoard } from '../Notes';
-import { NewPasswordForm } from './AuthPages';
-import { ExperienceEditor, JourneyTab, LanguagesEditor, PrefsTab, Section, SkillsEditor, ThemeButton, cleanPrefs } from './ProfileParts';
-import { backend } from '../backend';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
+import { Navigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, BookOpen, Briefcase, Cake, Camera, ChevronRight, FileText, GraduationCap, House, Link2, Loader2, Pencil, Plus, Settings, StickyNote, X, type LucideIcon } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { EUROPE, WorldMap } from '../../components/WorldMap';
+import { around, mainBox, useWorld } from '../../lib/world';
 import { useAuth } from '../AuthContext';
-import { useLang } from '../../i18n';
-import { THEMES } from '../personal';
+import { backend } from '../backend';
+import { useData } from '../DataContext';
+import { NotesBoard } from '../Notes';
+import { Heading, LinkPanel, LinkRow } from '../panels';
+import { badges, countryCode, visitedCountries } from '../personal';
 import { completeness } from '../profileProgress';
-import { COUNTRIES, INTERESTS, INTEREST_IDS } from '../taxonomy';
+import { StoryDialog } from '../story/StoryDialog';
+import { COUNTRIES, INTERESTS, INTEREST_IDS, KINDS, type InterestId } from '../taxonomy';
 import { useAppText } from '../text';
-import type { Occupation, UserPrefs } from '../types';
+import type { LangLevel, Occupation, Profile, UserPrefs } from '../types';
+import type { ProfilePatch } from '../backend/types';
 import { Avatar, Chip, Field, Spinner, inputClass } from '../ui';
 import { squareImage } from '../util';
+import { ExperienceEditor, LanguagesEditor, PrefsTab, SkillsEditor, cleanPrefs } from './ProfileParts';
+import { SettingsTab } from './ProfileSettings';
 
-type Tab = 'profile' | 'notes' | 'journey' | 'match' | 'settings';
-const TABS: Tab[] = ['profile', 'notes', 'journey', 'match', 'settings'];
 const OCCUPATIONS: Occupation[] = ['school', 'student', 'graduate', 'working', 'other'];
-// Prefs edited on the profile tab (the rest are saved from the Preferences tab or the cover).
-const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const LEVELS: LangLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
-/** Account page: profile, preferences and settings as tabs (?tab=settings). */
+const COPY = {
+  az: {
+    about: 'Haqqımda', aboutEmpty: 'Təhsilin, təcrübən və nə axtardığın. AI köməkçi də buna baxır.',
+    interests: 'Maraqlarım', interestsEmpty: 'Hansı mövzular sənə maraqlıdır?',
+    basics: 'Əsas məlumat', basicsEmpty: 'Oxuduğun və ya işlədiyin yer, ölkən, yaşın.',
+    skills: 'Dillər və bacarıqlar', skillsEmpty: 'Bildiyin dillər və bacardıqların. CV-nə də düşür.',
+    experience: 'Təcrübə', experienceEmpty: 'Keçmiş mübadilələr, könüllülük, layihələr.',
+    wishes: 'Axtardığım proqramlar', wishesEmpty: 'Növ, müddət və ölkə seç, uyğun olanlar önə keçsin.',
+    short: 'Qısa (5–21 gün)', long: 'Uzun (2–12 ay)', funded: 'Xərclər tam qarşılansın', passport: 'Pasportum var',
+    edit: 'Dəyiş', add: 'Əlavə et', save: 'Yadda saxla', cancel: 'Ləğv et', back: 'Profil', next: 'Növbəti:',
+    steps: { interests: 'maraqlarını seç', about: 'özün haqqında bir neçə cümlə yaz', languages: 'bildiyin dilləri əlavə et', basics: 'əsas məlumatını tamamla' },
+    badges: 'Nailiyyətlərim', travels: (n: number) => (n ? `Səyahət xəritəm: ${n} ölkə` : 'Səyahət xəritəm'), share: 'Paylaş', noTravels: 'Qəbul olunduğun proqramların və təcrübəndəki ölkələrin rəngi burada dəyişəcək.',
+    storyName: 'Gəzdiyim ölkələr', storyHead: 'ölkədə proqramda olmuşam', andMore: (n: number) => `və daha ${n}`, earned: 'qazanılıb', cv: 'CV-mi hazırla', cvSub: 'Bu məlumatlardan PDF', photo: 'Şəkli dəyiş', noPhoto: 'Şəkli sil',
+  },
+  en: {
+    about: 'About me', aboutEmpty: 'Your studies, experience and what you are looking for. The AI helper reads it too.',
+    interests: 'My interests', interestsEmpty: 'Which topics interest you?',
+    basics: 'Basics', basicsEmpty: 'Where you study or work, your country, your age.',
+    skills: 'Languages and skills', skillsEmpty: 'The languages you know and what you are good at. They go into your CV.',
+    experience: 'Experience', experienceEmpty: 'Past exchanges, volunteering, projects.',
+    wishes: 'What I am looking for', wishesEmpty: 'Choose types, length and countries to see those first.',
+    short: 'Short (5–21 days)', long: 'Long (2–12 months)', funded: 'Fully funded only', passport: 'I have a passport',
+    edit: 'Edit', add: 'Add', save: 'Save', cancel: 'Cancel', back: 'Profile', next: 'Next:',
+    steps: { interests: 'pick your interests', about: 'write a few sentences about yourself', languages: 'add the languages you know', basics: 'complete the basics' },
+    badges: 'My achievements', travels: (n: number) => (n ? `My travel map: ${n} countries` : 'My travel map'), share: 'Share', noTravels: 'Countries of the programmes you were accepted to, and of your experience, will change colour here.',
+    storyName: 'Countries I have been to', storyHead: 'countries I joined a programme in', andMore: (n: number) => `and ${n} more`, earned: 'earned', cv: 'Make my CV', cvSub: 'A PDF from this profile', photo: 'Change photo', noPhoto: 'Remove photo',
+  },
+};
+type Part = 'about' | 'interests' | 'basics' | 'skills' | 'experience';
+
+/** /app/profile: the person at a glance; each part has its own small form. Notes, wishes and settings are pages of their own (?tab=). */
 export default function ProfilePage() {
   const { tx, lang } = useAppText();
-  const { profile, setProfile } = useAuth();
-  const uid = useId();
-  const [name, setName] = useState('');
-  const [country, setCountry] = useState('');
-  const [interests, setInterests] = useState<string[]>([]);
-  const [about, setAbout] = useState('');
-  const [headline, setHeadline] = useState('');
-  const [prefs, setPrefs] = useState<UserPrefs>({});
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [pwMsg, setPwMsg] = useState(false);
-  const [params, setParams] = useSearchParams();
-  const tabParam = params.get('tab') as Tab | null;
-  const tab: Tab = tabParam && TABS.includes(tabParam) ? tabParam : 'profile';
-
-  useEffect(() => {
-    if (!profile) return;
-    setName(profile.full_name);
-    setCountry(profile.country);
-    setInterests(profile.interests);
-    setAbout(profile.about ?? '');
-    setHeadline(profile.headline ?? '');
-    setPrefs(profile.prefs ?? {});
-  }, [profile]);
-
+  const t = COPY[lang];
+  const { profile } = useAuth();
+  const [params] = useSearchParams();
+  const tab = params.get('tab');
   if (!profile) return <Spinner label={tx.loading} />;
 
-  const toggle = (id: string) => setInterests((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
-  const patchPrefs = (patch: Partial<UserPrefs>) => setPrefs((cur) => ({ ...cur, ...patch }));
-  const dirty =
-    name !== profile.full_name ||
-    country !== profile.country ||
-    headline !== (profile.headline ?? '') ||
-    about !== (profile.about ?? '') ||
-    interests.length !== profile.interests.length ||
-    interests.some((i) => !profile.interests.includes(i)) ||
-    !sameJson(prefs, profile.prefs ?? {});
-  const thisYear = new Date().getFullYear();
-  // "Add: Studies" etc. start a new line in "About me" that the user then completes.
-  const addTip = (text: string) => setAbout((cur) => (cur.trim() ? `${cur.trimEnd()}\n${text}` : text).slice(0, 2000));
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (!name.trim()) return setMsg({ ok: false, text: tx.auth.errors.nameRequired });
-    setBusy(true);
-    setMsg(null);
-    try {
-      // This form owns these prefs; the colour and the Preferences tab save theirs on their own.
-      const { birth_year, occupation, school, field, linkedin, languages, skills, experiences } = prefs;
-      const nextPrefs = cleanPrefs({ ...(profile?.prefs ?? {}), birth_year, occupation, school, field, linkedin, languages, skills, experiences });
-      const updated = await backend.updateProfile({ full_name: name.trim(), headline: headline.trim(), country, interests, about: about.trim(), prefs: nextPrefs });
-      setProfile(updated);
-      setMsg({ ok: true, text: tx.profile.saved });
-      // The save bar hides again once the "saved" note has been read.
-      window.setTimeout(() => setMsg((m) => (m?.ok ? null : m)), 3000);
-    } catch (err) {
-      console.error('[profile] save failed', err);
-      setMsg({ ok: false, text: tx.saveError });
-    } finally {
-      setBusy(false);
-    }
+  if (tab === 'notes' || tab === 'match' || tab === 'settings') {
+    return (
+      <div className="mx-auto max-w-2xl">
+        <Link to="/app/profile" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-brand-700">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          {t.back}
+        </Link>
+        <h1 className="page-title mt-1">{tab === 'notes' ? tx.notes.title : tab === 'match' ? t.wishes : tx.account.settings}</h1>
+        {tab === 'notes' ? <NotesBoard /> : tab === 'match' ? <PrefsTab /> : <SettingsTab />}
+      </div>
+    );
   }
+  // Old links to parts that are now on the page itself.
+  if (tab) return <Navigate to="/app/profile" replace />;
+  return <Overview profile={profile} />;
+}
+
+function Overview({ profile: p }: { profile: Profile }) {
+  const { tx, lang } = useAppText();
+  const t = COPY[lang];
+  const { opportunities, saved } = useData();
+  const [editing, setEditing] = useState<Part | null>(null);
+  const [story, setStory] = useState(false);
+  const prefs = p.prefs ?? {};
+  const items = [...saved.values()];
+  const countries = visitedCountries(prefs, (opportunities ?? []).filter((o) => saved.get(o.id)?.status === 'accepted'));
+  const { percent, missing } = completeness(p);
+  const step: Part | null = missing.includes('interests') ? 'interests' : missing.includes('about') ? 'about' : missing.includes('languages') ? 'skills' : missing.some((m) => m !== 'photo') ? 'basics' : null;
+  const facts: [LucideIcon, string][] = [
+    ...(prefs.occupation ? [[Briefcase, tx.profile.occupations[prefs.occupation]] as [LucideIcon, string]] : []),
+    ...(prefs.school ? [[GraduationCap, prefs.school] as [LucideIcon, string]] : []),
+    ...(prefs.field ? [[BookOpen, prefs.field] as [LucideIcon, string]] : []),
+    ...(p.country ? [[House, p.country] as [LucideIcon, string]] : []),
+    ...(prefs.birth_year ? [[Cake, String(prefs.birth_year)] as [LucideIcon, string]] : []),
+    ...(prefs.linkedin ? [[Link2, prefs.linkedin.replace(/^https?:\/\/(www\.)?/, '')] as [LucideIcon, string]] : []),
+  ];
+  const wishes = [
+    ...(prefs.kinds ?? []).map((k) => KINDS[k][lang]), ...(prefs.duration === 'short' ? [t.short] : []), ...(prefs.duration === 'long' ? [t.long] : []),
+    ...(prefs.funded_only ? [t.funded] : []), ...(prefs.passport ? [t.passport] : []), ...(prefs.destinations ?? []),
+  ];
+  const languages = prefs.languages ?? [];
+  const skills = prefs.skills ?? [];
+  const list = badges(p, items, countries);
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <ProfileHeader progress={completeness(profile).percent} />
+    <div>
+      <Top profile={p} percent={percent} numbers={[[items.filter((i) => i.status === 'saved').length, tx.dash.saved], [items.filter((i) => i.status !== 'saved').length, tx.journey.total], [items.filter((i) => i.status === 'accepted').length, tx.journey.accepted]]} />
 
-      {/* On phones the tabs wrap, so none is hidden off-screen. */}
-      <div role="tablist" className="mt-6 flex flex-wrap gap-x-1 border-b border-line">
-          {(
-            [
-              { id: 'profile', label: tx.profile.tabProfile },
-              { id: 'notes', label: tx.notes.title },
-              { id: 'journey', label: tx.profile.tabJourney },
-              { id: 'match', label: tx.profile.tabMatch },
-              { id: 'settings', label: tx.profile.tabSettings },
-            ] as const
-          ).map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={tab === id}
-              onClick={() => setParams(id === 'profile' ? {} : { tab: id }, { replace: true })}
-              className={`-mb-px min-h-11 border-b-2 px-3 text-[0.9375rem] font-semibold transition-colors ${
-                tab === id ? 'border-brand-700 text-brand-700' : 'border-transparent text-slate-600 hover:text-ink'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-      </div>
-
-      {tab === 'notes' && <NotesBoard />}
-      {tab === 'journey' && <JourneyTab />}
-      {tab === 'match' && <PrefsTab />}
-
-      {tab === 'profile' && (
-        <form onSubmit={submit} className="mt-6 space-y-5">
-          <Section Icon={Heart} title={tx.profile.sectionInterests} sub={tx.profile.sectionInterestsSub(interests.length)}>
-            <div className="flex flex-wrap gap-2">
-              {INTEREST_IDS.map((id) => (
-                <Chip key={id} on={interests.includes(id)} onClick={() => toggle(id)}>
-                  {INTERESTS[id][lang]}
-                </Chip>
-              ))}
-            </div>
-          </Section>
-
-          <Section Icon={IdCard} title={tx.profile.sectionBasics} sub={tx.profile.sectionBasicsSub}>
-            <div className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label={tx.profile.name} htmlFor={`${uid}-name`}>
-                  <input id={`${uid}-name`} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className={inputClass} />
-                </Field>
-                <Field label={tx.profile.country} htmlFor={`${uid}-country`}>
-                  <select id={`${uid}-country`} value={country} onChange={(e) => setCountry(e.target.value)} className={inputClass}>
-                    <option value="">{tx.profile.countryPh}</option>
-                    {COUNTRIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-              </div>
-                <Field label={tx.profile.headline} htmlFor={`${uid}-headline`}>
-                  <input
-                    id={`${uid}-headline`}
-                    value={headline}
-                    maxLength={80}
-                    onChange={(e) => setHeadline(e.target.value)}
-                    placeholder={tx.profile.headlinePh}
-                    className={inputClass}
-                  />
-                </Field>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label={tx.profile.birthYear} htmlFor={`${uid}-birth`} hint={tx.profile.birthYearHint}>
-                  <select
-                    id={`${uid}-birth`}
-                    value={prefs.birth_year ?? ''}
-                    onChange={(e) => patchPrefs({ birth_year: Number(e.target.value) || undefined })}
-                    className={inputClass}
-                  >
-                    <option value="">{tx.profile.birthYearPh}</option>
-                    {Array.from({ length: 50 }, (_, k) => thisYear - 12 - k).map((y) => (
-                      <option key={y} value={y}>
-                        {y}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                <Field label={tx.profile.occupation} htmlFor={`${uid}-occ`}>
-                  <select
-                    id={`${uid}-occ`}
-                    value={prefs.occupation ?? ''}
-                    onChange={(e) => patchPrefs({ occupation: (e.target.value || undefined) as Occupation | undefined })}
-                    className={inputClass}
-                  >
-                    <option value="">{tx.profile.countryPh}</option>
-                    {OCCUPATIONS.map((o) => (
-                      <option key={o} value={o}>
-                        {tx.profile.occupations[o]}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-              </div>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label={tx.profile.school} htmlFor={`${uid}-school`}>
-                      <input id={`${uid}-school`} value={prefs.school ?? ''} maxLength={100} onChange={(e) => patchPrefs({ school: e.target.value })} placeholder={tx.profile.schoolPh} className={inputClass} />
-                    </Field>
-                    <Field label={tx.profile.field} htmlFor={`${uid}-field`}>
-                      <input id={`${uid}-field`} value={prefs.field ?? ''} maxLength={100} onChange={(e) => patchPrefs({ field: e.target.value })} placeholder={tx.profile.fieldPh} className={inputClass} />
-                    </Field>
-                  </div>
-                  <Field label={tx.profile.linkedin} htmlFor={`${uid}-linkedin`}>
-                    <input
-                      id={`${uid}-linkedin`}
-                      type="url"
-                      value={prefs.linkedin ?? ''}
-                      maxLength={200}
-                      onChange={(e) => patchPrefs({ linkedin: e.target.value })}
-                      placeholder="https://linkedin.com/in/…"
-                      className={inputClass}
-                    />
-                  </Field>
-            </div>
-          </Section>
-
-              <Section Icon={Languages} title={tx.profile.sectionLanguages} sub={tx.profile.sectionLanguagesSub}>
-                <LanguagesEditor value={prefs.languages ?? []} onChange={(languages) => patchPrefs({ languages })} />
-              </Section>
-              <Section Icon={Wrench} title={tx.profile.sectionSkills} sub={tx.profile.sectionSkillsSub}>
-                <SkillsEditor value={prefs.skills ?? []} onChange={(skills) => patchPrefs({ skills })} />
-              </Section>
-              <Section Icon={Briefcase} title={tx.profile.sectionExperience} sub={tx.profile.sectionExperienceSub}>
-                <ExperienceEditor value={prefs.experiences ?? []} onChange={(experiences) => patchPrefs({ experiences })} />
-              </Section>
-
-          <Section Icon={PenLine} title={tx.profile.sectionAbout} sub={tx.profile.sectionAboutSub}>
-            <label htmlFor={`${uid}-about`} className="sr-only">
-              {tx.profile.about}
-            </label>
-            <textarea
-              id={`${uid}-about`}
-              rows={6}
-              maxLength={2000}
-              value={about}
-              onChange={(e) => setAbout(e.target.value)}
-              placeholder={tx.profile.aboutPh}
-              className={`${inputClass} resize-y`}
-            />
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-semibold text-slate-500">{tx.profile.aboutTipsLabel}</span>
-              {tx.profile.aboutTips.map((tip) => (
-                <button
-                  key={tip.label}
-                  type="button"
-                  onClick={() => addTip(tip.text)}
-                  className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:border-brand-300 hover:text-brand-700"
-                >
-                  <Plus className="h-3 w-3" aria-hidden="true" />
-                  {tip.label}
-                </button>
-              ))}
-              <span className={`ml-auto text-xs font-medium ${about.length > 1800 ? 'text-amber-700' : 'text-slate-500'}`}>{tx.profile.aboutCount(about.length)}</span>
-            </div>
-          </Section>
-
-          {/* Save bar: stays in view on long forms, only while there's something to save (or a result to show). */}
-          {(dirty || busy || msg) && (
-            <div className="sticky bottom-[calc(var(--tabbar,0px)+0.75rem)] z-30 flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-soft sm:flex-row sm:items-center">
-              <div className="min-w-0 flex-1">
-                {/* A "saved" message gives way to "unsaved changes" as soon as the user edits again. */}
-                {msg && (!msg.ok || !dirty) ? (
-                  <p role={msg.ok ? 'status' : 'alert'} className={`text-sm font-semibold ${msg.ok ? 'text-emerald-700' : 'text-rose-700'}`}>
-                    {msg.text}
-                  </p>
-                ) : (
-                  dirty && <p className="text-sm font-semibold text-amber-700">{tx.profile.unsaved}</p>
-                )}
-              </div>
-              <button type="submit" disabled={busy || !dirty} className="btn-primary w-full sm:w-auto">
-                {busy && <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />}
-                {tx.profile.save}
-              </button>
-            </div>
-          )}
-        </form>
+      {step && (
+        <button type="button" onClick={() => setEditing(step)} className="card mb-4 flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-50">
+          <span className="flex-1">
+            <span className="block text-sm text-slate-600">{tx.profile.completeness(percent)}</span>
+            <span className="block font-semibold text-ink">
+              {t.next} {step === 'skills' ? t.steps.languages : t.steps[step as 'interests' | 'about' | 'basics']}
+            </span>
+          </span>
+          <ChevronRight className="h-5 w-5 text-brand-600" aria-hidden="true" />
+        </button>
       )}
 
-      {tab === 'settings' && (
-        <div className="mt-6 space-y-5">
-          <AccountSettings />
-          <NotificationSettings />
-          <Section Icon={KeyRound} title={tx.profile.security} sub={tx.profile.securityHint}>
-            <NewPasswordForm submitLabel={tx.auth.savePassword} onDone={() => setPwMsg(true)} />
-            {pwMsg && (
-              <p role="status" className="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800">
-                {tx.auth.passwordChanged}
-              </p>
-            )}
-          </Section>
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="space-y-4">
+          <Card title={t.about} empty={t.aboutEmpty} onEdit={() => setEditing('about')}>
+            {p.about && <p className="whitespace-pre-line leading-relaxed text-ink wrap-break-word">{p.about}</p>}
+          </Card>
+          <Card title={t.interests} empty={t.interestsEmpty} onEdit={() => setEditing('interests')}>
+            {p.interests.length > 0 && <Tags names={p.interests.map((i) => INTERESTS[i as InterestId]?.[lang] ?? i)} />}
+          </Card>
+          <Card title={t.wishes} empty={t.wishesEmpty} to="/app/profile?tab=match">
+            {wishes.length > 0 && <Tags names={wishes} />}
+          </Card>
         </div>
+        <div className="space-y-4">
+          <Card title={t.basics} empty={t.basicsEmpty} onEdit={() => setEditing('basics')}>
+            {facts.length > 0 && (
+              <ul className="space-y-2.5">
+                {facts.map(([Icon, text]) => (
+                  <li key={text} className="flex gap-3 text-ink">
+                    <Icon className="mt-0.5 h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />
+                    <span className="min-w-0 wrap-anywhere">{text}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+          <Card title={t.skills} empty={t.skillsEmpty} onEdit={() => setEditing('skills')}>
+            {(languages.length > 0 || skills.length > 0) && (
+              <>
+                <ul className="space-y-2">
+                  {languages.map((l) => {
+                    const at = l.level === 'native' ? LEVELS.length : LEVELS.indexOf(l.level) + 1;
+                    return (
+                      <li key={l.name} className="flex items-center gap-3 text-ink">
+                        <span className="flex-1">{l.name}</span>
+                        <span className="flex gap-1" aria-hidden="true">
+                          {LEVELS.map((x, i) => (
+                            <span key={x} className={`h-1.5 w-3.5 rounded-full ${i < at ? 'bg-brand-600' : 'bg-slate-200'}`} />
+                          ))}
+                        </span>
+                        <span className="w-16 text-right text-sm font-semibold">{l.level === 'native' ? tx.profile.levelNative : l.level}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {skills.length > 0 && <div className={languages.length ? 'mt-3.5' : ''}><Tags names={skills} /></div>}
+              </>
+            )}
+          </Card>
+          <Card title={t.experience} empty={t.experienceEmpty} onEdit={() => setEditing('experience')}>
+            {(prefs.experiences?.length ?? 0) > 0 && (
+              <ol>
+                {prefs.experiences!.map((e, i, all) => (
+                  <li key={i} className="relative pb-4 pl-6 last:pb-0">
+                    <span aria-hidden="true" className="absolute left-0 top-1.5 h-2.5 w-2.5 rounded-full bg-brand-600" />
+                    {i < all.length - 1 && <span aria-hidden="true" className="absolute bottom-0 left-1 top-5 border-l-2 border-line" />}
+                    <span className="block font-medium text-ink">{e.title}</span>
+                    <span className="block text-sm text-slate-600">{[e.org, e.country, e.year].filter(Boolean).join(', ')}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </Card>
+        </div>
+      </div>
+
+      <section className="mt-8" aria-labelledby="badges-title">
+        <Heading id="badges-title" title={t.badges} />
+        <ul className="chip-row gap-3! lg:grid! lg:grid-cols-8">
+          {[...list.filter((b) => b.earned), ...list.filter((b) => !b.earned)].map((b) => (
+            <li key={b.id} title={tx.journey.badges[b.id].how} className="card flex w-29 shrink-0 flex-col items-center px-2 py-3.5 text-center lg:w-auto">
+              <span aria-hidden="true" className={`text-3xl leading-none ${b.earned ? '' : 'opacity-30'}`}>
+                {b.emoji}
+              </span>
+              <span className={`mt-2.5 text-sm font-medium leading-tight ${b.earned ? 'text-ink' : 'text-slate-600'}`}>{tx.journey.badges[b.id].name}</span>
+              <span className="sr-only">{b.earned ? t.earned : tx.journey.badges[b.id].how}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="mt-8 grid items-start gap-4 lg:grid-cols-2">
+        <section aria-labelledby="travels-title">
+          <div className="flex items-center justify-between gap-4">
+            <Heading id="travels-title" title={t.travels(countries.length)} />
+            {countries.length > 0 && (
+              <button type="button" onClick={() => setStory(true)} className="mb-2.5 min-h-9 text-sm font-semibold text-brand-700 hover:underline">
+                {t.share}
+              </button>
+            )}
+          </div>
+          <Travels countries={countries} empty={t.noTravels} />
+        </section>
+        <div className="lg:mt-11.5">
+          <LinkPanel>
+            <LinkRow to="/app/cv" Icon={FileText} title={t.cv} sub={t.cvSub} />
+            <LinkRow to="/app/profile?tab=notes" Icon={StickyNote} title={tx.notes.title} />
+            <LinkRow to="/app/profile?tab=settings" Icon={Settings} title={tx.account.settings} />
+          </LinkPanel>
+        </div>
+      </div>
+
+      {editing && <Editor key={editing} part={editing} profile={p} onClose={() => setEditing(null)} />}
+      {story && (
+        <StoryDialog
+          onClose={() => setStory(false)}
+          stories={[{ id: 'travels', name: t.storyName, big: String(countries.length), headline: t.storyHead, facts: [...countries.slice(0, 5), ...(countries.length > 5 ? [t.andMore(countries.length - 5)] : [])], countries, link: window.location.origin }]}
+        />
       )}
     </div>
   );
 }
 
-/**
- * Photo, name, headline and plan at the top of the account page. The photo saves immediately.
- * The regular profile also passes how complete it is; /student/profile doesn't.
- */
-export function ProfileHeader({ progress }: { progress?: number }) {
-  const { tx } = useAppText();
-  const { profile, setProfile } = useAuth();
-  const fileRef = useRef<HTMLInputElement>(null);
+/** Photo, name and numbers on the blue band. */
+function Top({ profile: p, percent, numbers }: { profile: Profile; percent: number; numbers: [number, string][] }) {
+  const { tx, lang } = useAppText();
+  const t = COPY[lang];
+  const { setProfile } = useAuth();
+  const file = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
-  if (!profile) return null;
-
-  const change = async (image: Blob | null) => {
+  const change = async (image: Promise<Blob> | null) => {
     setBusy(true);
     setError(false);
     try {
-      setProfile(await backend.setAvatar(image));
+      setProfile(await backend.setAvatar(image && (await image)));
     } catch (err) {
       console.error('[profile] photo failed', err);
       setError(true);
@@ -318,194 +255,268 @@ export function ProfileHeader({ progress }: { progress?: number }) {
       setBusy(false);
     }
   };
-
-  const pick = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = ''; // allow picking the same file again
-    if (!file) return;
-    try {
-      await change(await squareImage(file));
-    } catch (err) {
-      console.error('[profile] could not read image', err);
-      setError(true);
-    }
+  const pick = (e: ChangeEvent<HTMLInputElement>) => {
+    const chosen = e.target.files?.[0];
+    e.target.value = ''; // the same file can be picked again
+    if (chosen) void change(squareImage(chosen));
   };
-
-  const theme = THEMES[profile.prefs?.theme ?? 'teal'] ?? THEMES.teal;
-  const p = profile.prefs ?? {};
-  // A line about what they do, from the structured profile, when there's no headline.
-  const studyLine = [p.occupation ? tx.profile.occupations[p.occupation] : '', p.school, p.field].filter(Boolean).join(', ');
-
+  const line = p.headline || [p.prefs?.occupation ? tx.profile.occupations[p.prefs.occupation] : '', p.prefs?.school].filter(Boolean).join(', ');
+  const round = 2 * Math.PI * 47;
   return (
-    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
-      {/* Cover in the colour the user picked. */}
-      <div className={`relative h-20 sm:h-24 ${theme.cover}`}>
-        <ThemeButton />
-      </div>
-    <div className="flex items-start gap-4 px-5 pb-5 sm:gap-5 sm:px-6 sm:pb-6">
-      <div className="relative -mt-10 shrink-0 sm:-mt-12">
-        <Avatar profile={profile} className="h-20 w-20 text-2xl ring-4 ring-white sm:h-24 sm:w-24" />
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          disabled={busy}
-          title={tx.profile.changePhoto}
-          aria-label={tx.profile.changePhoto}
-          className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-brand-700 text-white shadow-sm transition hover:bg-brand-800 disabled:opacity-60"
-        >
+    <header data-band className="page-band flex flex-col items-center gap-4 text-center sm:flex-row sm:gap-6 sm:text-left">
+      <div className="relative shrink-0">
+        {/* The ring shows how much of the profile is ready. */}
+        <svg viewBox="0 0 100 100" role="img" aria-label={tx.profile.completeness(percent)} className="h-28 w-28 -rotate-90">
+          <circle cx="50" cy="50" r="47" fill="none" stroke="#fff" strokeOpacity="0.2" strokeWidth="3.5" />
+          <circle cx="50" cy="50" r="47" fill="none" stroke="#ffb700" strokeWidth="3.5" strokeLinecap="round" strokeDasharray={round} strokeDashoffset={round * (1 - percent / 100)} />
+        </svg>
+        <Avatar profile={p} className="absolute inset-2.5 h-23! w-23! text-3xl" />
+        <button type="button" onClick={() => file.current?.click()} disabled={busy} aria-label={t.photo} title={t.photo} className="absolute -bottom-1 -right-1 flex h-10 w-10 items-center justify-center rounded-full border-2 border-(--band) bg-[#fff] text-[#003b95]">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Camera className="h-4 w-4" aria-hidden="true" />}
         </button>
-        <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={pick} className="hidden" />
+        <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" onChange={pick} className="hidden" />
       </div>
-      <div className="min-w-0 flex-1 pt-3">
-        <h1 className="truncate text-xl font-extrabold tracking-tight sm:text-2xl">{profile.full_name || profile.email}</h1>
-        {(profile.headline || studyLine) && <p className="mt-0.5 text-sm font-medium text-slate-600">{profile.headline || studyLine}</p>}
-        <p className="mt-0.5 truncate text-sm text-slate-500">{profile.email}</p>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          {profile.avatar_url && (
-            <button type="button" onClick={() => change(null)} disabled={busy} className="text-xs font-semibold text-slate-500 hover:text-rose-600">
-              {tx.profile.removePhoto}
-            </button>
-          )}
-        </div>
-        {progress !== undefined && progress < 100 && (
-          <div className="mt-3 max-w-xs">
-            <p className="text-xs font-semibold text-slate-600">{tx.profile.completeness(progress)}</p>
-            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-paper" aria-hidden="true">
-              <div className="h-full rounded-full bg-brand-700 transition-all" style={{ width: `${progress}%` }} />
-            </div>
-          </div>
+      <div className="min-w-0 max-w-full flex-1">
+        <h1 className="text-2xl font-bold leading-tight text-[#fff] wrap-break-word sm:text-3xl">{p.full_name || p.email}</h1>
+        {line && <p className="mt-1 text-[#fff]/90">{line}</p>}
+        {p.avatar_url && (
+          <button type="button" onClick={() => void change(null)} disabled={busy} className="mt-1 min-h-9 text-sm text-[#fff]/80 underline underline-offset-4 hover:text-[#fff]">
+            {t.noPhoto}
+          </button>
         )}
         {error && (
-          <p role="alert" className="mt-2 text-xs font-medium text-rose-700">
+          <p role="alert" className="mt-1 text-sm font-medium text-sun">
             {tx.profile.photoError}
           </p>
         )}
       </div>
-    </div>
-    </div>
-  );
-}
-
-/** Digest / reminder email toggles. Each switch saves immediately. */
-function NotificationSettings() {
-  const { tx } = useAppText();
-  const { profile, setProfile } = useAuth();
-  const [busy, setBusy] = useState<string | null>(null);
-  if (!profile) return null;
-
-  const toggle = async (key: 'digest_opt_out' | 'reminders_opt_out') => {
-    setBusy(key);
-    try {
-      setProfile(await backend.updateProfile({ [key]: !profile[key] }));
-    } catch (err) {
-      console.error('[profile] notification toggle failed', err);
-      alert(tx.saveError);
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const rows = [
-    { key: 'digest_opt_out' as const, title: tx.profile.digest, sub: tx.profile.digestFree, available: true },
-    { key: 'reminders_opt_out' as const, title: tx.profile.reminders, sub: tx.profile.remindersFree, available: true },
-  ];
-
-  return (
-    <Section Icon={Bell} title={tx.profile.notifications}>
-      <ul className="-mt-2 divide-y divide-slate-100">
-        {rows.map(({ key, title, sub, available }) => {
-          const on = available && !profile[key];
-          return (
-            <li key={key} className="flex items-center justify-between gap-4 py-3">
-              <div>
-                <p className="font-semibold text-slate-900">{title}</p>
-                <p className="text-sm text-slate-500">{sub}</p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={on}
-                aria-label={title}
-                disabled={!available || busy === key}
-                onClick={() => toggle(key)}
-                className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:cursor-not-allowed disabled:opacity-50 ${on ? 'bg-brand-600' : 'bg-slate-300'}`}
-              >
-                <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-all ${on ? 'left-6' : 'left-1'}`} />
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </Section>
-  );
-}
-
-/** Email, account type and plan; site language; log out. */
-function AccountSettings() {
-  const { tx } = useAppText();
-  const navigate = useNavigate();
-  const { lang, setLang } = useLang();
-  const { profile } = useAuth();
-  if (!profile) return null;
-  const planName = tx.profile.basic;
-
-  const logout = async () => {
-    await backend.signOut();
-    navigate('/login', { replace: true });
-  };
-
-  const rows: [string, string][] = [
-    [tx.profile.accountEmail, profile.email],
-    [tx.profile.accountType, profile.account_type === 'student' ? tx.profile.accountStudent : tx.profile.accountRegular],
-    [tx.profile.plan, planName],
-  ];
-
-  return (
-    <Section Icon={UserRound} title={tx.profile.account}>
-      <dl className="-mt-2 divide-y divide-slate-100">
-        {rows.map(([label, value]) => (
-          <div key={label} className="flex items-center justify-between gap-4 py-3">
-            <dt className="text-sm text-slate-500">{label}</dt>
-            <dd className="min-w-0 truncate text-right font-semibold text-slate-900">{value}</dd>
+      <dl className="flex gap-8 sm:gap-9">
+        {numbers.map(([n, label]) => (
+          <div key={label} className="flex flex-col-reverse text-center">
+            <dt className="text-sm text-[#fff]/85">{label}</dt>
+            <dd className="text-2xl font-bold tabular-nums">{n}</dd>
           </div>
         ))}
-        <div className="flex items-center justify-between gap-4 py-3">
-          <dt>
-            <span className="flex items-center gap-1.5 text-sm text-slate-500">
-              <Globe className="h-4 w-4" aria-hidden="true" />
-              {tx.profile.language}
-            </span>
-            <span className="block text-xs text-slate-500">{tx.profile.languageSub}</span>
-          </dt>
-          <dd className="flex rounded-full border border-line p-0.5 text-xs font-bold">
-            {(['az', 'en'] as const).map((l) => (
-              <button
-                key={l}
-                type="button"
-                onClick={() => setLang(l)}
-                aria-pressed={lang === l}
-                className={`rounded-full px-3 py-1 uppercase transition ${lang === l ? 'bg-brand-900 text-white' : 'text-slate-600'}`}
-              >
-                {l}
-              </button>
-            ))}
-          </dd>
-        </div>
-        <div className="flex items-center justify-between gap-4 pt-3">
-          <dt className="text-sm text-slate-500">{tx.profile.logoutSub}</dt>
-          <dd>
-            <button
-              type="button"
-              onClick={logout}
-              className="inline-flex items-center gap-2 rounded-full border border-rose-200 px-4 py-2 text-sm font-bold text-rose-700 transition hover:bg-rose-50"
-            >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              {tx.profile.logout}
-            </button>
-          </dd>
-        </div>
       </dl>
-    </Section>
+    </header>
+  );
+}
+
+function Tags({ names }: { names: string[] }) {
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {names.map((n) => (
+        <li key={n} className="rounded-lg bg-brand-50 px-2.5 py-1 text-sm font-medium text-brand-800">
+          {n}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** One part of the profile. An empty one says what belongs there. */
+function Card({ title, empty, onEdit, to, children }: { title: string; empty: string; onEdit?: () => void; to?: string; children: ReactNode }) {
+  const { lang } = useAppText();
+  const t = COPY[lang];
+  const label = `${title}: ${children ? t.edit : t.add}`;
+  const icon = children ? <Pencil className="h-5 w-5" aria-hidden="true" /> : <Plus className="h-5 w-5" aria-hidden="true" />;
+  const cls = '-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-brand-600 transition-colors hover:bg-brand-50';
+  return (
+    <section className="card p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-base font-semibold">{title}</h2>
+        {to ? (
+          <Link to={to} aria-label={label} title={label} className={cls}>
+            {icon}
+          </Link>
+        ) : (
+          <button type="button" onClick={onEdit} aria-label={label} title={label} className={cls}>
+            {icon}
+          </button>
+        )}
+      </div>
+      {children || <p className="pr-8 text-slate-600">{empty}</p>}
+    </section>
+  );
+}
+
+function Travels({ countries, empty }: { countries: string[]; empty: string }) {
+  const world = useWorld();
+  const known = countries.map(countryCode).filter((c) => world?.[c]);
+  // Europe, or wider when someone has been further.
+  const far = known.some((c) => {
+    const [w, s, e, n] = mainBox(world![c]);
+    return w < EUROPE[0] - 4 || s < EUROPE[1] - 8 || e > EUROPE[2] + 40 || n > EUROPE[3] + 12;
+  });
+  return (
+    <div className="card overflow-hidden">
+      <WorldMap
+        label={countries.join(', ') || empty}
+        w={480}
+        h={220}
+        box={far ? around([EUROPE, ...known.map((c) => mainBox(world![c]))]) : EUROPE}
+        marks={{ AZ: '#ffb700', ...Object.fromEntries(known.map((c) => [c, 'var(--color-brand-600)'])) }}
+      />
+      <p className={`px-4 py-3 ${countries.length ? 'text-ink' : 'text-slate-600'}`}>{countries.join(', ') || empty}</p>
+    </div>
+  );
+}
+
+/** The form of one part, over the page. Closing it without saving changes nothing. */
+function Editor({ part, profile, onClose }: { part: Part; profile: Profile; onClose: () => void }) {
+  const { tx, lang } = useAppText();
+  const t = COPY[lang];
+  const { setProfile } = useAuth();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [form, setForm] = useState<ProfilePatch>({ full_name: profile.full_name, headline: profile.headline, country: profile.country, about: profile.about, interests: profile.interests });
+  const [prefs, setPrefs] = useState<UserPrefs>(profile.prefs ?? {});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const patch = (x: ProfilePatch) => setForm((cur) => ({ ...cur, ...x }));
+  const patchPrefs = (x: Partial<UserPrefs>) => setPrefs((cur) => ({ ...cur, ...x }));
+  useEffect(() => {
+    if (!dialog.current?.open) dialog.current?.showModal();
+  }, []);
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (part === 'basics' && !form.full_name?.trim()) return setError(tx.auth.errors.nameRequired);
+    setBusy(true);
+    setError('');
+    // Only what this form shows is sent.
+    const own: Record<Part, ProfilePatch> = {
+      about: { about: form.about?.trim() },
+      interests: { interests: form.interests },
+      basics: { full_name: form.full_name?.trim(), headline: form.headline?.trim(), country: form.country, prefs: cleanPrefs(prefs) },
+      skills: { prefs: cleanPrefs(prefs) },
+      experience: { prefs: cleanPrefs(prefs) },
+    };
+    try {
+      setProfile(await backend.updateProfile(own[part]));
+      dialog.current?.close();
+    } catch (err) {
+      console.error('[profile] save failed', err);
+      setError(tx.saveError);
+      setBusy(false);
+    }
+  };
+  const interests = form.interests ?? [];
+  const about = form.about ?? '';
+  const year = new Date().getFullYear();
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-labelledby="editor-title"
+      onClose={onClose}
+      onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
+      className="m-0 mx-auto mt-auto max-h-[92dvh] w-full max-w-xl animate-[sheet-up_0.2s_ease-out] rounded-t-2xl bg-paper p-0 text-slate-700 backdrop:bg-[#1a1a1a]/50 sm:m-auto sm:rounded-2xl"
+    >
+      <form onSubmit={save} className="flex max-h-[92dvh] flex-col">
+        <header className="flex shrink-0 items-center justify-between border-b border-line bg-white py-1.5 pl-4 pr-1.5 sm:pl-5">
+          <h2 id="editor-title" className="text-lg font-bold">
+            {t[part]}
+          </h2>
+          <button type="button" onClick={() => dialog.current?.close()} aria-label={t.cancel} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-slate-100">
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </header>
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
+          {part === 'about' && (
+            <>
+              <textarea aria-label={t.about} rows={8} maxLength={2000} value={about} onChange={(e) => patch({ about: e.target.value })} placeholder={tx.profile.aboutPh} className={`${inputClass} resize-y`} />
+              <p className="text-sm text-slate-600">{tx.profile.aboutCount(about.length)}</p>
+              <ul className="flex flex-wrap gap-2">
+                {tx.profile.aboutTips.map((tip) => (
+                  <li key={tip.label}>
+                    <Chip on={false} onClick={() => patch({ about: `${about.trim() ? `${about.trimEnd()}\n` : ''}${tip.text}`.slice(0, 2000) })}>
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                      {tip.label}
+                    </Chip>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {part === 'interests' && (
+            <div className="flex flex-wrap gap-2">
+              {INTEREST_IDS.map((id) => (
+                <Chip key={id} on={interests.includes(id)} onClick={() => patch({ interests: interests.includes(id) ? interests.filter((x) => x !== id) : [...interests, id] })}>
+                  {INTERESTS[id][lang]}
+                </Chip>
+              ))}
+            </div>
+          )}
+          {part === 'basics' && (
+            <>
+              <Field label={tx.profile.name} htmlFor="p-name">
+                <input id="p-name" value={form.full_name} maxLength={80} autoComplete="name" onChange={(e) => patch({ full_name: e.target.value })} className={inputClass} />
+              </Field>
+              <Field label={tx.profile.headline} htmlFor="p-headline">
+                <input id="p-headline" value={form.headline} maxLength={80} onChange={(e) => patch({ headline: e.target.value })} placeholder={tx.profile.headlinePh} className={inputClass} />
+              </Field>
+              <Field label={tx.profile.occupation}>
+                <div className="flex flex-wrap gap-2">
+                  {OCCUPATIONS.map((o) => (
+                    <Chip key={o} on={prefs.occupation === o} onClick={() => patchPrefs({ occupation: prefs.occupation === o ? undefined : o })}>
+                      {tx.profile.occupations[o]}
+                    </Chip>
+                  ))}
+                </div>
+              </Field>
+              <Field label={tx.profile.school} htmlFor="p-school">
+                <input id="p-school" value={prefs.school ?? ''} maxLength={100} onChange={(e) => patchPrefs({ school: e.target.value })} placeholder={tx.profile.schoolPh} className={inputClass} />
+              </Field>
+              <Field label={tx.profile.field} htmlFor="p-field">
+                <input id="p-field" value={prefs.field ?? ''} maxLength={100} onChange={(e) => patchPrefs({ field: e.target.value })} placeholder={tx.profile.fieldPh} className={inputClass} />
+              </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label={tx.profile.country} htmlFor="p-country">
+                  <select id="p-country" value={form.country} onChange={(e) => patch({ country: e.target.value })} className={inputClass}>
+                    <option value="">{tx.profile.countryPh}</option>
+                    {COUNTRIES.map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label={tx.profile.birthYear} htmlFor="p-birth" hint={tx.profile.birthYearHint}>
+                  <select id="p-birth" value={prefs.birth_year ?? ''} onChange={(e) => patchPrefs({ birth_year: Number(e.target.value) || undefined })} className={inputClass}>
+                    <option value="">{tx.profile.birthYearPh}</option>
+                    {Array.from({ length: 50 }, (_, k) => year - 12 - k).map((y) => (
+                      <option key={y}>{y}</option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+              <Field label={tx.profile.linkedin} htmlFor="p-linkedin">
+                <input id="p-linkedin" type="url" value={prefs.linkedin ?? ''} maxLength={200} onChange={(e) => patchPrefs({ linkedin: e.target.value })} placeholder="https://linkedin.com/in/…" className={inputClass} />
+              </Field>
+            </>
+          )}
+          {part === 'skills' && (
+            <>
+              <Field label={tx.profile.sectionLanguages}>
+                <LanguagesEditor value={prefs.languages ?? []} onChange={(languages) => patchPrefs({ languages })} />
+              </Field>
+              <Field label={tx.profile.sectionSkills}>
+                <SkillsEditor value={prefs.skills ?? []} onChange={(skills) => patchPrefs({ skills })} />
+              </Field>
+            </>
+          )}
+          {part === 'experience' && <ExperienceEditor value={prefs.experiences ?? []} onChange={(experiences) => patchPrefs({ experiences })} />}
+        </div>
+        <footer className="shrink-0 border-t border-line bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-5">
+          {error && (
+            <p role="alert" className="mb-2 font-medium text-rose-700">
+              {error}
+            </p>
+          )}
+          <button type="submit" disabled={busy} className="btn-primary min-h-12 w-full">
+            {busy && <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />}
+            {t.save}
+          </button>
+        </footer>
+      </form>
+    </dialog>
   );
 }

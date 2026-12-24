@@ -67,7 +67,7 @@ export function ProgramQuestions({ scope }: { scope: string }) {
       {questions?.length === 0 && <p className="mt-5 text-slate-600">{c.empty}</p>}
       <div className="mt-5 space-y-3">
         {questions?.map(q => (
-          <div key={q.id} className="rounded-2xl border border-line bg-white p-4">
+          <div key={q.id} className="card p-4">
             <div className="flex items-start gap-3">
               <details className="min-w-0 flex-1">
                 <summary className="cursor-pointer break-words font-bold text-slate-900">{q.title}<span className="mt-1 block text-xs font-normal text-slate-500">{q.author_name}, {formatDate(q.created_at.slice(0, 10), lang)}, {q.answers.length} {c.replies}</span></summary>

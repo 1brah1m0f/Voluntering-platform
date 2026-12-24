@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Building2, ExternalLink, Users } from 'lucide-react';
+import { ArrowLeft, BookOpen, Building2, CalendarRange, ExternalLink, Users, Wifi } from 'lucide-react';
 import { ProgramQuestions } from '../ProgramQuestions';
 import { AiTools, useAiInfo } from '../AiTools';
 import { GUIDES } from '../../content/guides';
@@ -8,13 +8,14 @@ import { programPageByName } from '../../content/programs';
 import { ShareCard } from '../ShareTools';
 import { useAuth } from '../AuthContext';
 import { useData } from '../DataContext';
-import { DateTile, DaysLeft, OpportunityRow, RowList } from '../OpportunityRow';
+import { DateTile, OpportunityRow, RowList } from '../OpportunityRow';
+import { StoryOffer } from '../story/StoryOffer';
 import { COSTS, INTERESTS, KINDS, STATUSES, STATUS_ORDER, type InterestId } from '../taxonomy';
 import { useAppText } from '../text';
 import type { Opportunity, Peer, Status } from '../types';
 import { prepItems, tripItems, type PrepItem, type TripItem } from '../checklist';
-import { ageFit, ageRange } from '../personal';
-import { Avatar, ErrorState, ProgramBadge, SaveButton, Spinner, inputClass } from '../ui';
+import { ageFit, ageRange, countryFlag, durationDays } from '../personal';
+import { Avatar, Chip, ErrorState, ProgramLogo, SaveButton, Spinner, inputClass } from '../ui';
 import { backend } from '../backend';
 import { daysUntil, formatDate, formatRange } from '../util';
 
@@ -25,6 +26,7 @@ export default function DetailPage() {
   const { userId, profile } = useAuth();
   const ai = useAiInfo(!!profile);
   const [busy, setBusy] = useState(false);
+  const [news, setNews] = useState<Status | null>(null);
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') === 'letter' || params.get('tab') === 'review' ? (params.get('tab') as 'letter' | 'review') : 'about';
   // Mount the AI tools on first visit and keep them, so drafts survive tab switches.
@@ -79,7 +81,7 @@ export default function DetailPage() {
     return (
       <div>
         {back}
-        <p className="mt-10 rounded-2xl border border-line bg-white px-6 py-14 text-center text-slate-700">{tx.detail.notFound}</p>
+        <p className="mt-10 card px-6 py-14 text-center text-slate-700">{tx.detail.notFound}</p>
       </div>
     );
   }
@@ -89,6 +91,7 @@ export default function DetailPage() {
     setBusy(true);
     try {
       await setStatus(o.id, s);
+      setNews(s);
     } catch (err) {
       console.error('[status] failed', err);
       alert(tx.saveError);
@@ -121,6 +124,7 @@ export default function DetailPage() {
     try {
       if (!item && !(await save(o.id))) return; // free-plan limit dialog is shown
       await setStatus(o.id, 'applied');
+      setNews('applied');
     } catch (err) {
       console.error('[status] failed', err);
       alert(tx.saveError);
@@ -132,11 +136,10 @@ export default function DetailPage() {
 
   const age = ageRange(o);
   const place = o.is_online ? tx.list.online : [o.city, o.country].filter(Boolean).join(', ');
-  // In the order people decide: who pays, where, when, am I the right age.
+  const days = durationDays(o);
+  const tile = 'flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white text-ink shadow-card';
   const facts = [
     { label: tx.detail.costs, value: COSTS[o.costs][lang], strong: o.costs === 'full' },
-    ...(place ? [{ label: tx.detail.where, value: place }] : []),
-    ...(o.start_date || o.end_date ? [{ label: tx.detail.when, value: formatRange(o.start_date, o.end_date, lang) }] : []),
     ...(age ? [{ label: tx.detail.age, value: tx.card.age(age[0], age[1]) }] : []),
     { label: tx.detail.type, value: KINDS[o.kind][lang] },
     ...(o.organizer && o.organizer !== o.program ? [{ label: tx.detail.organizer, value: o.organizer }] : []),
@@ -178,53 +181,78 @@ export default function DetailPage() {
   return (
     <div>
       {back}
-      <header className="mt-4 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7">
-        <ProgramBadge program={o.program} size="hero" />
-        <div className="min-w-0">
-          {programPage ? (
-            <Link to={`/programs/${programPage.slug}`} className="font-semibold text-brand-700 underline-offset-4 hover:underline">
-              {o.program}
-            </Link>
-          ) : (
-            <p className="font-semibold text-slate-600">{o.program}</p>
-          )}
-          <h1 className="page-title mt-1">{o.title}</h1>
-        </div>
+      <header className="mt-2">
+        {programPage ? (
+          <Link to={`/programs/${programPage.slug}`} aria-label={o.program} className="inline-flex min-h-11 items-center">
+            <ProgramLogo program={o.program} className="h-9! max-w-44!" />
+          </Link>
+        ) : (
+          <ProgramLogo program={o.program} className="h-9! max-w-44!" />
+        )}
+        <h1 className="page-title mt-2.5 max-w-4xl">{o.title}</h1>
       </header>
 
-      <div className="mt-6 grid items-start gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr]">
-        <section aria-label={tx.card.deadline} className="rounded-2xl border border-line bg-white p-4 sm:p-5 lg:col-start-2 lg:row-start-1">
-            <div className="flex items-center gap-4">
-              <DateTile deadline={o.deadline} />
-              <div>
-                <p className="text-[0.9375rem] text-slate-600">{tx.card.deadline}</p>
-                <p className="font-semibold text-ink">{formatDate(o.deadline, lang)}</p>
-                <DaysLeft deadline={o.deadline} />
+      {/* What decides whether to read on: when it closes, when it happens, where. */}
+      <ul className="mt-5 grid gap-x-8 gap-y-3.5 sm:grid-cols-[repeat(3,auto)] sm:justify-start">
+        <li className="flex items-center gap-3.5">
+          <DateTile deadline={o.deadline} />
+          <span>
+            <span className="block font-semibold text-ink">{tx.daysLeft(daysUntil(o.deadline))}</span>
+            <span className="block text-sm text-slate-600">{tx.card.until(formatDate(o.deadline, lang))}</span>
+          </span>
+        </li>
+        {(o.start_date || o.end_date) && (
+          <li className="flex items-center gap-3.5">
+            <span className={tile}>
+              <CalendarRange className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <span>
+              <span className="block font-semibold text-ink">{formatRange(o.start_date, o.end_date, lang)}</span>
+              {days !== null && <span className="block text-sm text-slate-600">{tx.detail.lasts(days)}</span>}
+            </span>
+          </li>
+        )}
+        {place && (
+          <li className="flex items-center gap-3.5">
+            <span className={tile}>{o.is_online ? <Wifi className="h-6 w-6" aria-hidden="true" /> : <span aria-hidden="true" className="text-2xl leading-none">{countryFlag(o.country)}</span>}</span>
+            <span>
+              <span className="block font-semibold text-ink">{o.is_online ? tx.list.online : o.city || o.country}</span>
+              {!o.is_online && o.city && <span className="block text-sm text-slate-600">{o.country}</span>}
+            </span>
+          </li>
+        )}
+      </ul>
+
+      <div className="mt-6 grid items-start gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr]">
+        <section aria-label={tx.detail.status} className={`card p-4 sm:p-5 lg:col-start-2 lg:row-start-1 ${item ? '' : 'max-lg:hidden'}`}>
+          {/* Phones get these buttons in the bar at the bottom of the screen instead. */}
+          <div className="hidden space-y-2 lg:block">
+            {showApplied ? appliedQuestion : applyLink('w-full')}
+            {!item && <SaveButton id={o.id} withLabel className="w-full" />}
+          </div>
+          {item && (
+            <div className="lg:mt-5 lg:border-t lg:border-line lg:pt-4">
+              <h2 className="text-base font-semibold">{tx.detail.status}</h2>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                {STATUS_ORDER.map((s) => (
+                  <Chip key={s} on={item.status === s} onClick={() => !busy && item.status !== s && void changeStatus(s)}>
+                    {STATUSES[s][lang]}
+                  </Chip>
+                ))}
               </div>
             </div>
-            {/* Phones get these buttons in the bar at the bottom of the screen instead. */}
-            <div className="mt-5 hidden space-y-2 lg:block">
-              {showApplied ? appliedQuestion : applyLink('w-full')}
-              {!item && <SaveButton id={o.id} withLabel className="w-full" />}
+          )}
+          {news && (
+            <div className="mt-3">
+              <StoryOffer o={o} status={news} onClose={() => setNews(null)} />
             </div>
-            {item && <div className="mt-5 border-t border-line pt-4">
-              <label className="block">
-                <span className="mb-1.5 block font-semibold text-ink">{tx.detail.status}</span>
-                <select value={item.status} disabled={busy} onChange={(e) => changeStatus(e.target.value as Status)} className={`${inputClass} font-semibold`}>
-                  {STATUS_ORDER.map((s) => (
-                    <option key={s} value={s}>
-                      {STATUSES[s][lang]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>}
-            <p className="mt-3 text-sm text-slate-600">{closed ? tx.detail.closedHint : tx.detail.applyHint}</p>
+          )}
+          <p className="mt-3 text-sm text-slate-600">{closed ? tx.detail.closedHint : tx.detail.applyHint}</p>
         </section>
 
         <aside className="order-2 space-y-5 lg:order-none lg:col-start-2 lg:row-start-2">
           {item && (
-            <section className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+            <section className="card p-4 sm:p-5">
               <PrepChecklist o={o} checklist={item.checklist ?? []} note={item.note ?? ''} trip={item.status === 'accepted'} />
               <button type="button" onClick={remove} className="mt-3 min-h-11 text-[0.9375rem] font-medium text-slate-600 underline underline-offset-4 hover:text-rose-700">
                 {tx.detail.remove}
@@ -261,7 +289,7 @@ export default function DetailPage() {
           )}
           <div hidden={tab !== 'about'}>
             <h2 className="sr-only">{tx.detail.about}</h2>
-            <dl className="divide-y divide-line rounded-2xl border border-line bg-white px-4 sm:px-5">
+            <dl className="card divide-y divide-line px-4 sm:px-5">
               {facts.map(({ label, value, strong }) => (
                 <div key={label} className="grid grid-cols-[6.5rem_1fr] gap-3 py-3 sm:grid-cols-[9rem_1fr]">
                   <dt className="text-slate-600">{label}</dt>
@@ -296,7 +324,7 @@ export default function DetailPage() {
       <SimilarOpportunities current={o} />
 
       {/* Phones: the main action stays in reach, and "did you apply?" is asked here, where it is seen. */}
-      <div className="sticky bottom-[calc(var(--tabbar,0px)+0.75rem)] z-30 mt-6 rounded-2xl border border-line bg-white p-3 shadow-soft lg:hidden">
+      <div className="sticky bottom-[calc(var(--tabbar,0px)+0.75rem)] z-30 mt-6 rounded-2xl bg-white p-2.5 shadow-soft lg:hidden">
         {showApplied ? (
           appliedQuestion
         ) : (
@@ -529,7 +557,7 @@ function SimilarOpportunities({ current }: { current: Opportunity }) {
       </h2>
       <RowList>
         {similar.map(({ o }) => (
-          <OpportunityRow key={o.id} o={o} />
+          <OpportunityRow key={o.id} o={o} action={<SaveButton id={o.id} plain />} />
         ))}
       </RowList>
     </section>
