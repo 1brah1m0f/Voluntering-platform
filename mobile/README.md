@@ -34,7 +34,7 @@ Every push that touches `mobile/` tests the app, builds it and uses it on an emu
 Android app → the run → Artifacts.
 
 To publish, raise `version` in `pubspec.yaml`, then GitHub → Releases → Draft a new release, with a
-new tag like `android-v2.2`. The workflow adds `openly.apk` to it.
+new tag like `android-v2.3`. The workflow adds `openly.apk` to it.
 
 ## Signing key
 

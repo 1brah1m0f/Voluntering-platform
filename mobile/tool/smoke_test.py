@@ -137,6 +137,22 @@ wait_for(r"Hamısı 1")
 tap(wait_for(r"(?s)gün qalıb|bitir"))
 wait_for("Rəsmi səhifədə müraciət et")
 picture("04-detail")
+# A picture for a story goes to the phone's own share sheet.
+tap(wait_for("^Paylaş$"))
+tap(wait_for("Story şəkli"))
+wait_for("Story hazırla")
+time.sleep(2)
+picture("04a-story")
+tap(wait_for(r"^Paylaş$"))
+time.sleep(6)
+if on_top() == PACKAGE:
+    picture("failed")
+    fail("The share sheet did not open")
+picture("04a-share-sheet")
+note(f"A story picture was handed to {on_top()}")
+back()
+wait_for("Story hazırla")
+back()
 scroll_to("Müraciətə hazırlaş")
 picture("04b-detail")
 scroll_to("Sual-cavab")
@@ -150,6 +166,33 @@ picture("05b-chat")
 tap(wait_for("Xərcləri tam qarşılananlar|Onlayn proqramlar"))
 wait_for("Cavab fürsətlər siyahısından")
 picture("05c-answer")
+
+# A document is added from the phone's files, and the file chooser of any app then offers it.
+pdf = pathlib.Path("sinaq.pdf")
+pdf.write_bytes(b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n")
+adb("push", str(pdf), "/sdcard/Download/sinaq.pdf")
+adb("shell", "content", "call", "--uri", "content://media/external/file", "--method", "scan_volume", "--arg", "external_primary")
+tap(wait_for(TAB % "Menyu"))
+tap(scroll_to("^Sənədlərim"))
+tap(wait_for("^CV"))
+tap(wait_for("^Fayl seç"))
+time.sleep(3)
+picture("05d-chooser")
+tap(wait_for(r"sinaq"))
+wait_for(r"sinaq\.pdf, \d+ KB")
+picture("05e-documents")
+back()
+adb("shell", "am", "start", "-a", "android.intent.action.OPEN_DOCUMENT", "-c", "android.intent.category.OPENABLE", "-t", "'*/*'")
+time.sleep(4)
+tap(wait_for("(?i)show roots|roots"))
+picture("05f-roots")
+tap(wait_for(r"^Openly$|Sənədlərim"))
+wait_for(r"sinaq\.pdf")
+picture("05g-openly-folder")
+note("The file chooser of other apps shows the Openly folder with the document")
+adb("shell", "input", "keyevent", "HOME")
+start()
+wait_for(TAB % "Menyu")
 
 # Google opens in the browser, and the site's page brings the answer back to the app.
 tap(wait_for(TAB % "Menyu"))
@@ -210,7 +253,45 @@ adb("shell", "input", "swipe", "540", "1700", "540", "500", "300")
 time.sleep(1)
 picture("14-home-down")
 note("Without internet the kept list and the map open and a note is saved")
+# With the app closed, the phone finds openings it hasn't told about yet. To have some, the app's
+# memory of the last look is set back, which only a test phone allows.
+adb("root")
+time.sleep(5)
+adb("wait-for-device")
+offset = 12 - int(adb("shell", "date", "-u", "+%H"))
+# Noon: at night the app stays silent.
+adb("shell", "cmd", "alarm", "set-timezone", f"Etc/GMT{-offset:+d}" if offset else "Etc/GMT")
+data = f"/data/data/{PACKAGE}"
+adb("shell", "am", "force-stop", PACKAGE)
+adb("shell", f"rm -f {data}/no_backup/androidx.work.workdb*")
+start()
+wait_for(r"\d+ açıq fürsət var", 40)
+time.sleep(3)
+adb("shell", "input", "keyevent", "HOME")
+time.sleep(2)
+adb("shell", f"kill -9 $(pidof {PACKAGE})")
+settings = f"{data}/shared_prefs/new_openings.xml"
+adb("shell", f"sed 's|name=\"since\">[^<]*<|name=\"since\">2020-01-01T00:00:00+00:00<|' {settings} > /data/local/tmp/new.xml && cat /data/local/tmp/new.xml > {settings}")
+if "2020-01-01" not in adb("shell", "cat", settings):
+    fail("The app did not ask the phone to look for new openings")
 adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
+for _ in range(60):
+    if "yeni fürsət" in adb("shell", "dumpsys", "notification", "--noredact"):
+        break
+    time.sleep(3)
+else:
+    print(adb("shell", "logcat", "-d", "-s", "WM-WorkerWrapper", "WM-GreedyScheduler", "AndroidRuntime")[-3000:])
+    fail("No notification about new openings")
+adb("shell", "cmd", "statusbar", "expand-notifications")
+time.sleep(2)
+picture("15-notification")
+tap(wait_for(r"\d+ yeni fürsət|Yeni fürsət"))
+time.sleep(4)
+if on_top() != PACKAGE:
+    fail("The notification did not open the app")
+picture("16-from-notification")
+note("With the app closed the phone found new openings, and the notification opens the app")
+
 
 crash = adb("logcat", "-d", "-b", "crash")
 if PACKAGE in crash:
