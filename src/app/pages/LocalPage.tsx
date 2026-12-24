@@ -153,7 +153,7 @@ export function LocalProgramPage({ p }: { p: LocalProgram }) {
     <div>
       <BackLink to="/programs" label={tx.local.short} />
       <header className="mt-3">
-        {programLogo(p.name) && <ProgramLogo program={p.name} className="mb-3 h-11! max-w-48!" />}
+        {programLogo(p.name) && <ProgramLogo program={p.name} className="mb-3 h-11! w-fit max-w-48!" />}
         <h1 className="page-title">{p.name}</h1>
         <p className="mt-0.5 text-lg text-slate-600">{p.tagline}</p>
       </header>

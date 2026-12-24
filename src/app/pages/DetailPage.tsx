@@ -207,7 +207,7 @@ export default function DetailPage() {
             <ProgramLogo program={o.program} className="h-9! max-w-44!" />
           </Link>
         ) : (
-          <ProgramLogo program={o.program} className="h-9! max-w-44!" />
+          <ProgramLogo program={o.program} className="h-9! w-fit max-w-44!" />
         )}
         <h1 className="page-title mt-2.5 max-w-4xl">{o.title}</h1>
       </header>

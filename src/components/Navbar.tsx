@@ -12,7 +12,8 @@ export default function Navbar({ back }: { back?: { from: string } }) {
     { to: '/app/map', label: t.nav.map },
     { to: '/app/chat', label: t.nav.chat },
     { to: '/programs', label: t.nav.local },
-    { to: '/guides', label: t.nav.guides },
+    // Not enough room for the fifth one on a tablet: it is in the menu there.
+    { to: '/guides', label: t.nav.guides, wide: true },
   ];
   return (
     <header className="sticky top-0 z-50 band print:hidden">
@@ -29,7 +30,7 @@ export default function Navbar({ back }: { back?: { from: string } }) {
               key={l.to}
               to={l.to}
               end={l.end}
-              className={({ isActive }) => `whitespace-nowrap rounded-full px-2.5 py-2 text-[0.9375rem] lg:px-3.5 font-medium transition-colors ${isActive ? 'bg-[#fff]/15 text-[#fff] ring-1 ring-[#fff]' : 'text-[#fff]/90 hover:bg-[#fff]/10 hover:text-[#fff]'}`}
+              className={({ isActive }) => `${l.wide ? 'max-lg:hidden ' : ''}whitespace-nowrap rounded-full px-2.5 py-2 text-[0.9375rem] lg:px-3.5 font-medium transition-colors ${isActive ? 'bg-[#fff]/15 text-[#fff] ring-1 ring-[#fff]' : 'text-[#fff]/90 hover:bg-[#fff]/10 hover:text-[#fff]'}`}
             >
               {l.label}
             </NavLink>
@@ -43,9 +44,9 @@ export default function Navbar({ back }: { back?: { from: string } }) {
             {t.nav.cta}
           </Link>
           <SiteMenu label={t.nav.menu} button={<Menu className="h-6 w-6" aria-hidden="true" />}>
-            <ul className="pb-2 md:hidden">
+            <ul className="pb-2 lg:hidden">
               {links.map((l) => (
-                <li key={l.to}>
+                <li key={l.to} className={l.wide ? '' : 'md:hidden'}>
                   <Link to={l.to} className={menuItemClass}>
                     {l.label}
                   </Link>
@@ -57,7 +58,7 @@ export default function Navbar({ back }: { back?: { from: string } }) {
                 </Link>
               </li>
             </ul>
-            <div className="max-md:contents md:[&>div]:border-t-0 md:[&>div]:pt-0">
+            <div className="max-lg:contents lg:[&>div]:border-t-0 lg:[&>div]:pt-0">
               <DisplaySettings />
             </div>
           </SiteMenu>
