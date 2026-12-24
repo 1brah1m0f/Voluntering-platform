@@ -16,7 +16,7 @@ import { KINDS } from '../taxonomy';
 import { useAppText } from '../text';
 import type { Kind, Opportunity } from '../types';
 import { Chip, ErrorState, SaveButton, Spinner } from '../ui';
-import { daysUntil } from '../util';
+import { daysUntil, isOpenEnded } from '../util';
 
 const ONLINE = 'online';
 const START: L.LatLngTuple = [48, 20];
@@ -296,8 +296,8 @@ export default function MapPage() {
                     </span>
                     <span className="block truncate text-sm text-slate-600">{items[0].title}</span>
                     <span className="block text-sm text-slate-600">
-                      {items.length > 1 && `${t.first} `}
-                      <DaysLeft deadline={items[0].deadline} className={items.length > 1 ? 'lowercase' : ''} />
+                      {items.length > 1 && !isOpenEnded(items[0].deadline) && `${t.first} `}
+                      <DaysLeft deadline={items[0].deadline} className={items.length > 1 && !isOpenEnded(items[0].deadline) ? 'lowercase' : ''} />
                     </span>
                   </span>
                   <ChevronUp className="h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />

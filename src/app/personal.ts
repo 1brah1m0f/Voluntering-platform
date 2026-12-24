@@ -1,5 +1,7 @@
+import { statedAges } from './details';
 import { completeness } from './profileProgress';
 import type { LangLevel, Opportunity, Profile, ProfileTheme, SavedItem, UserPrefs } from './types';
+import { isOpenEnded } from './util';
 
 // Personalisation helpers: profile colours, age rules, the travel "passport",
 // achievements. Labels live in text.ts.
@@ -48,22 +50,31 @@ export function visitedCountries(prefs: UserPrefs | undefined, accepted: Pick<Op
 
 /**
  * Typical age limits: youth exchanges 13–30, European Solidarity Corps 18–30,
- * training courses and seminars 18+. Calls can differ; this is only a hint.
+ * training courses and seminars 18+. Calls can differ; this is only a hint. A limit that the
+ * listing itself names comes first.
  */
-export function ageRange(o: Pick<Opportunity, 'kind' | 'program'>): [number, number | null] | null {
+export function ageRange(o: Pick<Opportunity, 'kind' | 'program'> & { description?: string }): [number, number | null] | null {
+  const stated = statedAges(o.description ?? '');
+  if (stated) return stated;
   if (o.program === 'European Solidarity Corps') return [18, 30];
   if (o.kind === 'youth_exchange') return [13, 30];
   if (o.kind === 'training' || o.kind === 'seminar') return [18, null];
   return null;
 }
 
+/** The year that an age limit is about: when it starts, or this one for programmes without a deadline. */
+export function yearOf(o: Pick<Opportunity, 'deadline' | 'start_date'>): number {
+  const when = o.start_date ?? (isOpenEnded(o.deadline) ? null : o.deadline);
+  return when ? Number(when.slice(0, 4)) : new Date().getFullYear();
+}
+
 /** Whether the user's age fits the usual limits ('young' / 'old' when it doesn't, null when unknown). */
-export function ageFit(o: Pick<Opportunity, 'kind' | 'program' | 'deadline' | 'start_date'>, birthYear?: number): 'ok' | 'young' | 'old' | null {
+export function ageFit(o: Pick<Opportunity, 'kind' | 'program' | 'deadline' | 'start_date'> & { description?: string }, birthYear?: number): 'ok' | 'young' | 'old' | null {
   const range = ageRange(o);
   if (!birthYear || !range) return null;
   // Age in the year the activity starts; the year difference can be one more than
   // the real age, so the upper limit gets a year of slack.
-  const age = Number((o.start_date ?? o.deadline).slice(0, 4)) - birthYear;
+  const age = yearOf(o) - birthYear;
   if (age < range[0]) return 'young';
   if (range[1] !== null && age > range[1] + 1) return 'old';
   return 'ok';

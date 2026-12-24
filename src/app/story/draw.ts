@@ -5,7 +5,7 @@ import { inPlace } from '../chat/templates';
 import { countryCode } from '../personal';
 import { KINDS } from '../taxonomy';
 import type { Opportunity } from '../types';
-import { dayMonth, daysUntil, formatRange } from '../util';
+import { dayMonth, daysUntil, formatRange, isOpenEnded } from '../util';
 
 /** Colours of a picture. They don't follow the site's theme: others see them. */
 export const LOOKS = {
@@ -49,7 +49,7 @@ export function storiesAbout(o: Opportunity, lang: Lang): Story[] {
   const where = o.is_online || !o.country ? '' : inPlace(o.country, lang);
   return [
     ...(daysUntil(o.deadline) >= 0
-      ? [{ ...base, id: 'open', name: az ? 'Bu proqram var' : 'This is open', lead: KINDS[o.kind][lang], headline: o.title, facts, label: `${az ? 'Son tarix' : 'Apply by'} ${dayMonth(o.deadline, lang).join(' ')}` }]
+      ? [{ ...base, id: 'open', name: az ? 'Bu proqram var' : 'This is open', lead: KINDS[o.kind][lang], headline: o.title, facts, label: isOpenEnded(o.deadline) ? (az ? 'Daimi qəbul' : 'Always open') : `${az ? 'Son tarix' : 'Apply by'} ${dayMonth(o.deadline, lang).join(' ')}` }]
       : []),
     { ...base, id: 'applied', name: az ? 'Müraciət etdim' : 'I applied', headline: az ? 'Müraciət etdim' : 'I applied', text: o.title, facts: facts.slice(0, 2) },
     { ...base, id: 'accepted', name: az ? 'Qəbul olundum' : 'I got in', headline: az ? 'Qəbul olundum!' : 'I got in!', text: o.title, facts: facts.slice(0, 2) },

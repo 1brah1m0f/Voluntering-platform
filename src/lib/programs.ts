@@ -37,6 +37,27 @@ const MORE_LOGOS: Record<string, string> = {
   EPFL: '/logos/epfl.png',
   JINR: '/logos/jinr.png',
   'Qızıl Aypara': '/logos/azerbaijan-red-crescent.svg',
+  // Programmes in Azerbaijan (src/content/local-programs.json).
+  'Gənc DOST': '/logos/konullu-dost.png',
+  'İnklüziv DOST': '/logos/konullu-dost.png',
+  DigiDOST: '/logos/konullu-dost.png',
+  TeleDOST: '/logos/konullu-dost.png',
+  'Vergi könüllüləri': '/logos/state-tax-service.png',
+  'Naxçıvan vergi könüllüləri': '/logos/state-tax-service.png',
+  'Könüllü gömrükçü': '/logos/state-customs-committee.png',
+  'Ədliyyə Könüllüləri': '/logos/ministry-of-justice-az.png',
+  'IDEA Könüllüləri': '/logos/idea.png',
+  'Könüllü TƏBİB': '/logos/tabib.png',
+  'TTKF Könüllü Proqramı': '/logos/student-loan-fund.png',
+  'ASAN TTKF könüllüləri': '/logos/student-loan-fund.png',
+  'YARAT Könüllüləri': '/logos/yarat.png',
+  'AFFA Könüllüləri': '/logos/affa.png',
+  'Formula 1 könüllüləri': '/logos/azerbaijan-grand-prix.png',
+  'Formula 1 marşalları': '/logos/azerbaijan-grand-prix.png',
+  'Bakı Zooloji Parkı könüllüləri': '/logos/baku-zoo.png',
+  'Gimnastika könüllüləri': '/logos/azerbaijan-gymnastics.png',
+  'Gənclər və İdman Nazirliyi könüllüləri': '/logos/ministry-of-youth-az.png',
+  'Metro könüllüləri': '/logos/baku-metro.png',
 };
 
 export function programLogo(name: string): string | undefined {

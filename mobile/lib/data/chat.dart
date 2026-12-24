@@ -2,13 +2,14 @@ import 'dart:math';
 
 import 'content.dart';
 import 'dates.dart';
+import 'details.dart';
 import 'filters.dart';
 import 'model.dart';
 import 'person.dart';
 
 /// One message of the chat.
 class ChatLine {
-  const ChatLine(this.text, {this.mine = false, this.ids = const [], this.next = const [], this.source = '', this.guide = ''});
+  const ChatLine(this.text, {this.mine = false, this.ids = const [], this.next = const [], this.source = '', this.guide = '', this.local = ''});
   final String text;
 
   /// Written by the person.
@@ -26,11 +27,14 @@ class ChatLine {
   /// Address of a guide shown under the answer.
   final String guide;
 
-  Map<String, dynamic> toJson() => {'text': text, 'mine': mine, 'ids': ids, 'next': next, 'source': source, 'guide': guide};
+  /// Id of a local programme shown under the answer.
+  final String local;
+
+  Map<String, dynamic> toJson() => {'text': text, 'mine': mine, 'ids': ids, 'next': next, 'source': source, 'guide': guide, 'local': local};
 
   static ChatLine? fromJson(Object? j) => switch (j) {
     {'text': final String text, 'mine': final bool mine, 'ids': final List<dynamic> ids, 'next': final List<dynamic> next, 'source': final String source} =>
-      ChatLine(text, mine: mine, ids: ids.cast(), next: next.cast(), source: source, guide: '${j['guide'] ?? ''}'),
+      ChatLine(text, mine: mine, ids: ids.cast(), next: next.cast(), source: source, guide: '${j['guide'] ?? ''}', local: '${j['local'] ?? ''}'),
     _ => null,
   };
 }
@@ -126,8 +130,9 @@ class Wish {
         (kind == null || o.kind == kind) &&
         (topic == null || o.interests.contains(topic)) &&
         (program == null || o.program == program) &&
-        (month == null || o.startDate?.month == month || (o.startDate == null && o.deadline.month == month)) &&
-        (age == null || const {null, AgeFit.ok}.contains(ageFit(o, (o.startDate ?? o.deadline).year - age!))) &&
+        // A programme without a deadline belongs to no month.
+        (month == null || o.startDate?.month == month || (o.startDate == null && !o.alwaysOpen && o.deadline.month == month)) &&
+        (age == null || const {null, AgeFit.ok}.contains(ageFit(o, yearOf(o) - age!))) &&
         (!online || o.isOnline) &&
         (!funded || o.fullyFunded) &&
         (!paid || const {'none', 'partial'}.contains(o.costs)) &&
@@ -271,6 +276,45 @@ Wish understand(String text, {Iterable<String> cities = const []}) {
   );
 }
 
+/// Words that many programmes have in their names.
+final _nameWords = RegExp(r'^(konullu|azerbaycan|proqram|cemiyyet|ittifaq|birliy|teskilat|layihe|merkez|fond|inkisaf|gencl|ve$)');
+
+/// The local programme that a question names, also one that takes nobody now: "ASAN könüllüsü necə olum?".
+/// Short names are also everyday words (dost, yarat), so those need "könüllü" next to them, or capitals.
+LocalProgram? localIn(String question) {
+  final words = _words(question);
+  final volunteer = words.any((w) => w.startsWith('konullu'));
+  List<String> split(String name) => name.split(RegExp(r'[^\p{L}\d]+', unicode: true)).where((n) => n.isNotEmpty).toList();
+  // With or without an ending, which is short after a short word: "dosta", but not "dostlarım".
+  bool same(String word, String n) => word.startsWith(n) && (n.length > 4 || word.length <= n.length + 2);
+  bool sure(String n) =>
+      plain(n).length > 5 ||
+      volunteer ||
+      (n == n.toUpperCase() && RegExp('(^|[^\\p{L}])$n(?!\\p{Lu})', unicode: true).hasMatch(question));
+  bool inOrder(List<String> names) {
+    for (var i = 0; i + names.length <= words.length; i++) {
+      if (names.indexed.every((n) => same(words[i + n.$1], plain(n.$2)))) return true;
+    }
+    return false;
+  }
+
+  int size(Iterable<String> names) => names.join().length;
+  // How much of the question is the name of this programme.
+  int match(LocalProgram p) {
+    final own = split(p.name).where((n) => !_nameWords.hasMatch(plain(n)));
+    final phrases = [p.name, ...p.aka].map(split).where((names) => inOrder(names) && (names.length > 1 || sure(names.first)));
+    return [0, if (own.every((n) => sure(n) && words.any((w) => same(w, plain(n))))) size(own), ...phrases.map(size)].reduce(max);
+  }
+
+  LocalProgram? best;
+  var most = 0;
+  for (final p in Content.all.localPrograms) {
+    final n = match(p);
+    if (n > most) (best, most) = (p, n);
+  }
+  return best;
+}
+
 /// What the answers are made from.
 class Asked {
   Asked(
@@ -321,13 +365,14 @@ typedef Reply = ({ChatLine line, Wish wish, bool sure});
 /// [Reply.sure] is false when no template fits; then the AI is asked, if there is one.
 Reply answerFromList(Asked q) {
   var wish = understand(q.question, cities: [for (final o in q.open) o.city]);
-  Reply say(String text, {Iterable<Opportunity> found = const [], String guide = '', bool sure = true}) => (
+  Reply say(String text, {Iterable<Opportunity> found = const [], String guide = '', String local = '', bool sure = true}) => (
     line: ChatLine(
       text,
       ids: [for (final o in found.take(4)) o.id],
       next: suggestions(q.open, q.now, saved: q.saved, turn: q.turn + 1, except: q.question).take(3).toList(),
       source: q.source,
       guide: guide,
+      local: local,
     ),
     wish: wish,
     sure: sure,
@@ -345,7 +390,7 @@ Reply answerFromList(Asked q) {
       first == null
           ? 'Salam! Hazırda açıq fürsət yoxdur, yenisi çıxan kimi burada görəcəksən.'
           : q.pick([
-              'Salam! Bu gün ${q.open.length} açıq fürsət var. Ən tez bağlanan “${first.title}”, ${_left(first, q)}.',
+              if (!first.alwaysOpen) 'Salam! Bu gün ${q.open.length} açıq fürsət var. Ən tez bağlanan “${first.title}”, ${_left(first, q)}.',
               'Salam! Hara getmək istəyirsən? Ölkəni, mövzunu və ya ayı yaz, tapım.',
               'Salam! İstəsən, sənə uyğun olanı mən seçim. “Mənə nə uyğundur?” yaz.',
             ]),
@@ -387,6 +432,22 @@ Reply answerFromList(Asked q) {
         found: here,
       );
     }
+  }
+  if (localIn(q.question) case final local? when !(more && wish.empty)) {
+    final here = q.open.where((o) => o.program == local.name).toList();
+    if (here.isNotEmpty) {
+      if (_fact(here.first, q) case final fact?) return say(fact, found: here);
+    }
+    return say(
+      [
+        '${local.name}: ${local.tagline}.',
+        if (local.status == 'check') 'İndi könüllü götürüb-götürmədiklərini əvvəlcə dəqiqləşdir.',
+        if (local.status == 'closed') 'Qəbul hazırda bağlıdır. ${local.season}',
+        '${Details.requirementsTitle}: ${local.details.requirements.join('; ')}.',
+      ].join(' '),
+      found: here,
+      local: here.isEmpty ? local.id : '',
+    );
   }
   for (final (slug, asked) in [
     ('visa-documents', q.has(const ['viza', 'pasport', 'sigorta']) || (q.has(const ['sened']) && how)),
@@ -497,7 +558,7 @@ extension on Asked {
     if (best.fullyFunded) 'xərclər tam qarşılanır',
     if (personal && matchScore(best, p).reasons.contains('getmək istədiyin ölkə')) '${best.country} sənin seçdiyin ölkədir',
     if (best.isOnline) 'evdən qoşulursan',
-    if (q.days(best) > 7) 'hazırlaşmağa ${q.days(best)} gün var',
+    if (q.days(best) > 7 && !best.alwaysOpen) 'hazırlaşmağa ${q.days(best)} gün var',
   ];
   final why = reasons.isEmpty ? '' : reasons.take(3).join(', ');
   final name = '“${best.title}”';
@@ -505,7 +566,7 @@ extension on Asked {
     item: best,
     text:
         '${q.pick(['$name sənə uyğundur${why.isEmpty ? '' : ': $why'}.', 'Mən $name seçərdim${why.isEmpty ? '' : ', çünki $why'}.', 'Buna bax: $name.${why.isEmpty ? '' : ' Səbəb: $why.'}'])} '
-        'Son tarix ${best.deadline.day} ${monthName(best.deadline)}.${personal ? '' : ' Profilində maraqlarını seçsən, daha dəqiq deyərəm.'}',
+        '${best.alwaysOpen ? 'Qəbul daimidir.' : 'Son tarix ${best.deadline.day} ${monthName(best.deadline)}.'}${personal ? '' : ' Profilində maraqlarını seçsən, daha dəqiq deyərəm.'}',
   );
 }
 
@@ -543,10 +604,15 @@ String _foundText(List<Opportunity> found, Wish wish, Asked q) {
   final funded = found.where((o) => o.fullyFunded).length;
   final nearest = found.reduce((a, b) => a.deadline.isAfter(b.deadline) ? b : a);
   final text = q.pick([
-    '$where$n açıq fürsət var${about.isEmpty ? '' : ' ($about)'}. İlk son tarix ${nearest.deadline.day} ${monthName(nearest.deadline)}, ${_left(nearest, q)}.',
-    '$where$n fürsət tapdım${about.isEmpty ? '' : ' ($about)'}. Ən tez bağlanan “${nearest.title}”, ${_left(nearest, q)}.',
-    '$where$n fürsət var${about.isEmpty ? '' : ' ($about)'}. '
-        '${wish.funded || funded == 0 || funded == n ? 'Əvvəl “${nearest.title}” elanına bax, ${_left(nearest, q)}.' : 'Onlardan $funded fürsətin xərcləri tam qarşılanır.'}',
+    if (nearest.alwaysOpen) ...[
+      '$where$n açıq fürsət var${about.isEmpty ? '' : ' ($about)'}. Hamısına istənilən vaxt müraciət etmək olar.',
+      '$where$n fürsət tapdım${about.isEmpty ? '' : ' ($about)'}. Son tarix yoxdur, qəbul daimidir.',
+    ] else ...[
+      '$where$n açıq fürsət var${about.isEmpty ? '' : ' ($about)'}. İlk son tarix ${nearest.deadline.day} ${monthName(nearest.deadline)}, ${_left(nearest, q)}.',
+      '$where$n fürsət tapdım${about.isEmpty ? '' : ' ($about)'}. Ən tez bağlanan “${nearest.title}”, ${_left(nearest, q)}.',
+      '$where$n fürsət var${about.isEmpty ? '' : ' ($about)'}. '
+          '${wish.funded || funded == 0 || funded == n ? 'Əvvəl “${nearest.title}” elanına bax, ${_left(nearest, q)}.' : 'Onlardan $funded fürsətin xərcləri tam qarşılanır.'}',
+    ],
   ]);
   return '${text[0].toUpperCase()}${text.substring(1)}${n > 4 ? ' İlk 4-ü göstərirəm, qalanı üçün “başqa” yaz.' : ''}';
 }
@@ -613,10 +679,13 @@ String _short(String text) {
   return end > 80 ? text.substring(0, end + 1) : '${text.substring(0, text.lastIndexOf(' ', 300))}…';
 }
 
+const _noDeadline = 'Son tarix yoxdur, istənilən vaxt müraciət edə bilərsən.';
+
 String _summary(Opportunity o, Asked q) {
   final trip = formatRange(o.startDate, o.endDate);
   final where = [o.place, trip].where((s) => s.isNotEmpty).join(', ');
-  return '${where.isEmpty ? '' : '$where. '}Xərclər: ${costNames[o.costs]!.toLowerCase()}. Son tarix ${o.deadline.day} ${monthName(o.deadline)}, ${_left(o, q)}.';
+  final until = o.alwaysOpen ? _noDeadline : 'Son tarix ${o.deadline.day} ${monthName(o.deadline)}, ${_left(o, q)}.';
+  return '${where.isEmpty ? '' : '$where. '}Xərclər: ${costNames[o.costs]!.toLowerCase()}. $until';
 }
 
 /// The answer to a question about one opening; null when the question is about something else.
@@ -625,7 +694,7 @@ String? _fact(Opportunity o, Asked q) {
   if (q.has(const ['uygun']) && q.profile != null) {
     final fit = ageFit(o, q.profile!.birthYear);
     if (fit == AgeFit.young || fit == AgeFit.old) {
-      return 'Yaşın adətən qoyulan həddən kənardır (${ages!.$1}${ages.$2 == null ? '+' : '–${ages.$2}'}). Rəsmi səhifədə yoxla.';
+      return 'Yaşın qoyulan həddən kənardır (${ageText(ages!)}). Rəsmi səhifədə yoxla.';
     }
     final match = matchScore(o, q.profile!);
     return match.score >= goodMatch
@@ -638,18 +707,23 @@ String? _fact(Opportunity o, Asked q) {
   if (q.has(const ['yas']) && !q.has(const ['yasay'])) {
     return ages == null
         ? 'Yaş həddi elanda ayrıca göstərilməyib. Rəsmi səhifədə yoxla.'
+        : o.statedAges != null
+        ? 'Elanda yaş həddi: ${ageText(ages)}.'
         : 'Bu növ proqramlar adətən ${ages.$2 == null ? '${ages.$1} və yuxarı' : '${ages.$1}–${ages.$2}'} yaş üçündür. Dəqiq şərt rəsmi səhifədədir.';
   }
+  final needs = Details.of(o.description).requirements;
+  if (needs.isNotEmpty && q.has(const ['sert', 'teleb', 'kimler'])) return '${Details.requirementsTitle}: ${needs.join('; ')}.';
   if (q.has(const ['harada', 'yer', 'olke', 'seher'])) return o.place.isEmpty ? 'Yer elanda göstərilməyib.' : 'Yer: ${o.place}.';
   if (q.has(const ['nece gun', 'muddet', 'cekir', 'uzun'])) {
     final (start, end) = (o.startDate, o.endDate);
     return start == null || end == null ? 'Müddət elanda göstərilməyib.' : 'Proqram ${daysUntil(end, start) + 1} gün çəkir: ${formatRange(start, end)}.';
   }
   if (q.has(const ['muraciet', 'sened', 'hazirla'])) {
-    return 'Son tarix ${formatDate(o.deadline)}. ${o.sendingOrg.isEmpty ? 'Müraciət rəsmi səhifədə edilir.' : 'Müraciət “${o.sendingOrg}” təşkilatı vasitəsilə edilir.'} '
+    return '${o.alwaysOpen ? _noDeadline : 'Son tarix ${formatDate(o.deadline)}.'} ${o.sendingOrg.isEmpty ? 'Müraciət rəsmi səhifədə edilir.' : 'Müraciət “${o.sendingOrg}” təşkilatı vasitəsilə edilir.'} '
         'Hazırla: ${checklistFor(o, accepted: false).values.map((s) => s.startsWith('CV') ? s : s[0].toLowerCase() + s.substring(1)).join(', ')}.';
   }
   if (q.has(const ['tarix', 'vaxt', 'baglan', 'deadline'])) {
+    if (o.alwaysOpen) return _noDeadline;
     final trip = formatRange(o.startDate, o.endDate);
     return 'Son tarix ${formatDate(o.deadline)}, ${_left(o, q)}.${trip.isEmpty ? '' : ' Proqramın tarixi: $trip.'}';
   }

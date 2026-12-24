@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:openly/data/backend.dart';
+import 'package:openly/data/content.dart';
 import 'package:openly/data/documents.dart';
 import 'package:openly/data/model.dart';
 import 'package:openly/data/person.dart';
@@ -428,6 +429,41 @@ void main() {
     expect(s.store.notes, isEmpty);
   });
 
+  testWidgets('a programme without a deadline says so, and what it asks for', (tester) async {
+    await open(tester, backend: FakeBackend(openings: [...sampleRows, alwaysOpenRow]));
+    await tester.tab('Fürsətlər');
+    await tester.touch(find.text('Azərbaycanda  2'));
+    await tester.scrollTo(find.text('Daimi qəbul: istənilən vaxt müraciət et'));
+    await tester.touch(find.text('Nümunə könüllüsü ol'));
+    expect(find.text('Son tarix yoxdur, istənilən vaxt müraciət edə bilərsən'), findsOneWidget);
+    expect(find.textContaining('2099'), findsNothing);
+    expect(find.textContaining('Adətən'), findsNothing);
+    await tester.scrollTo(find.text('Minimum şərtlər'));
+    await tester.scrollTo(find.text('Azərbaycan vətəndaşı'));
+    // Among the facts at the top, and among the requirements.
+    expect(find.text('14–35 yaş'), findsNWidgets(2));
+    await tester.scrollTo(find.text('Motivasiya məktubu'));
+    expect(find.text('Son tarixi təqvimə əlavə et'), findsNothing);
+  });
+
+  testWidgets('lists the local programmes with their requirements', (tester) async {
+    await open(tester);
+    await tester.menu('Yerli proqramlar');
+    final programs = Content.all.localPrograms;
+    expect(find.text('Hamısı  ${programs.length}'), findsOneWidget);
+    // One that may take nobody now, and one that surely takes nobody, have pages of their own.
+    for (final (status, says) in [('check', 'Qəbulu əvvəlcə dəqiqləşdir'), ('closed', 'Qəbul hazırda bağlıdır')]) {
+      final p = programs.firstWhere((p) => p.status == status && !LocalProgram.isPortal(p.url));
+      await tester.scrollTo(find.text(p.name));
+      await tester.touch(find.text(p.name));
+      expect(find.text(says), findsOneWidget);
+      await tester.scrollTo(find.text('Minimum şərtlər'));
+      await tester.scrollTo(find.text('Rəsmi səhifəsinə bax'));
+      expect(find.text('Rəsmi səhifəsinə bax'), findsOneWidget);
+      await tester.back();
+    }
+  });
+
   testWidgets('shows the calendar, guides, programmes and the community', (tester) async {
     final s = await open(tester, backend: signedIn());
     await tester.menu('Təqvim');
@@ -505,6 +541,7 @@ void main() {
       await scrollThrough();
       await tester.back();
       for (final page in [
+        'Yerli proqramlar',
         'Xəritə',
         'Təqvim',
         'Bələdçilər və proqramlar',

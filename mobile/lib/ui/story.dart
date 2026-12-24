@@ -218,7 +218,7 @@ class StoryPicture extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(14, 9, 16, 9),
                         decoration: BoxDecoration(color: look.accent, borderRadius: BorderRadius.circular(12)),
                         child: Text(
-                          'Son tarix ${d.day} ${monthName(d)}',
+                          d.year >= 2090 ? 'Daimi qəbul' : 'Son tarix ${d.day} ${monthName(d)}',
                           style: style(18, FontWeight.w700, look == StoryLook.blue ? const Color(0xFF1A1A1A) : Colors.white),
                         ),
                       ),
@@ -453,7 +453,8 @@ Future<void> shareOpening(BuildContext context, Opportunity o) async {
   );
   if (how == null || !context.mounted) return;
   if (how == 'story') return openPage<void>(context, StoryPage(Story.about(o, StoreScope.read(context).now)));
-  await SharePlus.instance.share(ShareParams(text: '${o.title}\nSon tarix: ${formatDate(o.deadline)}\n$siteUrl/o/${o.id}', subject: o.title));
+  final until = o.alwaysOpen ? 'Daimi qəbul' : 'Son tarix: ${formatDate(o.deadline)}';
+  await SharePlus.instance.share(ShareParams(text: '${o.title}\n$until\n$siteUrl/o/${o.id}', subject: o.title));
 }
 
 /// After good news: offers to tell others.

@@ -1,6 +1,6 @@
 import { Children, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarRange, CircleCheck, Globe2, MapPin } from 'lucide-react';
+import { CalendarCheck, CalendarRange, CircleCheck, Globe2, MapPin } from 'lucide-react';
 import { useLang } from '../i18n';
 import { KIND_LOOK } from '../lib/kinds';
 import { Rise } from '../lib/motion';
@@ -8,7 +8,7 @@ import { KINDS } from './taxonomy';
 import { useAppText } from './text';
 import { DeadlineChip, ProgramLogo } from './ui';
 import type { Opportunity } from './types';
-import { dayMonth, daysUntil, formatRange } from './util';
+import { dayMonth, daysUntil, formatRange, isOpenEnded } from './util';
 
 /** Within a week. The one thing yellow stands for in lists. */
 export const isSoon = (deadline: string) => {
@@ -21,9 +21,16 @@ export function DaysLeft({ deadline, className = '' }: { deadline: string; class
   return <span className={`whitespace-nowrap text-sm font-semibold ${isSoon(deadline) ? 'text-amber-800' : 'text-slate-600'} ${className}`}>{tx.daysLeft(daysUntil(deadline))}</span>;
 }
 
-/** A date as a small leaf: yellow within a week, white otherwise. */
+/** A date as a small leaf: yellow within a week, white otherwise. A calendar with a tick when there is no deadline. */
 export function DateTile({ deadline, className = '' }: { deadline: string; className?: string }) {
   const { lang } = useLang();
+  if (isOpenEnded(deadline)) {
+    return (
+      <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 ${className}`}>
+        <CalendarCheck className="h-6 w-6" aria-hidden="true" />
+      </span>
+    );
+  }
   const [day, month] = dayMonth(deadline, lang);
   return (
     <span className={`flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl leading-none ${isSoon(deadline) ? 'bg-sun text-[#1a1a1a]' : 'bg-white text-ink shadow-card'} ${className}`}>
@@ -108,7 +115,7 @@ export function RowList({ children }: { children: ReactNode }) {
   );
 }
 
-/** Opportunities by the day they close, soonest first: the date once, then everything that closes on it. `reveal`: they come up while scrolling (landing page). */
+/** Opportunities by the day they close, soonest first: the date once, then everything that closes on it. Those without a deadline come last. `reveal`: they come up while scrolling (landing page). */
 export function DeadlineTimeline({ list, action, fits, reveal = false }: { list: Opportunity[]; reveal?: boolean; action?: (o: Opportunity) => ReactNode; fits?: (o: Opportunity) => string | undefined }) {
   const { tx, lang } = useAppText();
   const days = new Map<string, Opportunity[]>();
@@ -116,16 +123,23 @@ export function DeadlineTimeline({ list, action, fits, reveal = false }: { list:
   return (
     <ol className="space-y-6">
       {[...days].map(([deadline, items]) => {
+        const always = isOpenEnded(deadline);
         const [day, month] = dayMonth(deadline, lang);
         const [y, m, d] = deadline.split('-').map(Number);
         const group = (
           <>
             <div className="mb-2.5 flex items-center justify-between gap-3">
               <h3 className="flex items-baseline gap-2 text-base font-semibold text-ink">
-                {day} {month}
-                <span className="text-sm font-normal text-slate-600">{tx.home.weekdays[new Date(y, m - 1, d).getDay()].toLowerCase()}</span>
+                {always ? (
+                  tx.alwaysOpen
+                ) : (
+                  <>
+                    {day} {month}
+                    <span className="text-sm font-normal text-slate-600">{tx.home.weekdays[new Date(y, m - 1, d).getDay()].toLowerCase()}</span>
+                  </>
+                )}
               </h3>
-              <DeadlineChip deadline={deadline} />
+              {always ? <span className="text-sm text-slate-600">{tx.noDeadline}</span> : <DeadlineChip deadline={deadline} />}
             </div>
             <RowList>
               {items.map((o) => (

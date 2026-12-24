@@ -143,7 +143,16 @@ duration, funded only, passport, destination countries and the profile colour. R
 - **Chat** (`/app/chat`, open to guests): `src/app/chat/templates.ts` answers from the current list, with different words
   each time; only questions no template fits go to the AI. The Android app has the same templates (`mobile/lib/data/chat.dart`),
   and `tests/chat-templates.test.mjs` asks both the same questions.
-- **Test** (`/test`): “Sən hansı könüllüsən?”, `src/content/quiz.ts`. It has its own link preview (`test.html`, made by `vite.config.ts`).
+- **Local programmes** (`/programs`): volunteering in Azerbaijan, with the minimum requirements, documents and steps of each.
+  They are kept in one file, `src/content/local-programs.json`; the site and the app show it. When it changes on the
+  production branch, `.github/workflows/local-programs.yml` runs `scraper/local_programs.py`, which gives every programme that
+  takes applications an opening in `public.opportunities`, and closes the opening of one that stopped. `status` is `open`
+  (with a `deadline`), `rolling` (always), `check` (a way to apply, but nobody confirms that people are taken now) or `closed`
+  (with a `season`); only the first two get an opening. Check a change with
+  `python -m unittest scraper.tests.test_local_programs` and run `node mobile/tool/content.mjs` for the app.
+- **No deadline**: programmes that always take applications have the deadline `2099-12-31` (`OPEN_ENDED` in `src/app/util.ts`),
+  shown as “Daimi qəbul”. Admins tick a box for it.
+- **Test** (`/test`): “Sən hansı könüllüsən?”, `src/content/quiz.ts`. `/test` and `/programs` have their own link previews (made by `vite.config.ts`).
 - **Stories** (`src/app/story/`): 1080 × 1920 pictures for Instagram about an opportunity, an application, a test result or
   the travel map, drawn in the browser.
 - **AI** (`/app/ai`): status and quick access to the letter / review tools; the edge function

@@ -1,15 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Building2, CalendarRange, ExternalLink, Users, Wifi } from 'lucide-react';
+import { ArrowLeft, BookOpen, Building2, CalendarRange, ExternalLink, Images, Users, Wifi } from 'lucide-react';
 import { ProgramQuestions } from '../ProgramQuestions';
 import { AiTools, useAiInfo } from '../AiTools';
 import { GUIDES } from '../../content/guides';
 import { programPageByName } from '../../content/programs';
 import { ShareCard } from '../ShareTools';
 import { useAuth } from '../AuthContext';
+import { HOME } from '../filters';
 import { useData } from '../DataContext';
+import { ageText, detailsOf, statedAges } from '../details';
+import { ListingText } from '../ListingText';
 import { DateTile, OpportunityRow, RowList } from '../OpportunityRow';
+import { StoryDialog } from '../story/StoryDialog';
 import { StoryOffer } from '../story/StoryOffer';
+import { storiesAbout } from '../story/draw';
 import { COSTS, INTERESTS, KINDS, STATUSES, STATUS_ORDER, type InterestId } from '../taxonomy';
 import { useAppText } from '../text';
 import type { Opportunity, Peer, Status } from '../types';
@@ -17,7 +22,7 @@ import { prepItems, tripItems, type PrepItem, type TripItem } from '../checklist
 import { ageFit, ageRange, countryFlag, durationDays } from '../personal';
 import { Avatar, Chip, ErrorState, ProgramLogo, SaveButton, Spinner, inputClass } from '../ui';
 import { backend } from '../backend';
-import { daysUntil, formatDate, formatRange } from '../util';
+import { daysUntil, formatDate, formatRange, isOpenEnded } from '../util';
 
 export default function DetailPage() {
   const { id = '' } = useParams();
@@ -27,6 +32,7 @@ export default function DetailPage() {
   const ai = useAiInfo(!!profile);
   const [busy, setBusy] = useState(false);
   const [news, setNews] = useState<Status | null>(null);
+  const [story, setStory] = useState(false);
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') === 'letter' || params.get('tab') === 'review' ? (params.get('tab') as 'letter' | 'review') : 'about';
   // Mount the AI tools on first visit and keep them, so drafts survive tab switches.
@@ -134,13 +140,14 @@ export default function DetailPage() {
   };
   const showApplied = askApplied && !!userId && (!item || item.status === 'saved');
 
+  const atHome = o.country === HOME;
   const age = ageRange(o);
   const place = o.is_online ? tx.list.online : [o.city, o.country].filter(Boolean).join(', ');
   const days = durationDays(o);
   const tile = 'flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white text-ink shadow-card';
   const facts = [
-    { label: tx.detail.costs, value: COSTS[o.costs][lang], strong: o.costs === 'full' },
-    ...(age ? [{ label: tx.detail.age, value: tx.card.age(age[0], age[1]) }] : []),
+    ...(atHome && o.costs === 'unknown' ? [] : [{ label: tx.detail.costs, value: COSTS[o.costs][lang], strong: o.costs === 'full' }]),
+    ...(age ? [{ label: tx.detail.age, value: statedAges(o.description) ? ageText(age, lang) : tx.card.age(age[0], age[1]) }] : []),
     { label: tx.detail.type, value: KINDS[o.kind][lang] },
     ...(o.organizer && o.organizer !== o.program ? [{ label: tx.detail.organizer, value: o.organizer }] : []),
     ...(o.interests.length ? [{ label: tx.detail.interests, value: o.interests.map((i) => INTERESTS[i as InterestId]?.[lang] ?? i).join(', ') }] : []),
@@ -148,7 +155,8 @@ export default function DetailPage() {
 
   const programPage = programPageByName(o.program);
   // The kind-specific guides first, then the general ones (e.g. the motivation letter).
-  const guides = [...GUIDES].filter((g) => g.kinds.includes(o.kind)).sort((a, b) => a.kinds.length - b.kinds.length).slice(0, 2);
+  // Nobody needs a visa or a sending organisation at home.
+  const guides = [...GUIDES].filter((g) => g.kinds.includes(o.kind) && !(atHome && ['visa-documents', 'sending-organisation'].includes(g.slug))).sort((a, b) => a.kinds.length - b.kinds.length).slice(0, 2);
 
   const tabs = [
     { id: 'about' as const, label: tx.detail.about },
@@ -180,14 +188,26 @@ export default function DetailPage() {
 
   return (
     <div>
-      {back}
+      <div className="flex items-center justify-between gap-3">
+        {back}
+        {/* Phones: the card with the other ways to share is far down the page. */}
+        <button
+          type="button"
+          onClick={() => setStory(true)}
+          className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-ink shadow-card transition-colors hover:bg-brand-50 lg:hidden"
+        >
+          <Images className="h-4.5 w-4.5 text-brand-700" aria-hidden="true" />
+          {tx.share.storyShort}
+        </button>
+      </div>
+      {story && <StoryDialog stories={storiesAbout(o, lang)} onClose={() => setStory(false)} />}
       <header className="mt-2">
         {programPage ? (
           <Link to={`/programs/${programPage.slug}`} aria-label={o.program} className="inline-flex min-h-11 items-center">
             <ProgramLogo program={o.program} className="h-9! max-w-44!" />
           </Link>
         ) : (
-          <ProgramLogo program={o.program} className="h-9! max-w-44!" />
+          <ProgramLogo program={o.program} className="h-9! w-fit max-w-44!" />
         )}
         <h1 className="page-title mt-2.5 max-w-4xl">{o.title}</h1>
       </header>
@@ -198,7 +218,7 @@ export default function DetailPage() {
           <DateTile deadline={o.deadline} />
           <span>
             <span className="block font-semibold text-ink">{tx.daysLeft(daysUntil(o.deadline))}</span>
-            <span className="block text-sm text-slate-600">{tx.card.until(formatDate(o.deadline, lang))}</span>
+            <span className="block text-sm text-slate-600">{isOpenEnded(o.deadline) ? tx.alwaysOpenHint : tx.card.until(formatDate(o.deadline, lang))}</span>
           </span>
         </li>
         {(o.start_date || o.end_date) && (
@@ -298,7 +318,7 @@ export default function DetailPage() {
               ))}
             </dl>
             {userId && <AgeHint o={o} birthYear={profile?.prefs?.birth_year} />}
-            {o.description && <p className="mt-6 max-w-[68ch] whitespace-pre-line text-[1.0625rem] leading-[1.7] text-slate-800">{o.description}</p>}
+            {o.description && <ListingText details={detailsOf(o.description)} />}
             {o.sending_org && <SendingOrg name={o.sending_org} contact={o.sending_org_contact ?? ''} />}
             {guides.length > 0 && (
               <div className="mt-8">
@@ -410,13 +430,15 @@ function AcceptedPeers({ opportunityId, sharing }: { opportunityId: string; shar
 
 /** The usual age limits for this kind of programme, checked against the profile's year of birth. */
 function AgeHint({ o, birthYear }: { o: Opportunity; birthYear?: number }) {
-  const { tx } = useAppText();
+  const { tx, lang } = useAppText();
   const range = ageRange(o);
   if (!range) return null;
   const label = range[1] === null ? tx.age.plus(range[0]) : `${range[0]}–${range[1]}`;
   const fit = ageFit(o, birthYear);
   if (fit === 'ok') return null; // the facts above already say it
-  if (fit === 'young' || fit === 'old') return <p className="mt-3 rounded-lg bg-amber-100 px-4 py-3 text-[0.9375rem] font-medium text-amber-950">{tx.age[fit](label)}</p>;
+  if (fit === 'young' || fit === 'old') {
+    return <p className="mt-3 rounded-lg bg-amber-100 px-4 py-3 text-[0.9375rem] font-medium text-amber-950">{statedAges(o.description) ? tx.age.stated(ageText(range, lang)) : tx.age[fit](label)}</p>;
+  }
   return (
     <Link to="/app/profile" className="mt-3 inline-block text-[0.9375rem] font-medium text-brand-700 underline-offset-4 hover:underline">
       {tx.age.unknown(label)}

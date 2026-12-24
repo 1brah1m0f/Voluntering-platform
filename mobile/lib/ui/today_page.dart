@@ -28,6 +28,7 @@ class TodayPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     final open = sortByDeadline(store.opportunities.where(store.isOpen), store.now);
+    final dated = open.where((o) => !o.alwaysOpen).toList();
     final due = open.where((o) => store.saved[o.id]?.status == 'saved').toList();
     final margin = sideMargin(context);
 
@@ -73,9 +74,9 @@ class TodayPage extends StatelessWidget {
                   Heading('Növbəti addımın', link: due.length == 1 ? null : 'Siyahıda ${due.length}', onLink: () => Shell.open(context, Shell.saved), top: 24),
                   _NextStep(due.first, store.saved[due.first.id]!, key: ValueKey(due.first.id)),
                 ],
-                if (open.isNotEmpty) ...[
+                if (dated.isNotEmpty) ...[
                   Heading('Nə vaxt bağlanır?', link: 'Təqvim', onLink: () => openPage<void>(context, const CalendarPage()), top: due.isEmpty ? 24 : 32),
-                  _Days(open),
+                  _Days(dated),
                 ],
                 if (store.searches.isNotEmpty) ...[const Heading('Axtarışların'), const _Searches()],
                 const SizedBox(height: 32),

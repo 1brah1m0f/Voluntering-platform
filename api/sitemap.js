@@ -4,6 +4,20 @@ import { allowRead } from '../server/http.js';
 // Keep in sync with src/content/guides.ts and src/content/programs.ts.
 const GUIDES = ['youth-exchange', 'motivation-letter', 'sending-organisation', 'visa-documents'];
 const PROGRAMS = ['erasmus-plus', 'european-solidarity-corps', 'salto-youth', 'un-volunteers'];
+// The ids in src/content/local-programs.json; tests/local-programs.test.mjs compares them.
+const LOCAL = [
+  'kelbecer-konulluleri', 'konullu-tebib', 'sabuncu-gencler-evi', 'asan-konulluleri', 'genc-dost', 'inkluziv-dost',
+  'digidost', 'teledost', 'vergi-konulluleri', 'naxcivan-vergi-konulluleri', 'konullu-gomrukcu', 'kob-konulluleri',
+  'edliyye-konulluleri', 'islahat-konulluleri', 'idea-konulluleri', 'qizil-aypara-konulluleri', 'irs-dostu',
+  'turizm-konulluleri', 'miqrasiya-konulluleri', 'ekokonulluler', 'iqtisadiyyat-konulluleri',
+  'sehersalma-konulluleri', 'asan-ttkf-konulluleri', 'aqrar-inkisaf-konulluleri', 'naxcivan-gencler-konulluleri',
+  'aile-konulluleri', 'ailem-konulluleri', 'diaspor-konulluleri', 'gencler-idman-konulluleri', 'dim-konulluleri',
+  'media-konulluleri', 'diplomatiya-konulluleri', 'ttkf-konulluleri', 'fovqelade-hallar-konulluleri',
+  'metro-konulluleri', 'neqliyyat-konulluleri', 'mek-konulluleri', 'kardiologiya-konulluleri',
+  'abseron-xizi-konulluleri', 'sumqayit-gencler-evi', 'iz-qoy-konulluleri', 'formula-1-konulluleri',
+  'formula-1-marsallari', 'qlobal-baki-forumu-konulluleri', 'baki-marafonu-konulluleri', 'gimnastika-konulluleri',
+  'affa-konulluleri', 'yarat-konulluleri', 'baki-zooparki-konulluleri', 'ecohub-konulluleri', 'aukaa-konulluleri',
+];
 
 export default async function handler(req, res) {
   if (!allowRead(req, res)) return;
@@ -24,7 +38,8 @@ export default async function handler(req, res) {
     url(`${SITE}/test`),
     url(`${SITE}/guides`),
     ...GUIDES.map((g) => url(`${SITE}/guides/${g}`)),
-    ...PROGRAMS.map((p) => url(`${SITE}/programs/${p}`)),
+    url(`${SITE}/programs`),
+    ...[...PROGRAMS, ...LOCAL].map((p) => url(`${SITE}/programs/${p}`)),
     ...rows.map((o) => url(`${SITE}/o/${o.id}`, o.updated_at)),
     '</urlset>',
   ].join('\n');

@@ -25,6 +25,28 @@ const az = {
     allGuides: 'Bütün bələdçilər',
     useful: 'Faydalı oxu',
   },
+  local: {
+    here: 'Azərbaycanda',
+    short: 'Yerli proqramlar',
+    title: 'Azərbaycanda könüllülük proqramları',
+    sub: (day: string) => `Şərtləri və qəbul vəziyyətini ${day} tarixində rəsmi səhifələrdən və elanlardan yoxlamışıq.`,
+    all: 'Hamısı',
+    under18: '18 yaşdan kiçiklər',
+    regions: 'Bakıdan kənarda da',
+    now: (n: number) => `Hazırda qəbul edir (${n})`,
+    unsure: 'Qəbulu əvvəlcə dəqiqləşdir',
+    unsureSub: 'Müraciət yolu var, amma indi könüllü götürdüklərini təsdiqləyə bilmədik.',
+    check: 'Qəbulu əvvəlcə dəqiqləşdir',
+    later: 'Növbəti qəbulu gözləyir',
+    laterSub: 'Şərtlərinə indidən bax, qəbul açılanda hazır ol.',
+    closed: 'Qəbul hazırda bağlıdır',
+    follow: 'Rəsmi səhifəsinə bax',
+    portal: 'Elana bax',
+    everywhere: 'Bütün ölkə',
+    places: 'Bakı və rayonlar',
+    checked: (day: string) => `Məlumat ${day} tarixində yoxlanılıb. Müraciətdən əvvəl şərtlərə bir də bax:`,
+    more: 'Yerli proqramların hamısı',
+  },
   program: {
     about: 'Bu nədir?',
     who: 'Kimlər üçün',
@@ -477,6 +499,7 @@ const az = {
     ok: (range: string) => `Yaşın bu növ proqrama uyğundur (adətən ${range}).`,
     young: (range: string) => `Diqqət: bu növ proqramlar adətən ${range} yaş üçündür — şərtləri yoxla.`,
     old: (range: string) => `Diqqət: bu növ proqramlar adətən ${range} yaş üçündür — şərtləri yoxla.`,
+    stated: (limit: string) => `Yaş həddi: ${limit}. Sənin yaşın bu şərtə uyğun gəlmir.`,
     unknown: (_range: string) => 'Doğum ilini yaz, yaşına uyğun olub-olmadığını yoxlayaq',
     plus: (min: number) => `${min}+`,
   },
@@ -530,6 +553,13 @@ const az = {
     until: (date: string) => `Son tarix ${date}`,
     costs: { full: 'Xərclər tam qarşılanır', partial: 'Xərclər qismən qarşılanır', none: 'Öz hesabına', unknown: 'Xərclər göstərilməyib' },
     age: (min: number, max: number | null) => (max === null ? `Adətən ${min}+ yaş` : `Adətən ${min}–${max} yaş`),
+  },
+  /** Headings of the lists inside a listing's text (src/app/details.ts). */
+  listing: {
+    'Minimum şərtlər': 'Minimum şərtlər',
+    'Sənədlər': 'Sənədlər',
+    'Seçim mərhələləri': 'Seçim mərhələləri',
+    'Könüllü nə qazanır': 'Könüllü nə qazanır',
   },
   detail: {
     lasts: (n: number) => `Proqram ${n} gün çəkir`,
@@ -739,6 +769,7 @@ const az = {
   },
   share: {
     story: 'Story şəkli hazırla',
+    storyShort: 'Story-də paylaş',
     storySub: 'Instagram, WhatsApp və Telegram üçün',
     title: 'Paylaş',
     copy: 'Linki kopyala',
@@ -747,7 +778,7 @@ const az = {
     google: 'Google Təqvim',
     ics: 'Apple / Outlook (.ics)',
     eventTitle: (title: string) => `Son tarix: ${title}`,
-    text: (title: string, date: string) => `${title} — son tarix ${date}`,
+    text: (title: string, date: string) => (date ? `${title} — son tarix ${date}` : `${title} — daimi qəbul`),
   },
   applied: {
     question: 'Müraciət etdin?',
@@ -885,7 +916,10 @@ const az = {
       badDates: 'Bitmə tarixi başlamadan əvvəl ola bilməz.',
     },
   },
-  daysLeft: (d: number) => (d < 0 ? 'Bağlanıb' : d === 0 ? 'Bu gün bitir' : d === 1 ? 'Sabah bitir' : `${d} gün qalıb`),
+  alwaysOpen: 'Daimi qəbul',
+  noDeadline: 'son tarix yoxdur',
+  alwaysOpenHint: 'Son tarix yoxdur, istənilən vaxt müraciət edə bilərsən',
+  daysLeft: (d: number) => (d > 9999 ? 'Daimi qəbul' : d < 0 ? 'Bağlanıb' : d === 0 ? 'Bu gün bitir' : d === 1 ? 'Sabah bitir' : `${d} gün qalıb`),
 };
 
 type AppText = typeof az;
@@ -914,6 +948,28 @@ const en: AppText = {
     browse: 'See matching opportunities',
     allGuides: 'All guides',
     useful: 'Useful reading',
+  },
+  local: {
+    here: 'In Azerbaijan',
+    short: 'Local programmes',
+    title: 'Volunteering programmes in Azerbaijan',
+    sub: (day: string) => `Requirements and intake were checked on official pages and announcements on ${day}.`,
+    all: 'All',
+    under18: 'Under 18',
+    regions: 'Outside Baku too',
+    now: (n: number) => `Taking applications now (${n})`,
+    unsure: 'Ask before you apply',
+    unsureSub: 'There is a way to apply, but we could not confirm that they take volunteers now.',
+    check: 'Ask before you apply',
+    later: 'Waiting for the next intake',
+    laterSub: 'Read the requirements now and be ready when it opens.',
+    closed: 'Not taking applications now',
+    follow: 'Open the official page',
+    portal: 'Open the announcement',
+    everywhere: 'Whole country',
+    places: 'Baku and regions',
+    checked: (day: string) => `Checked on ${day}. Read the requirements once more before you apply:`,
+    more: 'All local programmes',
   },
   program: {
     about: 'What is it?',
@@ -1357,6 +1413,7 @@ const en: AppText = {
     ok: (range: string) => `Your age fits this kind of programme (usually ${range}).`,
     young: (range: string) => `Heads-up: this kind of programme is usually for ages ${range} — check the call.`,
     old: (range: string) => `Heads-up: this kind of programme is usually for ages ${range} — check the call.`,
+    stated: (limit: string) => `Age limit: ${limit}. Your age doesn’t fit it.`,
     unknown: (_range: string) => 'Add your year of birth and we’ll check the age limit for you',
     plus: (min: number) => `${min}+`,
   },
@@ -1410,6 +1467,13 @@ const en: AppText = {
     until: (date: string) => `Apply by ${date}`,
     costs: { full: 'Costs fully covered', partial: 'Costs partly covered', none: 'Self-funded', unknown: 'Costs not stated' },
     age: (min: number, max: number | null) => (max === null ? `Usually ${min}+` : `Usually ages ${min}–${max}`),
+  },
+  /** Headings of the lists inside a listing's text (src/app/details.ts). */
+  listing: {
+    'Minimum şərtlər': 'Minimum requirements',
+    'Sənədlər': 'Documents',
+    'Seçim mərhələləri': 'How people are chosen',
+    'Könüllü nə qazanır': 'What volunteers get',
   },
   detail: {
     lasts: (n: number) => `The programme lasts ${n} days`,
@@ -1619,6 +1683,7 @@ const en: AppText = {
   },
   share: {
     story: 'Make a story picture',
+    storyShort: 'Share as a story',
     storySub: 'For Instagram, WhatsApp and Telegram',
     title: 'Share',
     copy: 'Copy link',
@@ -1627,7 +1692,7 @@ const en: AppText = {
     google: 'Google Calendar',
     ics: 'Apple / Outlook (.ics)',
     eventTitle: (title: string) => `Deadline: ${title}`,
-    text: (title: string, date: string) => `${title} — deadline ${date}`,
+    text: (title: string, date: string) => (date ? `${title} — deadline ${date}` : `${title} — always open`),
   },
   applied: {
     question: 'Did you apply?',
@@ -1764,7 +1829,10 @@ const en: AppText = {
       badDates: 'End date can’t be before the start date.',
     },
   },
-  daysLeft: (d: number) => (d < 0 ? 'Closed' : d === 0 ? 'Closes today' : d === 1 ? 'Closes tomorrow' : `${d} days left`),
+  alwaysOpen: 'Always open',
+  noDeadline: 'no deadline',
+  alwaysOpenHint: 'There is no deadline, you can apply at any time',
+  daysLeft: (d: number) => (d > 9999 ? 'Always open' : d < 0 ? 'Closed' : d === 0 ? 'Closes today' : d === 1 ? 'Closes tomorrow' : `${d} days left`),
 };
 
 export const appText = { az, en };

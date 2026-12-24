@@ -7,6 +7,7 @@ import { useData } from '../DataContext';
 import { useAppText } from '../text';
 import type { Opportunity } from '../types';
 import { Chip, ErrorState, Spinner } from '../ui';
+import { isOpenEnded } from '../util';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const isoDay = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
@@ -48,7 +49,7 @@ export default function CalendarPage() {
   const nextDeadline = upcomingThisMonth
     ? null
     : (opportunities
-        .filter((o) => o.published && o.deadline > monthEnd && o.deadline >= today && (!onlyMine || saved.has(o.id)))
+        .filter((o) => o.published && !isOpenEnded(o.deadline) && o.deadline > monthEnd && o.deadline >= today && (!onlyMine || saved.has(o.id)))
         .map((o) => o.deadline)
         .sort()[0] ?? null);
   const jumpTo = (iso: string) => setMonth({ y: Number(iso.slice(0, 4)), m: Number(iso.slice(5, 7)) - 1 });

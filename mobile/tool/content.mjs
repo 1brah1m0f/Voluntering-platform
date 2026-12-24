@@ -13,6 +13,8 @@ import { COUNTRIES } from '../../src/app/taxonomy.ts';
 const personal = readFileSync(new URL('../../src/app/personal.ts', import.meta.url), 'utf8');
 const codes = Function(`return ${personal.match(/const ISO[^=]*= (\{[\s\S]*?\n\});/)[1]}`)();
 
+const local = JSON.parse(readFileSync(new URL('../../src/content/local-programs.json', import.meta.url), 'utf8'));
+
 const content = {
   // The guide about installing the site is of no use inside the app.
   guides: GUIDES.filter((g) => g.slug !== 'install-app').map(({ slug, minutes, kinds, links, text }) => ({
@@ -20,6 +22,8 @@ const content = {
     sections: text.az.sections.map(({ h, p }) => ({ h, p })),
   })),
   programs: PROGRAM_PAGES.map(({ slug, name, href, text }) => ({ slug, name, href, ...text.az })),
+  // Volunteering programmes in Azerbaijan, also those that take nobody now.
+  local,
   answers: answers.map(({ id, keywords, question, answer }) => ({ id, keywords, question: question.az, answer: answer.az })),
   quiz: { questions: QUIZ_QUESTIONS, types: QUIZ_TYPES },
   countries: COUNTRIES,

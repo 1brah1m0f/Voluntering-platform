@@ -4,7 +4,7 @@ import { StoryDialog } from './story/StoryDialog';
 import { storiesAbout } from './story/draw';
 import { useAppText } from './text';
 import type { Opportunity } from './types';
-import { formatDate } from './util';
+import { formatDate, isOpenEnded } from './util';
 
 /** Public link to an opportunity page (the one with a link preview for chats). */
 export const opportunityUrl = (id: string) => `${window.location.origin}/o/${id}`;
@@ -63,7 +63,8 @@ export function ShareCard({ o }: { o: Opportunity }) {
   const [copied, setCopied] = useState(false);
   const [story, setStory] = useState(false);
   const url = opportunityUrl(o.id);
-  const text = tx.share.text(o.title, formatDate(o.deadline, lang));
+  const dated = !isOpenEnded(o.deadline);
+  const text = tx.share.text(o.title, dated ? formatDate(o.deadline, lang) : '');
   const eventTitle = tx.share.eventTitle(o.title);
   const details = `${o.title}\n${url}\n${o.url}`;
   const google =
@@ -122,20 +123,22 @@ export function ShareCard({ o }: { o: Opportunity }) {
           {tx.share.copied}
         </p>
       )}
-      <div className="pt-1">
-        <p className="flex items-center gap-2 text-[0.9375rem] text-slate-700">
-          <CalendarPlus className="h-4 w-4 text-brand-600" aria-hidden="true" />
-          {tx.share.calendar}
-        </p>
-        <div className="mt-1 flex flex-wrap gap-x-4 text-[0.9375rem] font-semibold">
-          <a href={google} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center text-brand-700 hover:underline">
-            {tx.share.google}
-          </a>
-          <button type="button" onClick={() => downloadIcs({ uid: o.id, date: o.deadline, title: eventTitle, details, link: opportunityUrl(o.id) })} className="inline-flex min-h-10 items-center text-brand-700 hover:underline">
-            {tx.share.ics}
-          </button>
+      {dated && (
+        <div className="pt-1">
+          <p className="flex items-center gap-2 text-[0.9375rem] text-slate-700">
+            <CalendarPlus className="h-4 w-4 text-brand-600" aria-hidden="true" />
+            {tx.share.calendar}
+          </p>
+          <div className="mt-1 flex flex-wrap gap-x-4 text-[0.9375rem] font-semibold">
+            <a href={google} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center text-brand-700 hover:underline">
+              {tx.share.google}
+            </a>
+            <button type="button" onClick={() => downloadIcs({ uid: o.id, date: o.deadline, title: eventTitle, details, link: opportunityUrl(o.id) })} className="inline-flex min-h-10 items-center text-brand-700 hover:underline">
+              {tx.share.ics}
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

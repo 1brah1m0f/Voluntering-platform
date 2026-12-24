@@ -16,7 +16,7 @@ import { BandSearch, Heading, MapCard, QuizCard } from '../panels';
 import { useAppText } from '../text';
 import type { Opportunity, SavedItem, SavedSearch } from '../types';
 import { DeadlineChip, ErrorState, SaveButton, Spinner } from '../ui';
-import { dayMonth, daysUntil } from '../util';
+import { dayMonth, daysUntil, isOpenEnded } from '../util';
 
 const COPY = {
   az: {
@@ -48,6 +48,7 @@ export default function HomePage() {
   if (!opportunities || !profile) return <Spinner label={tx.loading} />;
 
   const open = opportunities.filter((o) => o.published && daysUntil(o.deadline) >= 0).sort((a, b) => a.deadline.localeCompare(b.deadline));
+  const dated = open.filter((o) => !isOpenEnded(o.deadline));
   const due = open.filter((o) => saved.get(o.id)?.status === 'saved');
   const firstName = profile.full_name.trim().split(/\s+/)[0] ?? '';
 
@@ -69,10 +70,10 @@ export default function HomePage() {
               <NextStep key={due[0].id} o={due[0]} item={saved.get(due[0].id)!} />
             </section>
           )}
-          {open.length > 0 && (
+          {dated.length > 0 && (
             <section aria-labelledby="days-title">
               <Heading id="days-title" title={t.days} to="/app/calendar" link={t.calendar} />
-              <Days open={open} />
+              <Days open={dated} />
             </section>
           )}
           <Searches opportunities={opportunities} />

@@ -125,12 +125,15 @@ class Letter {
 
 // ---- What the site calculates from these (src/app/match.ts, personal.ts, checklist.ts) ----
 
+/// The year that an age limit is about: when it starts, or this one for programmes without a deadline.
+int yearOf(Opportunity o) => (o.startDate ?? (o.alwaysOpen ? DateTime.now() : o.deadline)).year;
+
 /// Whether the usual age limits fit; null when they or the year of birth are unknown.
 AgeFit? ageFit(Opportunity o, int? birthYear) {
   final range = o.ages;
   if (birthYear == null || range == null) return null;
   // The difference of years can be one more than the real age, so the upper limit gets a year of slack.
-  final age = (o.startDate ?? o.deadline).year - birthYear;
+  final age = yearOf(o) - birthYear;
   if (age < range.$1) return AgeFit.young;
   if (range.$2 case final max? when age > max + 1) return AgeFit.old;
   return AgeFit.ok;

@@ -19,6 +19,8 @@ const date = (iso) => {
   const [y, m, d] = iso.split('-').map(Number);
   return `${d} ${MONTHS[m - 1]} ${y}`;
 };
+// Programmes that take applications all the time carry a date far ahead (OPEN_ENDED in src/app/util.ts).
+const openEnded = (iso) => iso >= '2090';
 const daysLeft = (d) => (d <= 0 ? 'Bu gün bitir' : d === 1 ? 'Sabah bitir' : `${d} gün qaldı`);
 const place = (o) => (o.is_online ? 'Onlayn' : [o.city, o.country].filter(Boolean).join(', '));
 const greet = (name) => `Salam${name ? `, <strong style="color:#1a1a1a;">${esc(name.split(' ')[0])}</strong>` : ''}! 👋`;
@@ -78,7 +80,7 @@ export function digestEmail({ name, items, total, today, site }) {
   const cards = items
     .map((o) => {
       const d = daysBetween(today, o.deadline);
-      return card(o, site, { ...deadlineBadge(d), text: `${daysLeft(d)} · ${date(o.deadline)}` });
+      return card(o, site, openEnded(o.deadline) ? { bg: '#d1fae5', fg: '#065f46', text: 'Daimi qəbul' } : { ...deadlineBadge(d), text: `${daysLeft(d)} · ${date(o.deadline)}` });
     })
     .join('');
   const more =
@@ -100,7 +102,7 @@ export function digestEmail({ name, items, total, today, site }) {
     '',
     `Dünəndən bəri maraqlarına uyğun yeni fürsətlər:`,
     '',
-    ...items.map((o) => `• ${o.title} (${o.program}) — son tarix ${date(o.deadline)}\n  ${site}/o/${o.id}`),
+    ...items.map((o) => `• ${o.title} (${o.program}) — ${openEnded(o.deadline) ? 'daimi qəbul' : `son tarix ${date(o.deadline)}`}\n  ${site}/o/${o.id}`),
     total > items.length ? `\n…və daha ${total - items.length}: ${site}/app` : '',
     '',
     `Bildiriş ayarları: ${site}/app/profile?tab=settings`,

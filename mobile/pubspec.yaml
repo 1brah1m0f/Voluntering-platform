@@ -3,7 +3,7 @@ description: Openly for Android. Volunteering and youth programme openings with 
 publish_to: 'none'
 
 # The part before + is shown to people. The build number after it is set by GitHub.
-version: 2.3.0+1
+version: 2.4.0+1
 
 environment:
   sdk: ^3.14.4

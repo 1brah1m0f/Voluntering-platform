@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, ChevronRight, CircleHelp, Code2, FileText, GraduationCap, LogOut, Map as MapIcon, PenLine, Settings, Shield, StickyNote, UserRound, UsersRound } from 'lucide-react';
+import { BookOpen, CalendarDays, ChevronRight, CircleHelp, Code2, FileText, GraduationCap, HeartHandshake, LogOut, Map as MapIcon, PenLine, Settings, Shield, StickyNote, UserRound, UsersRound } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { DisplaySettings } from '../../components/SiteMenu';
 import { useLang } from '../../i18n';
@@ -49,6 +49,7 @@ export default function MenuPage() {
       <div className="mt-6">
         <Heading title={tx.navGroups.explore} />
         <LinkPanel>
+          <LinkRow to="/programs" Icon={HeartHandshake} title={tx.local.short} />
           <LinkRow to="/app/map" Icon={MapIcon} title={tx.nav.map} />
           <LinkRow to="/app/calendar" Icon={CalendarDays} title={tx.nav.calendar} />
           <LinkRow to="/guides" Icon={BookOpen} title={t.guides} />

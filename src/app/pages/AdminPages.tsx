@@ -8,7 +8,7 @@ import { COSTS, COUNTRIES, INTERESTS, INTEREST_IDS, KINDS } from '../taxonomy';
 import { useAppText } from '../text';
 import type { Costs, Kind, Opportunity, OpportunityInput } from '../types';
 import { Chip, DeadlineChip, ErrorState, Field, ProgramBadge, Spinner, inputClass } from '../ui';
-import { formatDate } from '../util';
+import { OPEN_ENDED, formatDate, isOpenEnded } from '../util';
 import JsonImportButton from './JsonImportButton';
 
 /** "Opportunities | Users" switch shown at the top of the admin pages. */
@@ -137,7 +137,8 @@ export function AdminListPage() {
                 <div className="min-w-0">
                   <p className="truncate font-bold text-slate-900">{o.title}</p>
                   <p className="text-sm text-slate-500">
-                    {o.program} · {KINDS[o.kind][lang]} · {formatDate(o.deadline, lang)}
+                    {o.program} · {KINDS[o.kind][lang]}
+                    {!isOpenEnded(o.deadline) && ` · ${formatDate(o.deadline, lang)}`}
                   </p>
                 </div>
               </div>
@@ -357,7 +358,11 @@ function OpportunityForm({ existing }: { existing?: Opportunity }) {
 
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label={f.deadline} htmlFor={id('deadline')} error={errors.deadline}>
-            <input id={id('deadline')} type="date" value={v.deadline} onChange={(e) => set('deadline', e.target.value)} className={inputClass} />
+            <input id={id('deadline')} type="date" value={isOpenEnded(v.deadline) ? '' : v.deadline} disabled={isOpenEnded(v.deadline)} onChange={(e) => set('deadline', e.target.value)} className={inputClass} />
+            <label className="mt-1 flex min-h-10 cursor-pointer items-center gap-2.5 text-[0.9375rem] text-slate-800">
+              <input type="checkbox" checked={isOpenEnded(v.deadline)} onChange={(e) => set('deadline', e.target.checked ? OPEN_ENDED : '')} className="h-5 w-5 shrink-0 accent-brand-700" />
+              {tx.alwaysOpen}
+            </label>
           </Field>
           <Field label={f.start} htmlFor={id('start')}>
             <input id={id('start')} type="date" value={v.start_date ?? ''} onChange={(e) => set('start_date', e.target.value || null)} className={inputClass} />

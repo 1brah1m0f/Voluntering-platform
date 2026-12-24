@@ -1,3 +1,5 @@
+import 'details.dart';
+
 /// One opening, as stored in the `opportunities` table.
 class Opportunity {
   const Opportunity({
@@ -50,14 +52,26 @@ class Opportunity {
 
   bool get fullyFunded => costs == 'full';
 
+  /// Takes applications all the time. The table can't do without a deadline, so these carry 2099-12-31
+  /// (OPEN_ENDED in the site's src/app/util.ts).
+  bool get alwaysOpen => deadline.year >= 2090;
+
+  /// Volunteering at home: no trip, no visa.
+  bool get atHome => country == home;
+  static const home = 'Azərbaycan';
+
   /// "Roma, İtaliya", "Onlayn"
   String get place {
     if (isOnline) return 'Onlayn';
     return [city, country].where((s) => s.isNotEmpty).join(', ');
   }
 
-  /// Usual age limits of the programme; the upper one can be missing.
+  /// The age limits that the text names among its requirements.
+  (int, int?)? get statedAges => agesIn(Details.of(description).requirements);
+
+  /// Those, or the usual ones of the programme; the upper one can be missing.
   (int, int?)? get ages {
+    if (statedAges case final stated?) return stated;
     if (program == 'European Solidarity Corps') return (18, 30);
     return switch (kind) {
       'youth_exchange' => (13, 30),
@@ -183,6 +197,26 @@ const _logos = {
   'Melton Foundation': 'melton-foundation',
   'EPFL': 'epfl',
   'JINR': 'jinr',
+  'Gənc DOST': 'konullu-dost',
+  'İnklüziv DOST': 'konullu-dost',
+  'DigiDOST': 'konullu-dost',
+  'TeleDOST': 'konullu-dost',
+  'Vergi könüllüləri': 'state-tax-service',
+  'Naxçıvan vergi könüllüləri': 'state-tax-service',
+  'Könüllü gömrükçü': 'state-customs-committee',
+  'Ədliyyə Könüllüləri': 'ministry-of-justice-az',
+  'IDEA Könüllüləri': 'idea',
+  'Könüllü TƏBİB': 'tabib',
+  'TTKF Könüllü Proqramı': 'student-loan-fund',
+  'ASAN TTKF könüllüləri': 'student-loan-fund',
+  'YARAT Könüllüləri': 'yarat',
+  'AFFA Könüllüləri': 'affa',
+  'Formula 1 könüllüləri': 'azerbaijan-grand-prix',
+  'Formula 1 marşalları': 'azerbaijan-grand-prix',
+  'Bakı Zooloji Parkı könüllüləri': 'baku-zoo',
+  'Gimnastika könüllüləri': 'azerbaijan-gymnastics',
+  'Gənclər və İdman Nazirliyi könüllüləri': 'ministry-of-youth-az',
+  'Metro könüllüləri': 'baku-metro',
 };
 
 String? programLogo(String program) {

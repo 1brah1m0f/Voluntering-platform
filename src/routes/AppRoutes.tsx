@@ -29,6 +29,7 @@ const StudentProfilePage = lazy(() => import('../app/student/StudentProfile'));
 const GuidesPage = lazy(() => import('../app/pages/LearnPages').then((m) => ({ default: m.GuidesPage })));
 const GuidePage = lazy(() => import('../app/pages/LearnPages').then((m) => ({ default: m.GuidePage })));
 const ProgramPage = lazy(() => import('../app/pages/LearnPages').then((m) => ({ default: m.ProgramPage })));
+const LocalProgramsPage = lazy(() => import('../app/pages/LocalPage').then((m) => ({ default: m.LocalProgramsPage })));
 const CommunityPage = lazy(() => import('../app/community/CommunityPage'));
 const ProfilePage = lazy(() => import('../app/pages/ProfilePage'));
 const OnboardingPage = lazy(() => import('../app/pages/OnboardingPage'));
@@ -77,6 +78,7 @@ export default function AppRoutes() {
                 <Route path="/test" element={<QuizPage />} />
                 <Route path="/guides" element={<GuidesPage />} />
                 <Route path="/guides/:slug" element={<GuidePage />} />
+                <Route path="/programs" element={<LocalProgramsPage />} />
                 <Route path="/programs/:slug" element={<ProgramPage />} />
                 <Route element={<RequireAuth />}>
                   <Route path="/app/home" element={<HomePage />} />

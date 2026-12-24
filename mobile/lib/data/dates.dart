@@ -37,5 +37,7 @@ String daysLeft(int days) => switch (days) {
   < 0 => 'Bağlanıb',
   0 => 'Bu gün bitir',
   1 => 'Sabah bitir',
+  // Programmes without a deadline carry a date far ahead.
+  > 9999 => 'Daimi qəbul',
   _ => '$days gün qalıb',
 };

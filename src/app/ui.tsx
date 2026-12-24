@@ -1,12 +1,12 @@
 import { useState, type ReactNode } from 'react';
-import { Bookmark, Check, Clock, Loader2, RefreshCw, X } from 'lucide-react';
+import { Bookmark, CalendarCheck, Check, Clock, Loader2, RefreshCw, X } from 'lucide-react';
 import { programLogo } from '../lib/programs';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { rememberSave, useData } from './DataContext';
 import { STATUSES } from './taxonomy';
 import { useAppText } from './text';
-import { dayMonth, daysUntil } from './util';
+import { dayMonth, daysUntil, isOpenEnded } from './util';
 import type { Profile, Status } from './types';
 
 export const inputClass =
@@ -98,9 +98,17 @@ export function ProgramLogo({ program, className = '' }: { program: string; clas
   );
 }
 
-/** Days left. Yellow means "within a week", and nothing else in the lists is yellow. */
+/** Days left. Yellow means "within a week", and nothing else in the lists is yellow. Green: open all the time. */
 export function DeadlineChip({ deadline, withDate = false }: { deadline: string; withDate?: boolean }) {
   const { tx, lang } = useAppText();
+  if (isOpenEnded(deadline)) {
+    return (
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-100 px-2 py-1 text-sm font-semibold leading-tight text-emerald-800">
+        <CalendarCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        {tx.alwaysOpen}
+      </span>
+    );
+  }
   const d = daysUntil(deadline);
   const tone = d < 0 ? 'bg-slate-100 text-slate-500' : d <= 7 ? 'bg-sun text-[#1a1a1a]' : 'bg-slate-100 text-slate-700';
   const [day, month] = dayMonth(deadline, lang);

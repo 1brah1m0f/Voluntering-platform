@@ -16,7 +16,9 @@ export function render(html, o, id) {
   const url = `${SITE}/o/${id}`;
   const place = o.is_online ? 'Onlayn' : [o.city, o.country].filter(Boolean).join(', ');
   const title = `${o.title} — ${o.program} | Openly`;
-  const summary = [o.program, place, `Son tarix: ${azDate(o.deadline)}`, COSTS[o.costs]].filter(Boolean).join(' · ');
+  // Programmes that take applications all the time carry a date far ahead (OPEN_ENDED in src/app/util.ts).
+  const when = o.deadline >= '2090' ? 'Daimi qəbul' : `Son tarix: ${azDate(o.deadline)}`;
+  const summary = [o.program, place, when, COSTS[o.costs]].filter(Boolean).join(' · ');
   const description = clip(`${summary}. ${o.description ?? ''}`.trim(), 200);
 
   const setMeta = (doc, attr, key, value) => {
