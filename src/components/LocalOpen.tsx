@@ -12,11 +12,15 @@ const SHOWN = 6;
 /** Programmes in Azerbaijan that take volunteers now, by the badges people know them by. */
 export default function LocalOpen({ open }: { open: Opportunity[] | null }) {
   const { t, lang } = useLang();
-  // The ones with a badge first; the others stay in the order of their deadlines.
-  const local = (open ?? [])
-    .filter((o) => o.country === HOME && o.kind === 'volunteering')
-    .sort((a, b) => Number(!programLogo(a.program)) - Number(!programLogo(b.program)));
+  const local = (open ?? []).filter((o) => o.country === HOME && o.kind === 'volunteering');
   if (local.length < 3) return null;
+  // One programme of every badge first, so that four of the same do not fill the section.
+  const badges = new Set<string>();
+  const first = local.filter((o) => {
+    const logo = programLogo(o.program);
+    return logo && !badges.has(logo) && badges.add(logo);
+  });
+  const shown = [...new Set([...first, ...local])].slice(0, SHOWN);
   return (
     <section aria-labelledby="local-title" className="container-x max-w-4xl! py-10 sm:py-14">
       <h2 id="local-title" className="section-title">
@@ -24,7 +28,7 @@ export default function LocalOpen({ open }: { open: Opportunity[] | null }) {
       </h2>
       <p className="mt-2 max-w-2xl text-lg text-slate-600">{t.local.subtitle}</p>
       <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {local.slice(0, SHOWN).map((o, i) => {
+        {shown.map((o, i) => {
           const ages = statedAges(o.description);
           return (
             <Rise as="li" key={o.id} delay={(i % 3) * 50}>

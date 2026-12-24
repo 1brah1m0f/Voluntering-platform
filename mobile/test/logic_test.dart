@@ -344,7 +344,8 @@ void main() {
       expect(d.note, startsWith('Məlumat 24 dekabr'));
       // Other openings have no lists; a colon alone makes none.
       final plain = Details.of('Təlim üç gün çəkir. Mövzular:\nliderlik və ünsiyyət\n\nYol xərci qaytarılır.');
-      expect((plain.parts, plain.note), (isEmpty, ''));
+      expect(plain.parts, isEmpty);
+      expect(plain.note, '');
       expect(plain.intro, contains('Yol xərci'));
     });
     test('ages come from the requirements', () {

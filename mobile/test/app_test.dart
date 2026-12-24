@@ -440,7 +440,8 @@ void main() {
     expect(find.textContaining('Adətən'), findsNothing);
     await tester.scrollTo(find.text('Minimum şərtlər'));
     await tester.scrollTo(find.text('Azərbaycan vətəndaşı'));
-    expect(find.text('14–35 yaş'), findsOneWidget);
+    // Among the facts at the top, and among the requirements.
+    expect(find.text('14–35 yaş'), findsNWidgets(2));
     await tester.scrollTo(find.text('Motivasiya məktubu'));
     expect(find.text('Son tarixi təqvimə əlavə et'), findsNothing);
   });
