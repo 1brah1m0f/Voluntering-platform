@@ -1,0 +1,59 @@
+name: TEMP check
+on:
+  push:
+    branches: [tmp-check]
+permissions:
+  contents: read
+jobs:
+  visitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: What a visitor sees
+        run: |
+          bash mobile/tool/site_env.sh "$RUNNER_TEMP/site.env"
+          set -a; . "$RUNNER_TEMP/site.env"; set +a
+          python3 - <<'P'
+          import json, os, urllib.request
+          base, key = os.environ['VITE_SUPABASE_URL'], os.environ['VITE_SUPABASE_ANON_KEY']
+          head = {'apikey': key}
+          if not key.startswith('sb_publishable_'): head['Authorization'] = 'Bearer ' + key
+          def get(path):
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(base + '/rest/v1/' + path, headers=head)) as r:
+                      return json.load(r)
+              except urllib.error.HTTPError as e:
+                  return ('HTTP', e.code, e.read()[:200])
+          names = {p['name'] for p in json.load(open('src/content/local-programs.json'))['programs']}
+          rows = get('opportunities?select=id,title,program,deadline,created_at,published&order=created_at.desc&limit=2000')
+          print('visible', len(rows), 'local', sum(r['program'] in names for r in rows))
+          for r in rows[:6]: print(r['created_at'], r['deadline'], r['program'][:40])
+          print('published in the last 24 hours, by the old counter:', get('rpc/premium_early_count'))
+          P
+  pictures:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - run: |
+          git clone -q --depth 1 -b 3.50.4 https://github.com/flutter/flutter "$HOME/flutter"
+          [ "$(git -C "$HOME/flutter" rev-parse HEAD)" = fd84ba6db81a704a5cc59ea539c3ecc244c930b3 ]
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+          "$HOME/flutter/bin/flutter" --disable-analytics > /dev/null
+      - run: flutter pub get > /dev/null && flutter test test/tmp_screens_test.dart
+      - if: always()
+        run: |
+          pip install -q pillow
+          python3 - <<'P'
+          import base64, glob, io
+          from PIL import Image
+          for p in sorted(glob.glob('build/screens/*.png')):
+              b = io.BytesIO(); i = Image.open(p).convert('RGB'); i.resize((i.width*5//8, i.height*5//8), Image.LANCZOS).save(b, 'WEBP', quality=72)
+              print('---SHOT', p.split('/')[-1][:-4], base64.b64encode(b.getvalue()).decode())
+          P
