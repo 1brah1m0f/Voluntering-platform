@@ -163,7 +163,7 @@ back()
 # Without an account the chat answers from the list on the phone.
 tap(wait_for(TAB % "AI çat"))
 picture("05b-chat")
-tap(wait_for("Xərcləri tam qarşılananlar|Onlayn proqramlar"))
+tap(wait_for("^Mənə nə uyğundur"))
 wait_for("Cavab fürsətlər siyahısından")
 picture("05c-answer")
 
