@@ -4,14 +4,16 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { GUIDES, guideBySlug, type Platform } from '../../content/guides';
 import { InstallLink, detectPlatform } from '../../components/InstallPrompt';
+import { localProgram } from '../../content/local';
 import { PROGRAM_PAGES, programPageBySlug } from '../../content/programs';
 import { useData } from '../DataContext';
 import { OpportunityRow, RowList } from '../OpportunityRow';
 import { useAppText } from '../text';
 import { ErrorState, ProgramBadge, SaveButton, Spinner } from '../ui';
 import { daysUntil } from '../util';
+import { LocalProgramPage } from './LocalPage';
 
-function BackLink({ to, label }: { to: string; label: string }) {
+export function BackLink({ to, label }: { to: string; label: string }) {
   return (
     <Link to={to} className="min-h-10 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-brand-700">
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -72,8 +74,11 @@ export function GuidesPage() {
           </li>
         ))}
       </ul>
+      <Link to="/programs" className="mt-4 flex min-h-11 w-fit items-center font-semibold text-brand-700 underline-offset-4 hover:underline">
+        {tx.local.title}
+      </Link>
       {installGuide && (
-        <Link to={`/guides/${installGuide.slug}`} className="mt-6 inline-flex min-h-11 items-center font-semibold text-brand-700 underline-offset-4 hover:underline">
+        <Link to={`/guides/${installGuide.slug}`} className="inline-flex min-h-11 items-center font-semibold text-brand-700 underline-offset-4 hover:underline">
           {installGuide.text[lang].title}
         </Link>
       )}
@@ -199,7 +204,9 @@ export function ProgramPage() {
   const { tx, lang } = useAppText();
   const { opportunities, error, reload } = useData();
   const page = programPageBySlug(slug);
+  const local = localProgram(slug);
 
+  if (local) return <LocalProgramPage p={local} />;
   if (!page) {
     return (
       <div>

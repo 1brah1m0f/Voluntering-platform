@@ -1,5 +1,12 @@
 import type { Lang } from '../i18n';
 
+/**
+ * Programmes that take applications all the time have no deadline, but the column can't be empty,
+ * so they carry this date. Everything that shows a deadline asks isOpenEnded first.
+ */
+export const OPEN_ENDED = '2099-12-31';
+export const isOpenEnded = (deadline: string) => deadline >= '2090';
+
 /** Whole days from today (local) until an ISO date; negative once it has passed. */
 export function daysUntil(isoDate: string): number {
   const [y, m, d] = isoDate.split('-').map(Number);

@@ -10,6 +10,7 @@ import Hero from './components/Hero';
 import HowItWorks from './components/HowItWorks';
 import InstallPrompt from './components/InstallPrompt';
 import JourneyMap from './components/JourneyMap';
+import LocalOpen from './components/LocalOpen';
 import Navbar from './components/Navbar';
 import OpenNow from './components/OpenNow';
 import ProgramTypes from './components/ProgramTypes';
@@ -37,6 +38,7 @@ export default function App() {
         <Hero />
         <JourneyMap open={open} />
         <OpenNow open={open} />
+        <LocalOpen open={open} />
         <div className="container-x max-w-4xl!">
           <QuizCard always />
         </div>

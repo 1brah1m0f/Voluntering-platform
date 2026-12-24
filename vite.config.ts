@@ -3,23 +3,28 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolveBackendConfig } from './src/lib/backendConfig.ts';
 
-/** /test is shared in chats, so it gets a preview of its own: the same page with another title and picture (vercel.json). */
-const testPage: Plugin = {
-  name: 'openly-test-page',
+/** Pages that are shared in chats get a preview of their own: the same page with another title, text and picture (vercel.json). */
+const PREVIEWS = [
+  { path: 'test', title: 'Sən hansı könüllüsən?', about: '5 sual, 1 dəqiqə. Tipini öyrən, sənə uyğun proqramları gör və dostlarınla paylaş.', image: 'og-test.png' },
+  { path: 'programs', title: 'Azərbaycanda könüllülük proqramları', about: 'Hansı proqram indi könüllü qəbul edir, minimum şərtlər nədir, necə müraciət olunur.', image: 'og-image.png' },
+];
+const previews: Plugin = {
+  name: 'openly-previews',
   apply: 'build',
   enforce: 'post',
   generateBundle(_, bundle) {
     const index = bundle['index.html'];
     if (index?.type !== 'asset') throw new Error('index.html is missing from the build');
-    const [title, about] = ['Sən hansı könüllüsən?', '5 sual, 1 dəqiqə. Tipini öyrən, sənə uyğun proqramları gör və dostlarınla paylaş.'];
-    const source = String(index.source)
-      .replace(/<title>[^<]*/, `<title>${title} | Openly`)
-      .replace(/(<meta (?:property="og|name="twitter):title" content=")[^"]*/g, `$1${title}`)
-      .replace(/(<meta (?:name="description|property="og:description|name="twitter:description)" content=")[^"]*/g, `$1${about}`)
-      .replace(/(<meta property="og:image:alt" content=")[^"]*/, `$1${title}`)
-      .replace(/og-image\.png/g, 'og-test.png')
-      .replace(/(<link rel="canonical" href="|<meta property="og:url" content=")[^"]*/g, '$1https://www.openlyapply.com/test');
-    this.emitFile({ type: 'asset', fileName: 'test.html', source });
+    for (const { path, title, about, image } of PREVIEWS) {
+      const source = String(index.source)
+        .replace(/<title>[^<]*/, `<title>${title} | Openly`)
+        .replace(/(<meta (?:property="og|name="twitter):title" content=")[^"]*/g, `$1${title}`)
+        .replace(/(<meta (?:name="description|property="og:description|name="twitter:description)" content=")[^"]*/g, `$1${about}`)
+        .replace(/(<meta property="og:image:alt" content=")[^"]*/, `$1${title}`)
+        .replace(/og-image\.png/g, image)
+        .replace(/(<link rel="canonical" href="|<meta property="og:url" content=")[^"]*/g, `$1https://www.openlyapply.com/${path}`);
+      this.emitFile({ type: 'asset', fileName: `${path}.html`, source });
+    }
   },
 };
 
@@ -31,5 +36,5 @@ export default defineConfig(({ command, mode }) => {
     enableDemo: env.VITE_ENABLE_DEMO,
     production: command === 'build',
   });
-  return { plugins: [react(), testPage], build: { target: 'es2022' } };
+  return { plugins: [react(), previews], build: { target: 'es2022' } };
 });

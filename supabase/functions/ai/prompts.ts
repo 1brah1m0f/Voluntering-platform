@@ -12,6 +12,9 @@ How you work:
 
 const LANG_NAME: Record<Lang, string> = { az: "Azerbaijani", en: "English" };
 
+/** Programmes that take applications all the time carry a date far ahead (OPEN_ENDED in src/app/util.ts). */
+const applyBy = (o: Record<string, unknown>) => (String(o.deadline) >= "2090" ? "none, applications are always open" : o.deadline);
+
 function opportunityBlock(o: Record<string, unknown>) {
   const place = o.is_online ? "Online" : [o.city, o.country].filter(Boolean).join(", ");
   return `<opportunity>
@@ -20,7 +23,7 @@ Programme: ${o.program}${o.organizer ? ` (organiser: ${o.organizer})` : ""}
 Type: ${o.kind}
 Location: ${place || "not specified"}
 Dates: ${o.start_date ?? "?"} to ${o.end_date ?? "?"}
-Application deadline: ${o.deadline}
+Application deadline: ${applyBy(o)}
 Topics: ${(o.interests as string[] | null)?.join(", ") || "not specified"}
 Official page: ${o.url}
 Description:
@@ -241,7 +244,7 @@ How you work:
 - Write in the interface language, unless the person clearly writes in another one.`;
 
 export function buildChatPrompt(openings: Row[], focus: Row | null, p: Row, body: Row): string {
-  const line = (o: Row) => `[${o.id}] ${o.title} | ${o.program} | ${o.kind} | ${o.is_online ? "Online" : [o.city, o.country].filter(Boolean).join(", ")} | dates: ${o.start_date ?? "?"} to ${o.end_date ?? "?"} | apply by: ${o.deadline} | costs: ${o.costs} | topics: ${list(o.interests)}
+  const line = (o: Row) => `[${o.id}] ${o.title} | ${o.program} | ${o.kind} | ${o.is_online ? "Online" : [o.city, o.country].filter(Boolean).join(", ")} | dates: ${o.start_date ?? "?"} to ${o.end_date ?? "?"} | apply by: ${applyBy(o)} | costs: ${o.costs} | topics: ${list(o.interests)}
   ${cut(o.description, 260)}`;
   const said = (body.messages as ChatMessage[]).map((m) => `${m.role === "user" ? "Person" : "You"}: ${m.text.trim()}`).join("\n");
   return `<openings>

@@ -11,6 +11,7 @@ export default function Navbar({ back }: { back?: { from: string } }) {
     { to: '/app', label: t.nav.opportunities, end: true },
     { to: '/app/map', label: t.nav.map },
     { to: '/app/chat', label: t.nav.chat },
+    { to: '/programs', label: t.nav.local },
     { to: '/guides', label: t.nav.guides },
   ];
   return (

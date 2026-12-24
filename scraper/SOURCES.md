@@ -50,6 +50,11 @@ olduğunu və ya bütün şəxsi şərtlərin uyğunluğunu bildirmir.
 
 ## Yerli mənbələr
 
+Yerli proqramların özü [`src/content/local-programs.json`](../src/content/local-programs.json) faylındadır:
+51 proqram, minimum şərtləri ilə, 24 dekabr 2026-da rəsmi səhifələrdən və elanlardan yoxlanıb. Fayl
+dəyişəndə `scraper/local_programs.py` qəbul edən proqramları bazaya yazır. Aşağıdakı cədvəl isə hər gün
+oxunan mənbələrdir.
+
 | ID | Mənbə | Rejim | Son yoxlama | Qeyd |
 | --- | --- | --- | --- | --- |
 | `dost` | [Könüllü DOST](https://konullu.dost.gov.az/konullu-ol) | `program` | Oxundu | Altproqramların yaş və qəbul şərtləri ayrıdır; proqram səhifəsi açıq qəbul zəmanəti deyil. |

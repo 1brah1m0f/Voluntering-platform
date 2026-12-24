@@ -1,13 +1,15 @@
 import { GUIDES } from '../../content/guides.ts';
+import { LOCAL_PROGRAMS, type LocalProgram } from '../../content/local.ts';
 import { PROGRAM_PAGES } from '../../content/programs.ts';
 import { prepItems } from '../checklist.ts';
 import { plain } from '../filters.ts';
 import { COUNTRY_COORDS } from '../geo.ts';
 import { matchScore } from '../match.ts';
-import { ageFit, ageRange, countryCode, durationDays } from '../personal.ts';
+import { ageFit, ageRange, countryCode, durationDays, yearOf } from '../personal.ts';
 import { COSTS, INTERESTS, KINDS, type InterestId } from '../taxonomy.ts';
 import type { Costs, Kind, Opportunity, Profile, SavedItem } from '../types.ts';
-import { dayMonth, daysUntil, formatDate, formatRange } from '../util.ts';
+import { REQUIREMENTS, ageText, requirementsOf, statedAges } from '../details.ts';
+import { dayMonth, daysUntil, formatDate, formatRange, isOpenEnded } from '../util.ts';
 import { answers } from './answers.ts';
 
 // The chat of the site and of the app work alike (mobile/lib/data/chat.dart). Each kind of question has
@@ -62,7 +64,8 @@ const createdDaysAgo = (o: Opportunity) => Math.floor((Date.now() - new Date(o.c
 function fits(w: Wish, o: Opportunity): boolean {
   const code = countryCode(o.country);
   const days = durationDays(o);
-  const start = o.start_date ?? o.deadline;
+  // A programme without a deadline belongs to no month.
+  const start = o.start_date ?? (isOpenEnded(o.deadline) ? '' : o.deadline);
   return (
     (!w.country || (code === w.country && !o.is_online)) &&
     (!w.city || plain(o.city) === w.city) &&
@@ -71,7 +74,7 @@ function fits(w: Wish, o: Opportunity): boolean {
     (!w.topic || o.interests.includes(w.topic)) &&
     (!w.program || o.program === w.program) &&
     (!w.month || Number(start.slice(5, 7)) === w.month) &&
-    (!w.age || [null, 'ok'].includes(ageFit(o, Number(start.slice(0, 4)) - w.age))) &&
+    (!w.age || [null, 'ok'].includes(ageFit(o, yearOf(o) - w.age))) &&
     (!w.online || o.is_online) &&
     (!w.funded || o.costs === 'full') &&
     (!w.paid || o.costs === 'none' || o.costs === 'partial') &&
@@ -184,12 +187,14 @@ const T = {
   az: {
     online: 'Onlayn', europe: 'Avropada', abroad: 'Xaricdə',
     years: (n: number) => `${n} yaş`, short: '3 həftəyə qədər', long: 'uzunmüddətli', funded: 'xərclər tam qarşılanır', paid: 'xərcin hamısı qarşılanmır', soon: '7 gün içində bağlanır', fresh: 'son 2 həftədə əlavə olunub',
-    left: (d: number) => (d === 0 ? 'bu gün bitir' : d === 1 ? 'sabah bitir' : `${d} gün qalıb`),
+    left: (d: number) => (d > 9999 ? 'qəbul daimidir' : d === 0 ? 'bu gün bitir' : d === 1 ? 'sabah bitir' : `${d} gün qalıb`),
     source: 'Cavab fürsətlər siyahısından hazırlanıb',
     hiEmpty: 'Salam! Hazırda açıq fürsət yoxdur, yenisi çıxan kimi burada görəcəksən.',
     hi: (n: number, title: string, left: string) => [`Salam! Bu gün ${n} açıq fürsət var. Ən tez bağlanan “${title}”, ${left}.`, 'Salam! Hara getmək istəyirsən? Ölkəni, mövzunu və ya ayı yaz, tapım.', 'Salam! İstəsən, sənə uyğun olanı mən seçim. “Mənə nə uyğundur?” yaz.'],
     thanks: ['Dəyməz! Uğurlar.', 'Buyur. Başqa sualın olsa, yaz.', 'Həmişə! Müraciəti son günə saxlama.'],
     who: (n: number) => `Openly-dəki ${n} açıq fürsəti tanıyıram: ölkəyə, mövzuya, aya, yaşa və xərclərə görə tapıram, sənə uyğun olanı seçirəm. Müraciət, məktub və viza barədə də kömək edirəm.`,
+    localClosed: 'Qəbul hazırda bağlıdır.',
+    localCheck: 'İndi könüllü götürüb-götürmədiklərini əvvəlcə dəqiqləşdir.',
     programOpen: (n: number) => (n ? `Hazırda ${n} açıq fürsəti var.` : 'Hazırda bu proqramda açıq fürsət yoxdur.'),
     more: 'Bunlar da var:', noMore: 'Bu şərtə uyğun başqası yoxdur. Şərti dəyiş, yenidən baxım.',
     noPaid: 'Xərci öz üzərinə düşən açıq fürsət yoxdur.', unknownCosts: (n: number) => ` Amma ${n} elanda xərclər yazılmayıb, rəsmi səhifədə yoxla:`,
@@ -203,26 +208,29 @@ const T = {
     one: (where: string, about: string, title: string, facts: string) => [`${where ? `${where} bir` : 'Bir'} fürsət var${about ? ` (${about})` : ''}: “${title}”. ${facts}`, `“${title}” uyğun gəlir. ${facts}`],
     many: (where: string, n: number, about: string, first: { date: string; left: string; title: string }, funded: number) => {
       const [w, a] = [where ? `${where} ` : '', about ? ` (${about})` : ''];
+      if (!first.date) return [`${w}${n} açıq fürsət var${a}. Hamısına istənilən vaxt müraciət etmək olar.`, `${w}${n} fürsət tapdım${a}. Son tarix yoxdur, qəbul daimidir.`];
       return [`${w}${n} açıq fürsət var${a}. İlk son tarix ${first.date}, ${first.left}.`, `${w}${n} fürsət tapdım${a}. Ən tez bağlanan “${first.title}”, ${first.left}.`, `${w}${n} fürsət var${a}. ${funded === 0 || funded === n ? `Əvvəl “${first.title}” elanına bax, ${first.left}.` : `Onlardan ${funded} fürsətin xərcləri tam qarşılanır.`}`];
     },
     four: ' İlk 4-ü göstərirəm, qalanı üçün “başqa” yaz.',
     numbers: (n: number, kinds: string, funded: number, places: string) => [`Hazırda ${n} açıq fürsət var. Növləri: ${kinds}.`, `Hazırda ${n} açıq fürsət var, onlardan ${funded} fürsətin xərcləri tam qarşılanır.`, `Hazırda ${n} açıq fürsət var. Yerlər: ${places}.`],
     none: 'Hazırda açıq fürsət yoxdur.', onlinePlace: 'onlayn',
-    summary: (where: string, costs: string, date: string, left: string) => `${where ? `${where}. ` : ''}Xərclər: ${costs}. Son tarix ${date}, ${left}.`,
+    summary: (where: string, costs: string, date: string, left: string) => `${where ? `${where}. ` : ''}Xərclər: ${costs}. ${date ? `Son tarix ${date}, ${left}.` : 'Son tarix yoxdur, istənilən vaxt müraciət edə bilərsən.'}`,
     suits: (name: string, why: string) => [`${name} sənə uyğundur${why ? `: ${why}` : ''}.`, `Mən ${name} seçərdim${why ? `, çünki ${why}` : ''}.`, `Buna bax: ${name}.${why ? ` Səbəb: ${why}.` : ''}`],
-    suitsEnd: (date: string, personal: boolean) => ` Son tarix ${date}.${personal ? '' : ' Profilində maraqlarını seçsən, daha dəqiq deyərəm.'}`,
+    suitsEnd: (date: string, personal: boolean) => ` ${date ? `Son tarix ${date}.` : 'Qəbul daimidir.'}${personal ? '' : ' Profilində maraqlarını seçsən, daha dəqiq deyərəm.'}`,
     why: { interests: 'maraqlarına uyğundur', funded: 'xərclər tam qarşılanır', destination: (c: string) => `${c} sənin seçdiyin ölkədir`, home: 'evdən qoşulursan', time: (d: number) => `hazırlaşmağa ${d} gün var` },
     ask: { me: 'Mənə nə uyğundur?', place: (c: string) => `${inPlace(c)} hansı fürsətlər var?`, free: 'Pulsuz hansılardır?', week: 'Bu həftə nə bağlanır?', online: 'Onlayn nə var?', paid: 'Pullu hansılardır?', kind: (k: string) => `${k} var?`, month: (m: string) => `${m} ayında nə var?`, fresh: 'Yeni nə əlavə olunub?', list: 'Siyahımda nə var?', letter: 'Motivasiya məktubunu necə yazım?', visa: 'Viza üçün nə lazımdır?' },
   },
   en: {
     online: 'Online', europe: 'In Europe', abroad: 'Abroad',
     years: (n: number) => `age ${n}`, short: 'up to 3 weeks', long: 'long-term', funded: 'fully funded', paid: 'not everything covered', soon: 'closing within 7 days', fresh: 'added in the last 2 weeks',
-    left: (d: number) => (d === 0 ? 'closes today' : d === 1 ? 'closes tomorrow' : `${d} days left`),
+    left: (d: number) => (d > 9999 ? 'always open' : d === 0 ? 'closes today' : d === 1 ? 'closes tomorrow' : `${d} days left`),
     source: 'Answered from the list of opportunities',
     hiEmpty: 'Hi! Nothing is open right now. New ones will show up here.',
     hi: (n: number, title: string, left: string) => [`Hi! ${n} opportunities are open today. The first to close is “${title}”, ${left}.`, 'Hi! Where would you like to go? Name a country, a topic or a month.', 'Hi! I can pick one for you. Ask “What suits me?”'],
     thanks: ['You’re welcome. Good luck!', 'Any time. Ask if anything else comes up.', 'Glad to help. Don’t leave the application for the last day.'],
     who: (n: number) => `I know the ${n} open opportunities on Openly: I can find them by country, topic, month, age and costs, and pick the one that suits you. I can also help with applications, letters and visas.`,
+    localClosed: 'It takes nobody at the moment.',
+    localCheck: 'Ask them first whether they take volunteers now.',
     programOpen: (n: number) => (n ? `${n} open now.` : 'Nothing is open in this programme now.'),
     more: 'There are also these:', noMore: 'Nothing else fits that. Change a condition and I’ll look again.',
     noPaid: 'There is nothing open that you would have to pay for.', unknownCosts: (n: number) => ` ${n} listings don’t state the costs, so check the official page:`,
@@ -236,14 +244,15 @@ const T = {
     one: (where: string, about: string, title: string, facts: string) => [`One opportunity ${where}${about ? ` (${about})` : ''}: “${title}”. ${facts}`.replace('  ', ' '), `“${title}” fits. ${facts}`],
     many: (where: string, n: number, about: string, first: { date: string; left: string; title: string }, funded: number) => {
       const [w, a] = [where ? ` ${where}` : '', about ? ` (${about})` : ''];
+      if (!first.date) return [`${n} are open${w}${a}. You can apply to all of them at any time.`, `I found ${n}${w}${a}. They have no deadline.`];
       return [`${n} are open${w}${a}. The first deadline is ${first.date}, ${first.left}.`, `I found ${n}${w}${a}. The first to close is “${first.title}”, ${first.left}.`, `${n} are open${w}${a}. ${funded === 0 || funded === n ? `Start with “${first.title}”, ${first.left}.` : `${funded} of them are fully funded.`}`];
     },
     four: ' Showing the first 4; type “more” for the rest.',
     numbers: (n: number, kinds: string, funded: number, places: string) => [`${n} opportunities are open: ${kinds}.`, `${n} opportunities are open, ${funded} of them fully funded.`, `${n} opportunities are open. Places: ${places}.`],
     none: 'Nothing is open right now.', onlinePlace: 'online',
-    summary: (where: string, costs: string, date: string, left: string) => `${where ? `${where}. ` : ''}Costs: ${costs}. Deadline ${date}, ${left}.`,
+    summary: (where: string, costs: string, date: string, left: string) => `${where ? `${where}. ` : ''}Costs: ${costs}. ${date ? `Deadline ${date}, ${left}.` : 'There is no deadline, you can apply at any time.'}`,
     suits: (name: string, why: string) => [`${name} suits you${why ? `: ${why}` : ''}.`, `I would pick ${name}${why ? `, because ${why}` : ''}.`, `Look at ${name}.${why ? ` Why: ${why}.` : ''}`],
-    suitsEnd: (date: string, personal: boolean) => ` Deadline ${date}.${personal ? '' : ' Pick your interests in your profile and I can be more exact.'}`,
+    suitsEnd: (date: string, personal: boolean) => ` ${date ? `Deadline ${date}.` : 'It is always open.'}${personal ? '' : ' Pick your interests in your profile and I can be more exact.'}`,
     why: { interests: 'it matches your interests', funded: 'costs are fully covered', destination: (c: string) => `${c} is on your wish list`, home: 'you join from home', time: (d: number) => `there are ${d} days to prepare` },
     ask: { me: 'What suits me?', place: (c: string) => `What is there in ${c}?`, free: 'Which are fully funded?', week: 'What closes this week?', online: 'What is there online?', paid: 'Which are self funded?', kind: (k: string) => `Any ${k.toLowerCase()}?`, month: (m: string) => `What is there in ${m}?`, fresh: 'What is new?', list: 'What is on my list?', letter: 'How do I write a motivation letter?', visa: 'What do I need for a visa?' },
   },
@@ -280,7 +289,8 @@ export interface Reply {
 const COMMON = ['furset', 'proqram', 'goster', 'hansi', 'haqqi', 'barede', 'istey', 'lazim', 'olan', 'olur', 'acig', 'aciq', 'meni', 'mene', 'menim', 'varmi', 'necedir', 'edim', 'gedim', 'getmek', 'elan', 'indi', 'hazir', 'bugun', 'melumat', 'muraciet', 'tarix', 'ucun', 'mumkun', 'gore', 'yaxsi', 'what', 'which', 'there', 'about', 'have', 'opportunit', 'show', 'find', 'with', 'want', 'does', 'that', 'this', 'from', 'open', 'apply', 'date'];
 const TITLE_WORDS = new Set(['youth', 'work', 'program', 'programme', 'project', 'course', 'international', 'months', 'volunteers', 'online']);
 
-const dateOf = (o: Opportunity, lang: Lang) => dayMonth(o.deadline, lang).join(' ');
+/** Empty when there is no deadline. */
+const dateOf = (o: Opportunity, lang: Lang) => (isOpenEnded(o.deadline) ? '' : dayMonth(o.deadline, lang).join(' '));
 const pick = <V>(list: V[], turn = 0): V => list[turn % list.length];
 const short = (text: string) => {
   if (text.length <= 320) return text;
@@ -332,6 +342,35 @@ function namedIn(words: string[], open: Opportunity[]): Opportunity[] {
   return found.length <= 3 ? found : [];
 }
 
+/** Words that many programmes have in their names. */
+const NAME_WORDS = /^(konullu|azerbaycan|proqram|cemiyyet|ittifaq|birliy|teskilat|layihe|merkez|fond|inkisaf|gencl|ve$)/;
+
+/**
+ * The local programme that a question names, also one that takes nobody now: "ASAN könüllüsü necə olum?".
+ * Short names are also everyday words (dost, yarat), so those need "könüllü" next to them, or capitals.
+ */
+export function localIn(question: string): LocalProgram | undefined {
+  const words = wordsOf(question);
+  const volunteer = words.some((w) => w.startsWith('konullu'));
+  const split = (name: string) => name.split(/[^\p{L}\d]+/u).filter(Boolean);
+  // With or without an ending, which is short after a short word: "dosta", but not "dostlarım".
+  const is = (word: string | undefined, n: string) => !!word?.startsWith(n) && (n.length > 4 || word.length <= n.length + 2);
+  const sure = (n: string) =>
+    plain(n).length > 5 || volunteer || (n === n.toLocaleUpperCase('az') && new RegExp(`(^|[^\\p{L}])${n}(?![\\p{Lu}])`, 'u').test(question));
+  const size = (names: string[]) => names.join('').length;
+  /** How much of the question is the name of this programme. */
+  const match = (p: LocalProgram) => {
+    const own = split(p.name).filter((n) => !NAME_WORDS.test(plain(n)));
+    const phrases = [p.name, ...p.aka].map(split).filter((names) => {
+      const inOrder = words.some((_, i) => names.every((n, k) => is(words[i + k], plain(n))));
+      return inOrder && (names.length > 1 || sure(names[0]));
+    });
+    return Math.max(0, own.every((n) => sure(n) && words.some((w) => is(w, plain(n)))) ? size(own) : 0, ...phrases.map(size));
+  };
+  const [best] = LOCAL_PROGRAMS.map((p) => ({ p, n: match(p) })).sort((x, y) => y.n - x.n);
+  return best?.n ? best.p : undefined;
+}
+
 /** The best one for the person now, and why. Those on the list or already shown are left out. */
 export function recommend(q: Asked, from = q.open): { item: Opportunity; text: string } | null {
   const { profile: p, lang, turn = 0 } = q;
@@ -354,7 +393,7 @@ export function recommend(q: Asked, from = q.open): { item: Opportunity; text: s
   const days = daysUntil(best.deadline);
   const why = [
     reasons.includes('interests') && t.why.interests, best.costs === 'full' && t.why.funded, reasons.includes('destination') && t.why.destination(best.country),
-    best.is_online && t.why.home, days > 7 && t.why.time(days),
+    best.is_online && t.why.home, days > 7 && days < 9999 && t.why.time(days),
   ].filter(Boolean).slice(0, 3).join(', ');
   return { item: best, text: pick(t.suits(`“${best.title}”`, why), turn) + t.suitsEnd(dateOf(best, lang), personal) };
 }
@@ -378,10 +417,14 @@ function factOf(o: Opportunity, words: string[], lang: Lang): string | null {
   if (has(words, ['xerc', 'pul', 'odenis', 'maliyye', 'qiymet', 'cost', 'money', 'funded', 'price'])) return summary(o, lang);
   if (has(words, ['yas', 'age']) && !has(words, ['yasay'])) {
     if (!ages) return az ? 'Yaş həddi elanda ayrıca göstərilməyib. Rəsmi səhifədə yoxla.' : 'The listing gives no age limit. Check the official page.';
+    if (statedAges(o.description)) return az ? `Elanda yaş həddi: ${ageText(ages)}.` : `The listing says: ${ageText(ages, 'en')}.`;
     const range = ages[1] === null ? `${ages[0]}+` : `${ages[0]}–${ages[1]}`;
     return az ? `Bu növ proqramlar adətən ${range} yaş üçündür. Dəqiq şərt rəsmi səhifədədir.` : `Programmes of this kind are usually for ages ${range}. The exact rule is on the official page.`;
   }
+  const needs = requirementsOf(o.description);
+  if (needs.length && has(words, ['sert', 'teleb', 'kimler', 'requirement', 'eligib'])) return `${az ? REQUIREMENTS : 'What you need'}: ${needs.join('; ')}.`;
   if (has(words, ['tarix', 'vaxt', 'baglan', 'deadline', 'when'])) {
+    if (isOpenEnded(o.deadline)) return az ? 'Son tarix yoxdur, istənilən vaxt müraciət edə bilərsən.' : 'There is no deadline, you can apply at any time.';
     const trip = formatRange(o.start_date, o.end_date, lang);
     const left = T[lang].left(daysUntil(o.deadline));
     return az ? `Son tarix ${formatDate(o.deadline, lang)}, ${left}.${trip ? ` Proqramın tarixi: ${trip}.` : ''}` : `The deadline is ${formatDate(o.deadline, lang)}, ${left}.${trip ? ` The programme: ${trip}.` : ''}`;
@@ -408,7 +451,8 @@ export function answerFromList(q: Asked): Reply {
 
   // ---- Small talk ----
   if (words.length <= 4 && any('salam', 'salamlar', 'hello', 'hi', 'hey', 'aloha')) {
-    return say(open.length ? pick(t.hi(open.length, open[0].title, t.left(daysUntil(open[0].deadline))), turn) : t.hiEmpty);
+    const hello = open.length ? t.hi(open.length, open[0].title, t.left(daysUntil(open[0].deadline))) : [t.hiEmpty];
+    return say(pick(open.length && isOpenEnded(open[0].deadline) ? hello.slice(1) : hello, turn));
   }
   if (words.length <= 5 && has(words, ['sagol', 'tesekkur', 'minnetdar', 'cox yaxsi', 'thank'])) return say(pick(t.thanks, turn));
   if (all.includes('sen kim') || all.includes('who are you') || (has(words, ['bacarir', 'komek ede', 'can you']) && words.length <= 6)) return say(t.who(open.length));
@@ -443,6 +487,15 @@ export function answerFromList(q: Asked): Reply {
       const x = p.text[lang];
       return say(`${pick([x.tagline, `${p.name}: ${x.tagline}`], turn).replace(/\.$/, '')}. ${pick([x.who, x.costs], turn)} ${t.programOpen(here.length)}`, here, { link: { to: `/programs/${p.slug}`, label: p.name } });
     }
+  }
+  const local = localIn(q.question);
+  if (local && !(more && isEmpty(wish))) {
+    const here = open.filter((o) => o.program === local.name);
+    const fact = here.length ? factOf(here[0], words, lang) : null;
+    if (fact) return say(fact, here);
+    const needs = `${az ? REQUIREMENTS : 'What you need'}: ${local.requirements.join('; ')}.`;
+    const intake = here.length ? '' : local.status === 'check' ? t.localCheck : local.status === 'closed' ? `${t.localClosed} ${local.season}` : '';
+    return say([`${local.name}: ${local.tagline}.`, intake, needs].filter(Boolean).join(' '), here, here.length ? {} : { link: { to: `/programs/${local.id}`, label: local.name } });
   }
   const topics: [string, boolean][] = [
     ['visa-documents', has(words, ['viza', 'visa', 'pasport', 'passport', 'sigorta', 'insurance']) || (has(words, ['sened', 'document']) && how)],

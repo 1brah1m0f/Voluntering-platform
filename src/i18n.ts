@@ -11,6 +11,7 @@ const az = {
     opportunities: 'Fürsətlər',
     map: 'Xəritə',
     chat: 'AI çat',
+    local: 'Yerli proqramlar',
     guides: 'Bələdçilər',
     calendar: 'Son tarixlər təqvimi',
     cta: 'Qeydiyyat',
@@ -46,6 +47,11 @@ const az = {
     browse: 'Bütün fürsətlərə bax',
     empty: 'Hazırda açıq fürsət yoxdur. Yeniləri hər gün yoxlanılır.',
     loading: 'Yüklənir',
+  },
+  local: {
+    title: 'Azərbaycanda könüllü ol',
+    subtitle: 'Səfərə çıxmadan başla: bu proqramlar indi könüllü qəbul edir.',
+    all: 'Yerli proqramların hamısı',
   },
   types: {
     title: 'Hansı proqram sənə uyğundur?',
@@ -146,6 +152,7 @@ const en: Dict = {
     opportunities: 'Opportunities',
     map: 'Map',
     chat: 'AI chat',
+    local: 'In Azerbaijan',
     guides: 'Guides',
     calendar: 'Deadline calendar',
     cta: 'Sign up',
@@ -181,6 +188,11 @@ const en: Dict = {
     browse: 'See all opportunities',
     empty: 'Nothing is open right now. We check for new ones every day.',
     loading: 'Loading',
+  },
+  local: {
+    title: 'Volunteer in Azerbaijan',
+    subtitle: 'Start without travelling: these programmes take volunteers now.',
+    all: 'All local programmes',
   },
   types: {
     title: 'Which programme fits you?',

@@ -9,6 +9,7 @@ export default function Footer() {
   const pages = [
     { to: '/app', label: t.nav.opportunities },
     { to: '/app/calendar', label: t.nav.calendar },
+    { to: '/programs', label: t.nav.local },
     { to: '/guides', label: t.nav.guides },
   ];
   return (

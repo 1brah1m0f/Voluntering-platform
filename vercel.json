@@ -17,6 +17,10 @@
       "destination": "/test.html"
     },
     {
+      "source": "/programs",
+      "destination": "/programs.html"
+    },
+    {
       "source": "/((?!api/|.*\\.).*)",
       "destination": "/index.html"
     }

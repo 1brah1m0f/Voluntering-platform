@@ -6,6 +6,8 @@ import { daysUntil } from './util';
 // searches (a saved search is just these parameters).
 
 export const ONLINE = '__online__';
+/** The country the site is for, by its name in the data. */
+export const HOME = 'Azərbaycan';
 
 export interface Filters {
   q: string;

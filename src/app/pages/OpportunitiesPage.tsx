@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { BookmarkPlus, SlidersHorizontal, X } from 'lucide-react';
 import { backend } from '../backend';
-import { NO_FILTERS, ONLINE, applyFilters, filterQuery, plain, readFilters, type Filters } from '../filters';
+import { HOME, NO_FILTERS, ONLINE, applyFilters, filterQuery, plain, readFilters, type Filters } from '../filters';
 import { useAuth } from '../AuthContext';
 import { BrowseHeader } from '../BrowseHeader';
 import { useData } from '../DataContext';
@@ -104,6 +104,7 @@ export default function OpportunitiesPage() {
     ...(myInterests.length ? [{ key: 'mine', label: tx.list.forYou, on: forYou, press: toggle('mine'), n: count({ forYou: true }) }] : []),
     { key: 'soon', label: tx.list.closingSoon, on: soon, press: toggle('soon'), n: count({ soon: true }) },
     { key: 'funded', label: tx.list.fullyFunded, on: funded, press: toggle('funded'), n: count({ funded: true }) },
+    { key: 'home', label: tx.local.here, on: country === HOME, press: () => setParam('country', country === HOME ? null : HOME), n: count({ country: HOME }) },
     { key: 'online', label: tx.list.online, on: country === ONLINE, press: () => setParam('country', country === ONLINE ? null : ONLINE), n: count({ country: ONLINE }) },
     ...(['volunteering', 'training', 'youth_exchange', 'seminar'] as Kind[]).map((k) => ({ key: k, label: KINDS[k][lang], on: kind === k, press: () => setParam('kind', kind === k ? null : k), n: count({ kind: k }) })),
   ].filter((c) => c.on || c.n > 0);
