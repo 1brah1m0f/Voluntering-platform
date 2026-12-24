@@ -267,8 +267,14 @@ adb("root")
 time.sleep(5)
 adb("wait-for-device")
 offset = 12 - int(adb("shell", "date", "-u", "+%H"))
-# Noon: at night the app stays silent.
-adb("shell", "cmd", "alarm", "set-timezone", f"Etc/GMT{-offset:+d}" if offset else "Etc/GMT")
+# Noon: at night the app stays silent. The network would set the zone back.
+adb("shell", "settings", "put", "global", "auto_time_zone", "0")
+zone = f"Etc/GMT{-offset:+d}" if offset else "Etc/GMT"
+adb("shell", "cmd", "alarm", "set-timezone", zone)
+time.sleep(2)
+if adb("shell", "date", "+%H").strip() != "12":
+    adb("shell", "setprop", "persist.sys.timezone", zone)
+note(f"The test phone's clock: {adb('shell', 'date').strip()}")
 data = f"/data/data/{PACKAGE}"
 adb("shell", "am", "force-stop", PACKAGE)
 adb("shell", f"rm -f {data}/no_backup/androidx.work.workdb*")
@@ -289,7 +295,7 @@ for _ in range(60):
     time.sleep(3)
 else:
     print(adb("shell", "logcat", "-d", "-s", "WM-WorkerWrapper", "WM-GreedyScheduler", "AndroidRuntime")[-3000:])
-    fail("No notification about new openings")
+    fail(f"No notification about new openings, the phone's clock: {adb('shell', 'date').strip()}")
 adb("shell", "cmd", "statusbar", "expand-notifications")
 time.sleep(2)
 picture("15-notification")
