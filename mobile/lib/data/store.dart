@@ -1,14 +1,18 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
 import 'backend.dart';
+import 'config.dart';
 import 'dates.dart';
+import 'documents.dart';
 import 'filters.dart';
 import 'local.dart';
 import 'model.dart';
 import 'person.dart';
+import 'phone.dart';
 import 'reminders.dart';
 import 'section.dart';
 
@@ -19,10 +23,14 @@ import 'section.dart';
 /// Without an account the list, notes and letters live only on the phone, and signing in moves
 /// them to the account.
 class Store extends ChangeNotifier {
-  Store({required this.backend, required this.reminders, required this._local, this._clock = DateTime.now});
+  Store({required this.backend, required this.reminders, required this.shelf, required this._local, this.phone = const Phone(), this._clock = DateTime.now});
 
   final Backend backend;
   final Reminders reminders;
+  final Phone phone;
+
+  /// Documents on this phone. Change them through this store, so the screens hear of it.
+  final Shelf shelf;
   final LocalStore _local;
   final DateTime Function() _clock;
 
@@ -209,6 +217,15 @@ class Store extends ChangeNotifier {
   void _shown() {
     notifyListeners();
     _plan();
+    _watch();
+  }
+
+  /// Changes the documents, and tells the phone's file chooser.
+  T shelve<T>(T Function(Shelf shelf) change) {
+    final result = change(shelf);
+    notifyListeners();
+    unawaited(phone.documentsChanged().catchError((Object e) => debugPrint('The file chooser was not told: $e')));
+    return result;
   }
 
   void _set(Section s, List<Map<String, dynamic>> rows) {
@@ -375,6 +392,36 @@ class Store extends ChangeNotifier {
   Future<bool> askForReminders() async {
     _local.write('settings/reminders_asked', true);
     return reminders.allow();
+  }
+
+  /// Result of the test "Sən hansı könüllüsən?"; empty until it is taken.
+  String get volunteer => _setting('volunteer', '');
+  set volunteer(String type) {
+    _local.write('settings/volunteer', type);
+    notifyListeners();
+  }
+
+  bool get newOpeningsOn => _setting('new_openings', true);
+
+  /// False when the phone doesn't allow notifications.
+  Future<bool> setNewOpenings(bool on) async {
+    if (on && !await askForReminders()) return false;
+    _local.write('settings/new_openings', on);
+    _shown();
+    return true;
+  }
+
+  String? _watching;
+
+  /// Tells the phone what to look for while the app is closed: anything newer than what is here.
+  void _watch() {
+    final seen = [for (final r in _all(Section.opportunities)) if (r['created_at'] case final String at) at]..sort();
+    if (newOpeningsOn && seen.isEmpty) return;
+    final settings = newOpeningsOn ? {'url': supabaseUrl, 'key': supabaseKey, 'since': seen.last, 'interests': profile?.interests ?? const <String>[]} : null;
+    final text = jsonEncode(settings);
+    if (text == _watching) return;
+    _watching = text;
+    unawaited(phone.watch(settings).catchError((Object e) => debugPrint('Not looking for new openings: $e')));
   }
 
   /// Reminds only of what the person still has to apply to.

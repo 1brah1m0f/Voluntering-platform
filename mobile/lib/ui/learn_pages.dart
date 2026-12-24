@@ -125,7 +125,11 @@ class GuideCard extends StatelessWidget {
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [Text(guide.title, style: context.text.titleSmall), const SizedBox(height: 4), _ReadTime(guide)],
+            children: [
+              Text(guide.title, style: context.text.titleSmall),
+              const SizedBox(height: 4),
+              _ReadTime(guide),
+            ],
           ),
         ),
         Icon(Icons.chevron_right_rounded, size: 20, color: context.look.muted),

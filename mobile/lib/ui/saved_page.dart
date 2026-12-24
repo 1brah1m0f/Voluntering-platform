@@ -9,6 +9,7 @@ import 'auth_page.dart';
 import 'common.dart';
 import 'opportunity_card.dart';
 import 'shell.dart';
+import 'story.dart';
 
 /// The person's own list, with the state of each application.
 class SavedPage extends StatefulWidget {
@@ -97,7 +98,9 @@ class _Footer extends StatelessWidget {
           PopupMenuButton<String>(
             tooltip: 'Statusu dəyiş',
             initialValue: entry.status,
-            onSelected: (status) => attempt(context, () => StoreScope.read(context).setStatus(item.id, status)),
+            onSelected: (status) async {
+              if (await attempt(context, () => StoreScope.read(context).setStatus(item.id, status)) && context.mounted) offerStory(context, item, status);
+            },
             itemBuilder: (_) => [for (final MapEntry(key: id, value: name) in statuses.entries) PopupMenuItem(value: id, child: Text(name))],
             child: _StatusLabel(entry.status),
           ),

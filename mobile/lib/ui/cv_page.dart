@@ -166,6 +166,27 @@ List<CvPart> cvParts(Profile p, List<Opportunity> accepted) => [
   if (p.interests.isNotEmpty) (title: 'Maraq sahələri', lines: [('', p.interests.map((i) => topics[i] ?? i).join(', '))]),
 ];
 
+/// The files of a CV are named after the person, as committees like it.
+String cvName(Profile p) => '${p.fullName.isEmpty ? '' : '${p.fullName} '}CV.pdf';
+
+/// A motivation letter as a plain page.
+Future<Uint8List> letterPdf(String text) async {
+  final font = pw.Font.ttf(await rootBundle.load('assets/fonts/Onest-Regular.ttf'));
+  final document = pw.Document()
+    ..addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(56),
+        theme: pw.ThemeData.withFont(base: font),
+        build: (_) => [
+          for (final part in text.split('\n').where((p) => p.trim().isNotEmpty))
+            pw.Paragraph(text: part.trim(), margin: const pw.EdgeInsets.only(bottom: 9), style: const pw.TextStyle(fontSize: 11, lineSpacing: 3.5)),
+        ],
+      ),
+    );
+  return document.save();
+}
+
 Future<Uint8List> cvPdf(Profile p, List<CvPart> parts) async {
   final regular = pw.Font.ttf(await rootBundle.load('assets/fonts/Onest-Regular.ttf'));
   final bold = pw.Font.ttf(await rootBundle.load('assets/fonts/Onest-SemiBold.ttf'));

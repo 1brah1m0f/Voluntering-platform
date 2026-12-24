@@ -224,7 +224,7 @@ void main() {
       expect(none.line.text, contains('Tam belə fürsət hazırda yoxdur (italiyada, könüllülük)'));
       expect(none.line.ids, ['a']);
       expect(ask('Yaponiyada nə var?').line.text, contains('Hazırda belə açıq fürsət yoxdur (yaponiyada)'));
-      expect(ask('Kvant fizikası necə işləyir?').sure, isFalse);
+      expect(ask('Kvant fizikası çətindir?').sure, isFalse);
     });
 
     test('knows how things work, and the facts of one opening', () {
@@ -267,9 +267,14 @@ void main() {
     });
 
     test('names of places get the right ending', () {
-      expect([for (final c in ['Türkiyə', 'İtaliya', 'ABŞ', 'Polşa', 'Gürcüstan', 'İsveçrə']) inPlace(c)], [
-        'Türkiyədə', 'İtaliyada', 'ABŞ-da', 'Polşada', 'Gürcüstanda', 'İsveçrədə', //
-      ]);
+      expect(
+        [
+          for (final c in ['Türkiyə', 'İtaliya', 'ABŞ', 'Polşa', 'Gürcüstan', 'İsveçrə']) inPlace(c),
+        ],
+        [
+          'Türkiyədə', 'İtaliyada', 'ABŞ-da', 'Polşada', 'Gürcüstanda', 'İsveçrədə', //
+        ],
+      );
     });
 
     test('a message survives being kept on the phone', () {

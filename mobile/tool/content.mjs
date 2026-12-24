@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { GUIDES } from '../../src/content/guides.ts';
 import { PROGRAM_PAGES } from '../../src/content/programs.ts';
+import { QUIZ_QUESTIONS, QUIZ_TYPES } from '../../src/content/quiz.ts';
 import { answers } from '../../src/app/chat/answers.ts';
 import { COUNTRY_COORDS } from '../../src/app/geo.ts';
 import { COUNTRIES } from '../../src/app/taxonomy.ts';
@@ -20,6 +21,7 @@ const content = {
   })),
   programs: PROGRAM_PAGES.map(({ slug, name, href, text }) => ({ slug, name, href, ...text.az })),
   answers: answers.map(({ id, keywords, question, answer }) => ({ id, keywords, question: question.az, answer: answer.az })),
+  quiz: { questions: QUIZ_QUESTIONS, types: QUIZ_TYPES },
   countries: COUNTRIES,
   places: Object.fromEntries(Object.entries(COUNTRY_COORDS).map(([name, { lat, lng }]) => [name, [lat, lng, codes[name] ?? '']])),
 };

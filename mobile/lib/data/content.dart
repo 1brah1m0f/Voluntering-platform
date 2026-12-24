@@ -6,6 +6,10 @@ class Content {
     : guides = [for (final g in j['guides'] as List) Guide._(g as Map<String, dynamic>)],
       programs = [for (final p in j['programs'] as List) ProgramInfo._(p as Map<String, dynamic>)],
       answers = [for (final a in j['answers'] as List) Answer._(a as Map<String, dynamic>)],
+      questions = [
+        for (final q in (j['quiz'] as Map)['questions'] as List) (question: (q as Map)['question'] as String, answers: (q['answers'] as List).cast<String>()),
+      ],
+      volunteers = [for (final t in (j['quiz'] as Map)['types'] as List) VolunteerType._(t as Map<String, dynamic>)],
       countries = (j['countries'] as List).cast(),
       places = {
         for (final MapEntry(:key, :value) in (j['places'] as Map<String, dynamic>).entries)
@@ -19,6 +23,10 @@ class Content {
   final List<Guide> guides;
   final List<ProgramInfo> programs;
   final List<Answer> answers;
+
+  /// The test "Sən hansı könüllüsən?": the n-th answer stands for the n-th type.
+  final List<({String question, List<String> answers})> questions;
+  final List<VolunteerType> volunteers;
 
   /// To choose from in forms.
   final List<String> countries;
@@ -70,6 +78,24 @@ class Answer {
   final List<String> keywords;
   final String question;
   final String answer;
+}
+
+class VolunteerType {
+  VolunteerType._(Map<String, dynamic> j)
+    : id = j['id'] as String,
+      name = j['name'] as String,
+      line = j['line'] as String,
+      text = j['text'] as String,
+      kinds = (j['kinds'] as List).cast(),
+      topics = (j['topics'] as List).cast();
+  final String id;
+  final String name;
+
+  /// For the shared picture.
+  final String line;
+  final String text;
+  final List<String> kinds;
+  final List<String> topics;
 }
 
 class Place {

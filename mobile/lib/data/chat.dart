@@ -189,7 +189,7 @@ const _topicWords = {
   'human_rights': ['huquq'],
   'culture_arts': ['medeniy', 'incesenet', 'musiqi', 'teatr', 'foto', 'kino'],
   'sports': ['idman', 'futbol'],
-  'digital': ['reqemsal', 'texnolog', 'proqramlas', 'komputer', 'digital'],
+  'digital': ['reqemsal', 'texnolog', 'proqramlasdir', 'komputer', 'digital'],
   'inclusion': ['inkluz', 'elil'],
   'health': ['saglaml', 'tibb', 'psixolo'],
   'entrepreneurship': ['sahibkar', 'biznes', 'startap', 'startup'],
@@ -412,7 +412,10 @@ Reply answerFromList(Asked q) {
   // ---- One opening by its name ----
   final named = wish.placed ? const <Opportunity>[] : _named(q);
   if (named.isNotEmpty) {
-    return say(named.length == 1 ? _fact(named.single, q) ?? _summary(named.single, q) : 'Bu adla ${named.length} fürsət var. ${_summary(named.first, q)}', found: named);
+    return say(
+      named.length == 1 ? _fact(named.single, q) ?? _summary(named.single, q) : 'Bu adla ${named.length} fürsət var. ${_summary(named.first, q)}',
+      found: named,
+    );
   }
 
   // ---- Conditions ----
@@ -442,14 +445,14 @@ Reply answerFromList(Asked q) {
       final near = q.open.where((o) => w.fits(o, q.now)).toList();
       if (near.isNotEmpty) return say('Tam belə fürsət hazırda yoxdur ($asked). Ən yaxın olanlar:', found: near);
     }
-    return say(
-      'Hazırda belə açıq fürsət yoxdur ($asked). ${q.pick(const ['Yeniləri hər gün yoxlanılır.', 'Bildirişləri aç, yenisi çıxanda xəbər verim.'])}',
-    );
+    return say('Hazırda belə açıq fürsət yoxdur ($asked). ${q.pick(const ['Yeniləri hər gün yoxlanılır.', 'Bildirişləri aç, yenisi çıxanda xəbər verim.'])}');
   }
 
   // ---- Words of the title, the organiser or the description ----
   final useful = q.words.where((w) => w.length >= 4 && !_common.any(w.startsWith)).toList();
-  final scores = {for (final o in q.open) o: useful.where((w) => Filters(query: w.length > 6 ? w.substring(0, 6) : w).apply([o], q.now).isNotEmpty).length};
+  final scores = {
+    for (final o in q.open) o: useful.where((w) => Filters(query: w.length > 6 ? w.substring(0, 6) : w).apply([o], q.now).isNotEmpty).length,
+  };
   final found = q.open.where((o) => scores[o]! > 0).toList()..sort((a, b) => scores[b]! - scores[a]!);
   if (useful.isNotEmpty && found.isNotEmpty) return say('Bu sözlərə görə tapdıqlarım:', found: found, sure: useful.length <= 2);
   if (q.open.isNotEmpty && q.has(const ['furset', 'proqram', 'goster', 'elan', 'hansi']) || q.all == 'ne var') {
@@ -533,10 +536,7 @@ String _foundText(List<Opportunity> found, Wish wish, Asked q) {
   final about = wish.about;
   if (found.length == 1) {
     final head = wish.where.isEmpty ? 'Bir fürsət var' : '${wish.where} bir fürsət var';
-    return q.pick([
-      '$head${about.isEmpty ? '' : ' ($about)'}: “${first.title}”. ${_summary(first, q)}',
-      '“${first.title}” uyğun gəlir. ${_summary(first, q)}',
-    ]);
+    return q.pick(['$head${about.isEmpty ? '' : ' ($about)'}: “${first.title}”. ${_summary(first, q)}', '“${first.title}” uyğun gəlir. ${_summary(first, q)}']);
   }
   final n = found.length;
   final where = wish.where.isEmpty ? '' : '${wish.where} ';
@@ -624,7 +624,9 @@ String? _fact(Opportunity o, Asked q) {
   final ages = o.ages;
   if (q.has(const ['uygun']) && q.profile != null) {
     final fit = ageFit(o, q.profile!.birthYear);
-    if (fit == AgeFit.young || fit == AgeFit.old) return 'Yaşın adətən qoyulan həddən kənardır (${ages!.$1}${ages.$2 == null ? '+' : '–${ages.$2}'}). Rəsmi səhifədə yoxla.';
+    if (fit == AgeFit.young || fit == AgeFit.old) {
+      return 'Yaşın adətən qoyulan həddən kənardır (${ages!.$1}${ages.$2 == null ? '+' : '–${ages.$2}'}). Rəsmi səhifədə yoxla.';
+    }
     final match = matchScore(o, q.profile!);
     return match.score >= goodMatch
         ? 'Bəli, sənə uyğundur: ${match.reasons.take(3).join(', ')}.'
