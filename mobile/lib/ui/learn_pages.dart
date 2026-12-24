@@ -103,31 +103,35 @@ class GuideLinks extends StatelessWidget {
         for (final (i, g) in guides.indexed)
           Padding(
             padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
-            child: Panel(
-              padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
-              onTap: () => openPage<void>(context, GuidePage(g)),
-              child: Row(
-                children: [
-                  _GuideMark(g.slug, size: 44),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(g.title, style: context.text.titleSmall),
-                        const SizedBox(height: 4),
-                        _ReadTime(g),
-                      ],
-                    ),
-                  ),
-                  Icon(Icons.chevron_right_rounded, size: 20, color: context.look.muted),
-                ],
-              ),
-            ),
+            child: GuideCard(g),
           ),
       ],
     );
   }
+}
+
+class GuideCard extends StatelessWidget {
+  const GuideCard(this.guide, {super.key});
+  final Guide guide;
+
+  @override
+  Widget build(BuildContext context) => Panel(
+    padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+    onTap: () => openPage<void>(context, GuidePage(guide)),
+    child: Row(
+      children: [
+        _GuideMark(guide.slug, size: 44),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [Text(guide.title, style: context.text.titleSmall), const SizedBox(height: 4), _ReadTime(guide)],
+          ),
+        ),
+        Icon(Icons.chevron_right_rounded, size: 20, color: context.look.muted),
+      ],
+    ),
+  );
 }
 
 class LearnPage extends StatelessWidget {

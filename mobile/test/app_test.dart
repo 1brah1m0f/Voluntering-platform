@@ -118,31 +118,41 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the chat answers without an account, and keeps the conversation', (tester) async {
+  testWidgets('the chat recommends, answers without an account, and keeps the conversation', (tester) async {
     final s = await open(tester);
     await tester.tab('AI çat');
-    await tester.touch(find.text('Onlayn proqramlar').hitTestable());
-    expect(find.textContaining('Onlayn: 1 açıq fürsət var'), findsOneWidget);
+    // Something is recommended before anything is asked.
+    expect(find.byType(OpportunityCard).hitTestable(), findsOneWidget);
+    Future<void> ask(String question) async {
+      await tester.enterText(find.byType(TextField).hitTestable(), question);
+      await tester.pumpAndSettle();
+      await tester.touch(find.byTooltip('Göndər'));
+    }
+
+    await ask('Onlayn nə var?');
+    expect(find.textContaining('BMT Könüllüləri'), findsWidgets);
     expect(find.text('Cavab fürsətlər siyahısından hazırlanıb'), findsOneWidget);
     expect(s.backend.calls.where((c) => c.startsWith('ai')), isEmpty);
-    await tester.enterText(find.byType(TextField).hitTestable(), 'İtaliyada nə var?');
-    await tester.pumpAndSettle();
-    await tester.touch(find.byTooltip('Göndər'));
+    await ask('Viza üçün nə lazımdır?');
+    await tester.touch(find.text('Viza və sənədlər: səfərə necə hazırlaşmalı'));
+    expect(find.text('Rəsmi mənbələr'), findsNothing);
+    await tester.back();
+    await ask('İtaliyada nə var?');
     await tester.touch(find.text('Rəqəmsal gənclər işi üzrə təlim kursu').hitTestable());
     expect(find.text('Rəsmi səhifədə müraciət et'), findsOneWidget);
     await tester.back();
-    expect(s.store.kept('chat'), hasLength(4));
+    expect(s.store.kept('chat'), hasLength(6));
     await tester.touch(find.byTooltip('Söhbəti təmizlə'));
     await tester.touch(find.text('Sil'));
     expect(find.text('Birlikdə proqram tapaq'), findsOneWidget);
   });
 
-  testWidgets('with an account the AI answers, and the list helps out when it can not', (tester) async {
+  testWidgets('what has no template goes to the AI, and the list helps out when it can not', (tester) async {
     final backend = signedIn()
       ..answers['chat'] = {
-        'answer': 'Tbilisidəki mübadilə sənə uyğundur.',
+        'answer': 'Vegetarian yeməyi təşkilatçıdan soruş.',
         'opportunity_ids': ['b'],
-        'follow_up': ['Viza lazımdır?'],
+        'follow_up': ['Wi-Fi olacaq?'],
       };
     await open(tester, backend: backend);
     await tester.tab('Fürsətlər');
@@ -150,11 +160,16 @@ void main() {
     await tester.scrollTo(find.text('Bu fürsət haqqında soruş'));
     await tester.touch(find.text('Bu fürsət haqqında soruş'));
     await tester.touch(find.text('Yaş həddi var?'));
-    expect(find.text('Tbilisidəki mübadilə sənə uyğundur.'), findsOneWidget);
+    expect(find.textContaining('18 və yuxarı'), findsOneWidget);
+    expect(backend.asks, isEmpty);
+    await tester.enterText(find.byType(TextField).hitTestable(), 'Vegetarian yemək olacaq?');
+    await tester.pumpAndSettle();
+    await tester.touch(find.byTooltip('Göndər'));
+    expect(find.text('Vegetarian yeməyi təşkilatçıdan soruş.'), findsOneWidget);
     expect(find.text('Bu gün 6 AI cavabı qalıb'), findsOneWidget);
     expect(backend.asks.last['opportunityId'], 'a');
     backend.aiError = const AppError('x', code: 'daily_limit');
-    await tester.touch(find.text('Viza lazımdır?'));
+    await tester.touch(find.text('Wi-Fi olacaq?'));
     expect(find.textContaining('Bu günkü AI limiti bitib'), findsOneWidget);
   });
 
@@ -447,8 +462,8 @@ void main() {
       await tester.tab('AI çat');
       await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, 3000));
       await tester.pumpAndSettle();
-      await tester.scrollTo(find.text('Xərcləri tam qarşılananlar'));
-      await tester.touch(find.text('Xərcləri tam qarşılananlar'));
+      await tester.scrollTo(find.text('Mənə nə uyğundur?'));
+      await tester.touch(find.text('Mənə nə uyğundur?'));
       expect(tester.takeException(), isNull);
     });
   }

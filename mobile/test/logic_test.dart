@@ -136,28 +136,49 @@ void main() {
   group('the chat without the AI', () {
     setUpAll(() => Content.load(File('assets/content.json').readAsStringSync()));
     final open = all.where((o) => o.id != 'old').toList();
-    ({ChatLine line, Wish wish}) ask(String q, {Wish before = const Wish(), Opportunity? about}) =>
-        answerFromList(q, open: open, now: today, before: before, about: about);
+    Reply ask(
+      String q, {
+      Wish before = const Wish(),
+      Opportunity? about,
+      int turn = 0,
+      List<String> shown = const [],
+      Map<String, SavedEntry> saved = const {},
+      Profile? profile,
+    }) => answerFromList(Asked(q, open: open, now: today, before: before, about: about, turn: turn, shown: shown, saved: saved, profile: profile));
 
-    test('finds by country, kind, topic, month, age, costs and place, with Azerbaijani endings', () {
-      for (final (q, found) in [
-        ('İtaliyada nə var?', ['a']),
-        ('gurcustana getmek isteyirem', ['b']),
-        ('Könüllülük proqramları', ['d']),
-        ('ekologiyaya aid mübadilə', ['b']),
-        ('fevralda hansı təlimlər var', ['a']),
-        ('Xərcləri tam qarşılananlar', ['b', 'a']),
-        ('onlayn proqramlar', ['c']),
-        ('Bu həftə nə bağlanır?', ['b', 'a', 'c']),
-        ('BMT', ['c']),
-        ('tərcümə', ['c']),
-        ('Hansı fürsətlər var?', ['b', 'a', 'c', 'd']),
+    test('similar questions find the same openings', () {
+      for (final (questions, found) in [
+        (['İtaliyada nə var?', 'italiyadan hansı fürsətlər var', 'Romada nəsə var?', 'Italiya'], ['a']),
+        (['gurcustana getmek isteyirem', 'Gürcüstandan hansı fürsətlər var?', 'Tbilisi'], ['b']),
+        (['Könüllülük proqramları', 'konulluluk var?', 'könülü olmaq istəyirəm'], ['d']),
+        (['ekologiyaya aid mübadilə', 'təbiət'], ['b']),
+        (['fevralda hansı təlimlər var', 'Fevral ayında nə var?'], ['a']),
+        (['Pulsuz hansılardır?', 'Xərcləri tam qarşılananlar', 'ödənişsiz proqramlar', 'hansılar pulsuzdur'], ['b', 'a']),
+        (['Pullu hansılardır?', 'ödənişli olanlar', 'öz hesabıma olanlar hansılardır, öz hesabına'], ['c']),
+        (['Onlayn nə var?', 'evdən qoşula biləcəyim'], ['c']),
+        (['Bu həftə nə bağlanır?', 'tezliklə bağlananlar', 'ən yaxın son tarix'], ['b', 'a', 'c']),
+        (['BMT', 'tərcümə'], ['c']),
+        (['Avropada nə var?'], ['a']),
+        (['xaricdə nə var'], ['b', 'a']),
+        (['Bakıda nə var?', 'Azərbaycanda nə var'], ['d']),
+        (['Hansı fürsətlər var?', 'neçə fürsət var'], ['b', 'a', 'c', 'd']),
       ]) {
-        expect(ask(q).line.ids, found, reason: q);
+        for (final q in questions) {
+          final reply = ask(q);
+          expect(reply.line.ids, found, reason: q);
+          expect(reply.sure, isTrue, reason: q);
+        }
       }
       // Training usually starts at 18, exchanges at 13.
-      expect(ask('16 yaşım var, mübadilə').line.ids, ['b']);
-      expect(ask('16 yaşım var').line.ids, isNot(contains('a')));
+      expect(ask('16 yaşım var').line.ids, allOf(contains('b'), isNot(contains('a'))));
+    });
+
+    test('the words change each time, the facts do not', () {
+      for (final q in ['Bu həftə nə bağlanır?', 'İtaliyada nə var?', 'Neçə fürsət var?', 'Salam', 'Viza üçün nə lazımdır?']) {
+        final said = {for (var turn = 0; turn < 4; turn++) ask(q, turn: turn).line.text};
+        expect(said.length, greaterThan(1), reason: q);
+      }
+      expect({for (var turn = 0; turn < 3; turn++) ask('İtaliyada nə var?', turn: turn).line.ids.join()}, {'a'});
     });
 
     test('goes on from the last question', () {
@@ -165,36 +186,96 @@ void main() {
       expect(first.line.ids, ['a']);
       expect(ask('Bəs mübadilə?', before: first.wish).line.ids, ['b']);
       expect(ask('Bəs onlayn?', before: ask('BMT').wish).line.ids, ['c']);
+      final week = ask('Bu həftə nə bağlanır?');
+      expect(ask('başqa nə var', before: week.wish, shown: ['b', 'a']).line.ids, ['c']);
+      expect(ask('başqa', before: week.wish, shown: ['b', 'a', 'c']).line.text, contains('başqası yoxdur'));
+    });
+
+    test('recommends what suits the person, and says why', () {
+      final p = Profile({
+        'interests': ['environment'],
+        'prefs': {'birth_year': 2005},
+      });
+      final reply = ask('Mənə nə uyğundur?', profile: p);
+      expect(reply.line.ids, ['b']);
+      expect(reply.line.text, allOf(contains('Ekologiya üzrə gənclər mübadiləsi'), contains('maraqlarına uyğundur')));
+      // Not what is on the list already, and not the same one again.
+      expect(ask('Mənə nə uyğundur?', profile: p, saved: {'b': const SavedEntry()}).line.ids, isNot(['b']));
+      expect(ask('mənə nə tövsiyə edirsən', profile: p, shown: ['b']).line.ids, isNot(['b']));
+      expect(ask('Mənə nə uyğundur?').line.text, contains('Profilində maraqlarını seçsən'));
+      expect(ask('İtaliyada mənə nə uyğundur?', profile: p).line.ids, ['a']);
+    });
+
+    test('knows the person\'s own list', () {
+      final reply = ask(
+        'Siyahımda nə var?',
+        saved: {
+          'a': const SavedEntry(checklist: ['cv']),
+          'c': const SavedEntry(status: 'applied'),
+        },
+      );
+      expect(reply.line.ids, ['a', 'c']);
+      expect(reply.line.text, allOf(contains('2 açıq fürsət'), contains('1 müraciət edilib'), contains('Qalan addımlar: 4')));
+      expect(ask('nə saxlamışam').line.text, contains('Siyahın hələ boşdur'));
     });
 
     test('says when there is nothing, and shows the nearest', () {
       final none = ask('İtaliyada könüllülük');
-      expect(none.line.text, contains('Hazırda tam belə fürsət yoxdur'));
+      expect(none.line.text, contains('Tam belə fürsət hazırda yoxdur (italiyada, könüllülük)'));
       expect(none.line.ids, ['a']);
-      expect(ask('Yaponiyada nə var?').line.text, contains('Hazırda belə açıq fürsət yoxdur (yaponiya)'));
-      expect(ask('Hava necə olacaq?').line.text, isNot(contains('tapdıqlarım')));
+      expect(ask('Yaponiyada nə var?').line.text, contains('Hazırda belə açıq fürsət yoxdur (yaponiyada)'));
+      expect(ask('Kvant fizikası necə işləyir?').sure, isFalse);
     });
 
     test('knows how things work, and the facts of one opening', () {
-      expect(ask('Motivasiya məktubunu necə yazım?').line.text, contains('4 hissə'));
+      expect(ask('Motivasiya məktubunu necə yazım?').line.guide, 'motivation-letter');
+      expect(ask('Viza üçün nə lazımdır?').line.guide, 'visa-documents');
+      expect(ask('Göndərən təşkilat nədir?').line.guide, 'sending-organisation');
+      expect(ask('Erasmus+ nədir?').line.text, contains('gənclər və idman proqramı'));
+      expect(ask('CV-də nələr olmalıdır?').line.text, contains('təhsilin'));
+      expect(ask('Openly pulsuzdur?').line.text, contains('pulsuzdur'));
       final a = all.firstWhere((o) => o.id == 'a');
-      expect(ask('Son tarix nə vaxtdır?', about: a).line.text, contains('26 dekabr 2026'));
-      expect(ask('Xərcləri kim qarşılayır?', about: a).line.text, contains('tam qarşılanır'));
-      expect(ask('Yaş həddi var?', about: a).line.text, contains('18 və yuxarı'));
+      for (final (q, said) in [
+        ('Son tarix nə vaxtdır?', '26 dekabr 2026'),
+        ('Xərcləri kim qarşılayır?', 'tam qarşılanır'),
+        ('Yaş həddi var?', '18 və yuxarı'),
+        ('Neçə gün çəkir?', '9 gün'),
+        ('Harada olacaq?', 'Roma'),
+        ('Necə müraciət edim?', 'Test təşkilatı'),
+      ]) {
+        final reply = ask(q, about: a);
+        expect((reply.line.text.contains(said), reply.sure), (true, true), reason: '$q: ${reply.line.text}');
+      }
+      expect(ask('Otaqda neçə nəfər olacaq, vegetarian yemək var?', about: a).sure, isFalse);
+      expect(ask('Koordinator olmaq').line.ids, ['d']);
     });
 
-    test('suggests only what has an answer', () {
-      expect(suggestions(open, today), containsAll(['Bu həftə nə bağlanır?', 'Onlayn proqramlar']));
-      expect(suggestions(const [], today), ['Motivasiya məktubunu necə yazım?']);
+    test('suggests only what has an answer, and not always the same', () {
+      expect(suggestions(const [], today).first, 'Motivasiya məktubunu necə yazım?');
+      final seen = <String>{};
+      for (var turn = 0; turn < 12; turn++) {
+        final list = suggestions(open, today, turn: turn).toList();
+        expect(list.toSet().length, list.length);
+        seen.addAll(list.take(3));
+      }
+      expect(seen.length, greaterThan(6));
       for (final q in suggestions(open, today)) {
-        expect(ask(q).line.text, isNot(contains('tapmadım')), reason: q);
+        final reply = ask(q);
+        expect(reply.sure, isTrue, reason: q);
+        expect(reply.line.text, isNot(contains('yoxdur')), reason: q);
       }
     });
 
+    test('names of places get the right ending', () {
+      expect([for (final c in ['Türkiyə', 'İtaliya', 'ABŞ', 'Polşa', 'Gürcüstan', 'İsveçrə']) inPlace(c)], [
+        'Türkiyədə', 'İtaliyada', 'ABŞ-da', 'Polşada', 'Gürcüstanda', 'İsveçrədə', //
+      ]);
+    });
+
     test('a message survives being kept on the phone', () {
-      const line = ChatLine('Salam', ids: ['a'], next: ['Bəs?'], source: 'x');
+      const line = ChatLine('Salam', ids: ['a'], next: ['Bəs?'], source: 'x', guide: 'g');
       final back = ChatLine.fromJson(jsonDecode(jsonEncode(line)))!;
-      expect((back.text, back.mine, back.ids.single, back.next.single, back.source), ('Salam', false, 'a', 'Bəs?', 'x'));
+      expect((back.text, back.mine, back.ids.single, back.next.single, back.source, back.guide), ('Salam', false, 'a', 'Bəs?', 'x', 'g'));
       expect(ChatLine.fromJson('broken'), isNull);
     });
   });

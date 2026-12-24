@@ -105,7 +105,9 @@ void main() {
         await shoot(tester, 'b1-list-$t');
         await tab('AI çat');
         await shoot(tester, 'c1-chat-$t');
-        await press(find.text('Xərcləri tam qarşılananlar').hitTestable());
+        await tester.enterText(find.byType(TextField).hitTestable(), 'Bu həftə nə bağlanır?');
+        await tester.pumpAndSettle();
+        await press(find.byTooltip('Göndər'));
         await shoot(tester, 'c2-chat-$t');
         if (guest) return;
         await tab('Fürsətlər');
