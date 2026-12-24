@@ -68,7 +68,7 @@ def on_top():
 
 
 def fail(why):
-    print(adb("logcat", "-d", "-t", "200", "flutter:V", "AndroidRuntime:E", "*:S"))
+    print(adb("logcat", "-b", "crash,main", "-d", "-t", "300", "flutter:V", "AndroidRuntime:E", "WM-WorkerWrapper:V", "*:S"))
     print(f"::error::{why}")
     sys.exit(1)
 
