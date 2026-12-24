@@ -241,11 +241,7 @@ class _ListPageState extends State<ListPage> {
           bottom: 14,
           child: Center(
             child: FilledButton.icon(
-              style: FilledButton.styleFrom(
-                shape: const StadiumBorder(),
-                elevation: 4,
-                padding: const EdgeInsets.symmetric(horizontal: 22),
-              ),
+              style: FilledButton.styleFrom(shape: const StadiumBorder(), elevation: 4, padding: const EdgeInsets.symmetric(horizontal: 22)),
               onPressed: () => openPage<void>(context, const MapPage()),
               icon: const Icon(Icons.map_rounded, size: 20),
               label: const Text('Xəritə'),

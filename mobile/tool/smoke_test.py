@@ -68,7 +68,7 @@ def on_top():
 
 
 def fail(why):
-    print(adb("logcat", "-d", "-t", "200", "flutter:V", "AndroidRuntime:E", "*:S"))
+    print(adb("logcat", "-b", "crash,main", "-d", "-t", "300", "flutter:V", "AndroidRuntime:E", "WM-WorkerWrapper:V", "*:S"))
     print(f"::error::{why}")
     sys.exit(1)
 
@@ -137,6 +137,22 @@ wait_for(r"Hamısı 1")
 tap(wait_for(r"(?s)gün qalıb|bitir"))
 wait_for("Rəsmi səhifədə müraciət et")
 picture("04-detail")
+# A picture for a story goes to the phone's own share sheet.
+tap(wait_for("^Paylaş$"))
+tap(wait_for("Story şəkli"))
+wait_for("Story hazırla")
+time.sleep(2)
+picture("04a-story")
+tap(wait_for(r"^Paylaş$"))
+time.sleep(6)
+if on_top() == PACKAGE:
+    picture("failed")
+    fail("The share sheet did not open")
+picture("04a-share-sheet")
+note(f"A story picture was handed to {on_top()}")
+back()
+wait_for("Story hazırla")
+back()
 scroll_to("Müraciətə hazırlaş")
 picture("04b-detail")
 scroll_to("Sual-cavab")
@@ -147,14 +163,49 @@ back()
 # Without an account the chat answers from the list on the phone.
 tap(wait_for(TAB % "AI çat"))
 picture("05b-chat")
-tap(wait_for("Xərcləri tam qarşılananlar|Onlayn proqramlar"))
+tap(wait_for("^Mənə nə uyğundur"))
 wait_for("Cavab fürsətlər siyahısından")
 picture("05c-answer")
 
+# A document is added from the phone's files, and the file chooser of any app then offers it.
+pdf = pathlib.Path("sinaq.pdf")
+pdf.write_bytes(b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n")
+adb("push", str(pdf), "/sdcard/Download/sinaq.pdf")
+adb("shell", "content", "call", "--uri", "content://media/external/file", "--method", "scan_volume", "--arg", "external_primary")
+tap(wait_for(TAB % "Menyu"))
+tap(scroll_to("^Sənədlərim"))
+tap(wait_for("^CV"))
+tap(wait_for("^Fayl seç"))
+time.sleep(3)
+picture("05d-chooser")
+tap(wait_for(r"^sinaq\.pdf$"))
+wait_for(r"^CV\s+sinaq\.pdf, \d+ KB")
+picture("05e-documents")
+back()
+adb("shell", "am", "start", "-a", "android.intent.action.OPEN_DOCUMENT", "-c", "android.intent.category.OPENABLE", "-t", "'*/*'")
+time.sleep(4)
+tap(wait_for("(?i)show roots|roots"))
+# The list of places slides in.
+time.sleep(2)
+picture("05f-roots")
+# The page behind the list offers "Openly" too; the one in the list comes last.
+wait_for(r"^Sənədlərim$")
+tap([i for i in screen() if i[0] == "Openly"][-1])
+wait_for(r"^Files from Openly", 20)
+wait_for(r"^sinaq\.pdf$", 20)
+picture("05g-openly-folder")
+note("The file chooser of other apps shows the Openly folder with the document")
+adb("shell", "input", "keyevent", "HOME")
+start()
+wait_for(TAB % "Menyu")
+
 # Google opens in the browser, and the site's page brings the answer back to the app.
 tap(wait_for(TAB % "Menyu"))
+for _ in range(2):
+    adb("shell", "input", "swipe", "540", "700", "540", "1900", "200")
+    time.sleep(1)
 picture("06-menu")
-tap(wait_for("Daxil ol və ya hesab yarat"))
+tap(wait_for("^Daxil ol və ya hesab yarat"))
 tap(wait_for("Google ilə davam et"))
 time.sleep(12)
 picture("07-google")
@@ -179,6 +230,10 @@ back()
 tap(scroll_to("^Parametrlər"))
 tap(wait_for(r"^Tünd"))
 picture("09-settings")
+raw = adb("exec-out", "screencap", binary=True)
+width = int.from_bytes(raw[:4], "little")
+if sum(raw[16 + 4 * (1800 * width + 540):][:3]) > 200:
+    fail("The dark theme did not come at once")
 back()
 
 # Without internet everything is still there after a restart, and a note can be written.
@@ -210,7 +265,51 @@ adb("shell", "input", "swipe", "540", "1700", "540", "500", "300")
 time.sleep(1)
 picture("14-home-down")
 note("Without internet the kept list and the map open and a note is saved")
+# With the app closed, the phone finds openings it hasn't told about yet. To have some, the app's
+# memory of the last look is set back, which only a test phone allows.
+adb("root")
+time.sleep(5)
+adb("wait-for-device")
+offset = 12 - int(adb("shell", "date", "-u", "+%H"))
+# Noon: at night the app stays silent. The network would set the zone back.
+adb("shell", "settings", "put", "global", "auto_time_zone", "0")
+zone = f"Etc/GMT{-offset:+d}" if offset else "Etc/GMT"
+adb("shell", "cmd", "alarm", "set-timezone", zone)
+time.sleep(2)
+if adb("shell", "date", "+%H").strip() != "12":
+    adb("shell", "setprop", "persist.sys.timezone", zone)
+note(f"The test phone's clock: {adb('shell', 'date').strip()}")
+data = f"/data/data/{PACKAGE}"
+adb("shell", "am", "force-stop", PACKAGE)
+adb("shell", f"rm -f {data}/no_backup/androidx.work.workdb*")
+start()
+wait_for(r"\d+ açıq fürsət var", 40)
+time.sleep(3)
+adb("shell", "input", "keyevent", "HOME")
+time.sleep(2)
+adb("shell", f"kill -9 $(pidof {PACKAGE})")
+settings = f"{data}/shared_prefs/new_openings.xml"
+adb("shell", f"sed 's|name=\"since\">[^<]*<|name=\"since\">2020-01-01T00:00:00+00:00<|' {settings} > /data/local/tmp/new.xml && cat /data/local/tmp/new.xml > {settings}")
+if "2020-01-01" not in adb("shell", "cat", settings):
+    fail("The app did not ask the phone to look for new openings")
 adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
+for _ in range(60):
+    if "yeni fürsət" in adb("shell", "dumpsys", "notification", "--noredact"):
+        break
+    time.sleep(3)
+else:
+    print(adb("shell", "logcat", "-d", "-s", "WM-WorkerWrapper", "WM-GreedyScheduler", "AndroidRuntime")[-3000:])
+    fail(f"No notification about new openings, the phone's clock: {adb('shell', 'date').strip()}")
+adb("shell", "cmd", "statusbar", "expand-notifications")
+time.sleep(2)
+picture("15-notification")
+tap(wait_for(r"\d+ yeni fürsət|Yeni fürsət"))
+time.sleep(4)
+if on_top() != PACKAGE:
+    fail("The notification did not open the app")
+picture("16-from-notification")
+note("With the app closed the phone found new openings, and the notification opens the app")
+
 
 crash = adb("logcat", "-d", "-b", "crash")
 if PACKAGE in crash:

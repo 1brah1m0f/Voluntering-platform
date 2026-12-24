@@ -37,8 +37,15 @@ class FileStore implements LocalStore {
 
   File _file(String key) => File('${_folder.path}/${Uri.encodeComponent(key)}.json');
 
+  /// What the disk doesn't have yet (null: deleted), so reading right after writing gives the new value.
+  final Map<String, String?> _fresh = {};
+
   @override
   Object? read(String key) {
+    if (_fresh.containsKey(key)) {
+      final text = _fresh[key];
+      return text == null ? null : jsonDecode(text);
+    }
     try {
       return jsonDecode(_file(key).readAsStringSync());
     } on FileSystemException {
@@ -51,20 +58,31 @@ class FileStore implements LocalStore {
   @override
   void write(String key, Object? value) {
     final text = jsonEncode(value);
+    _fresh[key] = text;
     _queue(() async {
       // Renamed when complete: closing the app halfway leaves the old file whole.
       final part = File('${_file(key).path}.part');
       await part.writeAsString(text, flush: true);
       await part.rename(_file(key).path);
+      if (identical(_fresh[key], text)) _fresh.remove(key);
     });
   }
 
   @override
-  void clear(String prefix) => _queue(() async {
-    for (final file in _folder.listSync().whereType<File>()) {
-      if (Uri.decodeComponent(file.path.split('/').last).startsWith(prefix)) await file.delete();
+  void clear(String prefix) {
+    final names = _names().where((name) => name.endsWith('.json')).map((name) => name.substring(0, name.length - 5));
+    for (final key in {..._fresh.keys, ...names}) {
+      if (key.startsWith(prefix)) _fresh[key] = null;
     }
-  });
+    _queue(() async {
+      for (final name in _names()) {
+        if (name.startsWith(prefix)) await File('${_folder.path}/${Uri.encodeComponent(name)}').delete();
+      }
+      _fresh.removeWhere((key, text) => text == null && key.startsWith(prefix));
+    });
+  }
+
+  List<String> _names() => [for (final file in _folder.listSync().whereType<File>()) Uri.decodeComponent(file.path.split('/').last)];
 
   void _queue(Future<void> Function() task) {
     _writing = _writing.then((_) => task()).catchError((Object e) {

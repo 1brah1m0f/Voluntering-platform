@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/filters.dart';
@@ -33,6 +35,7 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   late final AppLifecycleListener _lifecycle;
+  Timer? _again;
 
   @override
   void initState() {
@@ -43,6 +46,7 @@ class _ShellState extends State<Shell> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    _again?.cancel();
     super.dispose();
   }
 
@@ -56,6 +60,13 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     final tab = store.tab;
+    // Opened for the first time without internet: there is nothing to show, so it keeps trying.
+    if (store.opportunities.isEmpty && store.loadError != null && !store.loading) {
+      _again ??= Timer(const Duration(seconds: 8), () {
+        _again = null;
+        store.refresh();
+      });
+    }
     return PopScope(
       // The back gesture goes to the first tab before it leaves the app.
       canPop: tab == 0,

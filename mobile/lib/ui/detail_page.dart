@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../data/config.dart';
 import '../data/content.dart';
@@ -12,10 +11,12 @@ import '../theme.dart';
 import 'ai_pages.dart';
 import 'chat_page.dart';
 import 'common.dart';
+import 'documents_page.dart';
 import 'learn_pages.dart';
 import 'opportunity_card.dart';
 import 'profile_page.dart';
 import 'questions.dart';
+import 'story.dart';
 
 class DetailPage extends StatefulWidget {
   const DetailPage({super.key, required this.id});
@@ -90,12 +91,7 @@ class _DetailPageState extends State<DetailPage> {
     return Scaffold(
       appBar: AppBar(
         actions: [
-          IconButton(
-            tooltip: 'Paylaş',
-            icon: const Icon(Icons.share_rounded),
-            onPressed: () =>
-                SharePlus.instance.share(ShareParams(text: '${o.title}\nSon tarix: ${formatDate(o.deadline)}\n$siteUrl/o/${o.id}', subject: o.title)),
-          ),
+          IconButton(tooltip: 'Paylaş', icon: const Icon(Icons.share_rounded), onPressed: () => shareOpening(context, o)),
           SaveButton(o.id, color: Colors.white),
           const SizedBox(width: 4),
         ],
@@ -136,6 +132,12 @@ class _DetailPageState extends State<DetailPage> {
               title: 'Motivasiya məktubu',
               subtitle: store.letter(o.id) == null ? 'Özün yaz və ya AI ilə hazırla' : 'Yadda saxlanılıb: ${formatMoment(store.letter(o.id)!.updatedAt)}',
               onTap: () => openPage<void>(context, LetterPage(o)),
+            ),
+            LinkRow(
+              icon: Icons.folder_rounded,
+              title: 'Sənədləri götür',
+              subtitle: store.shelf.all.isEmpty ? 'CV, pasport, sertifikat: bir dəfə qoy, hər müraciətdə götür' : '${store.shelf.all.length} sənəd hazırdır',
+              onTap: () => openPage<void>(context, DocumentsPage(about: o)),
             ),
             LinkRow(
               icon: Icons.fact_check_rounded,
@@ -496,7 +498,11 @@ class _MyApplicationState extends State<_MyApplication> {
                   ChoiceChip(
                     label: Text(name),
                     selected: widget.entry.status == id,
-                    onSelected: (_) => attempt(context, () => StoreScope.read(context).setStatus(widget.item.id, id)),
+                    onSelected: (_) async {
+                      if (await attempt(context, () => StoreScope.read(context).setStatus(widget.item.id, id)) && context.mounted) {
+                        offerStory(context, widget.item, id);
+                      }
+                    },
                   ),
               ],
             ),

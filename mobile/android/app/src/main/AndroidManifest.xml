@@ -50,6 +50,18 @@
             </intent-filter>
         </receiver>
 
+        <!-- "Sənədlərim" as a folder in the phone's file chooser (DocumentsFolder.kt). -->
+        <provider
+            android:name=".DocumentsFolder"
+            android:authorities="com.openlyapply.app.documents"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+
         <!-- Read by the Flutter tool. -->
         <meta-data
             android:name="flutterEmbedding"

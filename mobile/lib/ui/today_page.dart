@@ -17,6 +17,7 @@ import 'map_page.dart';
 import 'notes_page.dart';
 import 'opportunity_card.dart';
 import 'profile_page.dart';
+import 'quiz_page.dart';
 import 'shell.dart';
 
 /// What the person has to do next, and ways into everything else.
@@ -59,6 +60,15 @@ class TodayPage extends StatelessWidget {
             sliver: SliverList.list(
               children: [
                 if (store.waiting > 0) ...[const SizedBox(height: 14), const WaitingNote()],
+                if (store.opportunities.isEmpty && store.loadError != null) ...[
+                  const SizedBox(height: 16),
+                  Notice(
+                    'Fürsətlər hələ yüklənməyib. Bağlantı yarananda özü yüklənəcək.',
+                    icon: Icons.wifi_off_rounded,
+                    button: 'İndi yoxla',
+                    onPressed: store.loading ? null : store.refresh,
+                  ),
+                ],
                 if (due.isNotEmpty) ...[
                   Heading('Növbəti addımın', link: due.length == 1 ? null : 'Siyahıda ${due.length}', onLink: () => Shell.open(context, Shell.saved), top: 24),
                   _NextStep(due.first, store.saved[due.first.id]!, key: ValueKey(due.first.id)),
@@ -70,6 +80,7 @@ class TodayPage extends StatelessWidget {
                 if (store.searches.isNotEmpty) ...[const Heading('Axtarışların'), const _Searches()],
                 const SizedBox(height: 32),
                 const MapCard(),
+                if (store.volunteer.isEmpty) ...[const SizedBox(height: 12), const QuizCard()],
                 if (!store.signedIn) ...[
                   const SizedBox(height: 12),
                   Notice(
@@ -380,7 +391,10 @@ class _DayButton extends StatelessWidget {
                             width: 6,
                             height: 6,
                             margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                            decoration: BoxDecoration(color: count == 0 ? Colors.transparent : (chosen ? context.colors.onPrimary : context.colors.primary), shape: BoxShape.circle),
+                            decoration: BoxDecoration(
+                              color: count == 0 ? Colors.transparent : (chosen ? context.colors.onPrimary : context.colors.primary),
+                              shape: BoxShape.circle,
+                            ),
                           ),
                       ],
                     ),

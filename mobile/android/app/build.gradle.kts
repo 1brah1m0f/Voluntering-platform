@@ -55,6 +55,9 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // Looks for new openings while the app is closed (NewOpenings.kt).
+    implementation("androidx.work:work-runtime:2.10.1")
+    implementation("androidx.core:core:1.13.1")
 }
 
 flutter {

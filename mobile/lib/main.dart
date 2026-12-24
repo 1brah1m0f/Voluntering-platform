@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'data/backend.dart';
 import 'data/config.dart';
 import 'data/content.dart';
+import 'data/documents.dart';
 import 'data/local.dart';
 import 'data/reminders.dart';
 import 'data/store.dart';
@@ -23,10 +24,14 @@ Future<void> main() async {
     throw StateError('Build with --dart-define-from-file=.env (see mobile/README.md)');
   }
   Content.load(await rootBundle.loadString('assets/content.json'));
+  final folder = (await getApplicationSupportDirectory()).path;
+  final local = FileStore(Directory('$folder/kept'));
   final store = Store(
     backend: await SupabaseBackend.start(),
     reminders: PhoneReminders(),
-    local: FileStore(Directory('${(await getApplicationSupportDirectory()).path}/kept')),
+    // DocumentsFolder.kt shows the same folder in the phone's file chooser.
+    shelf: Shelf(Directory('$folder/documents'), local),
+    local: local,
   );
   // Reads the phone before its first pause, so the first frame already has the list.
   final ready = store.start();
@@ -34,8 +39,12 @@ Future<void> main() async {
   // The screen has to exist before a tapped notification can open a page on it.
   await WidgetsBinding.instance.endOfFrame;
   World.load(await rootBundle.loadString('assets/world.json'));
-  await store.reminders.start((id) {
-    _navigator.currentState?.push(MaterialPageRoute<void>(builder: (_) => DetailPage(id: id)));
+  void open(String id) => _navigator.currentState?.push(MaterialPageRoute<void>(builder: (_) => DetailPage(id: id)));
+  await store.reminders.start(open);
+  await store.phone.start((id) {
+    if (id != 'new') return open(id);
+    store.openTab(Shell.list);
+    _navigator.currentState?.popUntil((route) => route.isFirst);
   });
   await ready;
 }

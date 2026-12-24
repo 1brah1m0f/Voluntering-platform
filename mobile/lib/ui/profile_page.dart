@@ -14,6 +14,7 @@ import 'auth_page.dart';
 import 'common.dart';
 import 'cv_page.dart';
 import 'opportunity_card.dart';
+import 'story.dart';
 import 'world_map.dart';
 
 /// Who the person is, at a glance. Each part has its own small page to change it.
@@ -144,7 +145,24 @@ class ProfilePage extends StatelessWidget {
                 ),
                 const Heading('Nailiyyətlərim'),
                 _Badges(p, countries.length),
-                Heading(countries.isEmpty ? 'Səyahət xəritəm' : 'Səyahət xəritəm: ${countries.length} ölkə'),
+                Heading(
+                  countries.isEmpty ? 'Səyahət xəritəm' : 'Səyahət xəritəm: ${countries.length} ölkə',
+                  link: countries.isEmpty ? null : 'Paylaş',
+                  onLink: () => edit(
+                    StoryPage([
+                      Story(
+                        name: 'Gəzdiyim ölkələr',
+                        big: '${countries.length}',
+                        headline: 'ölkədə proqramda olmuşam',
+                        facts: [
+                          for (final c in countries.take(5)) '${Content.all.places[c]?.flag ?? ''} $c'.trim(),
+                          if (countries.length > 5) 'və daha ${countries.length - 5}',
+                        ],
+                        countries: countries,
+                      ),
+                    ]),
+                  ),
+                ),
                 _Travels(countries),
                 const SizedBox(height: 16),
                 LinkPanel([LinkRow(icon: Icons.badge_rounded, title: 'CV-mi hazırla', subtitle: 'Bu məlumatlardan PDF', onTap: () => edit(const CvPage()))]),

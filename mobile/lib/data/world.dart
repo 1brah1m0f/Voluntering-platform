@@ -41,6 +41,13 @@ class Country {
   /// The largest part, without far islands and overseas lands.
   late final (LatLng, LatLng) _main = parts.map((p) => _box(p.first)).reduce((a, b) => _size(a) >= _size(b) ? a : b);
 
+  /// The largest part and what lies next to it, for drawing the country alone.
+  (LatLng, LatLng) get box => _main;
+  Iterable<List<List<LatLng>>> get shape => parts.where((p) {
+    final (a, b) = _box(p.first);
+    return a.latitude <= _main.$2.latitude && b.latitude >= _main.$1.latitude && a.longitude <= _main.$2.longitude && b.longitude >= _main.$1.longitude;
+  });
+
   static (LatLng, LatLng) _box(List<LatLng> ring) {
     var (south, west, north, east) = (90.0, 180.0, -90.0, -180.0);
     for (final p in ring) {

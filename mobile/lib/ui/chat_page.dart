@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/backend.dart';
 import '../data/chat.dart';
+import '../data/content.dart';
 import '../data/dates.dart';
 import '../data/model.dart';
 import '../data/store.dart';
@@ -9,10 +10,11 @@ import '../theme.dart';
 import 'ai_pages.dart';
 import 'auth_page.dart';
 import 'common.dart';
+import 'learn_pages.dart';
 import 'opportunity_card.dart';
 
-/// Questions about the openings. With an account the AI on the server answers; without one, without
-/// internet or when the day's uses are over, the app answers from its own list and says so.
+/// Questions about the openings. Most have a template, answered at once from the list on the phone.
+/// The rest go to the AI on the server, when the person has an account and there is internet.
 class ChatPage extends StatefulWidget {
   const ChatPage({super.key, this.about});
 
@@ -25,6 +27,8 @@ class ChatPage extends StatefulWidget {
 
 class _ChatPageState extends State<ChatPage> {
   static const _kept = 'chat';
+  static const _turns = 'chat_turns';
+  static const _ownSource = 'Cavab fürsətlər siyahısından hazırlanıb';
   final _text = TextEditingController();
   final _scroll = ScrollController();
   late final Store _store = StoreScope.read(context);
@@ -62,12 +66,28 @@ class _ChatPageState extends State<ChatPage> {
     _text.clear();
     _add(ChatLine(text, mine: true));
     final account = _account;
+    final turn = _store.kept(_turns) is int ? _store.kept(_turns)! as int : 0;
+    _store.keep(_turns, turn + 1);
+    Reply own(String source) => answerFromList(
+      Asked(
+        text,
+        open: _store.opportunities.where(_store.isOpen),
+        now: _store.now,
+        saved: _store.saved,
+        profile: _store.profile,
+        about: widget.about,
+        before: _before,
+        shown: [for (final l in _lines) ...l.ids],
+        turn: turn,
+        source: source,
+      ),
+    );
+    var reply = own(_ownSource);
     ChatLine? answer;
-    var source = 'Cavab fürsətlər siyahısından hazırlanıb';
-    if (_store.signedIn && !_noServer) {
+    if (!reply.sure && _store.signedIn && !_noServer) {
       setState(() => _busy = true);
       try {
-        final reply = await _store.backend.ai({
+        final said = await _store.backend.ai({
           'action': 'chat',
           'lang': 'az',
           'opportunityId': ?widget.about?.id,
@@ -76,30 +96,21 @@ class _ChatPageState extends State<ChatPage> {
               {'role': l.mine ? 'user' : 'assistant', 'text': l.text.length > 600 && l.mine ? l.text.substring(0, 600) : l.text},
           ],
         });
-        _left = (reply['remaining'] as num?)?.toInt();
-        if (reply['result'] case {'answer': final String said} && final Map<dynamic, dynamic> result when said.trim().isNotEmpty) {
-          answer = ChatLine(said.trim(), ids: texts(result['opportunity_ids']), next: texts(result['follow_up']).take(3).toList());
+        _left = (said['remaining'] as num?)?.toInt();
+        if (said['result'] case {'answer': final String text} && final Map<dynamic, dynamic> result when text.trim().isNotEmpty) {
+          answer = ChatLine(text.trim(), ids: texts(result['opportunity_ids']), next: texts(result['follow_up']).take(3).toList());
         }
       } on AppError catch (e) {
         if (const {'bad_request', 'not_configured'}.contains(e.code)) _noServer = true;
-        if (e.code == 'daily_limit') source = 'Bu günkü AI limiti bitib. $source';
-        if (e.offline) source = 'İnternet yoxdur. $source';
+        if (e.code == 'daily_limit') reply = own('Bu günkü AI limiti bitib. $_ownSource');
+        if (e.offline) reply = own('İnternet yoxdur. $_ownSource');
       }
       if (!mounted) return;
       setState(() => _busy = false);
       if (account != _store.userId) return;
     }
-    final own = answerFromList(
-      text,
-      open: _store.opportunities.where(_store.isOpen).toList(),
-      now: _store.now,
-      before: _before,
-      profile: _store.profile,
-      about: widget.about,
-      source: source,
-    );
-    _before = own.wish;
-    _add(answer ?? own.line);
+    _before = reply.wish;
+    _add(answer ?? reply.line);
   }
 
   void _clear() {
@@ -139,7 +150,7 @@ class _ChatPageState extends State<ChatPage> {
         children: [
           Expanded(
             child: _lines.isEmpty
-                ? _Welcome(about: widget.about, onAsk: _ask)
+                ? _Welcome(about: widget.about, turn: store.now.day + (store.kept(_turns) is int ? store.kept(_turns)! as int : 0), onAsk: _ask)
                 : ListView(
                     controller: _scroll,
                     reverse: true,
@@ -228,16 +239,20 @@ class _ChatPageState extends State<ChatPage> {
 
 /// Before the first question: what can be asked.
 class _Welcome extends StatelessWidget {
-  const _Welcome({required this.about, required this.onAsk});
+  const _Welcome({required this.about, required this.turn, required this.onAsk});
   final Opportunity? about;
+
+  /// Another greeting on another day.
+  final int turn;
   final ValueChanged<String> onAsk;
 
   @override
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     final open = store.opportunities.where(store.isOpen).toList();
+    final best = about != null ? null : recommend(Asked('', open: open, now: store.now, saved: store.saved, profile: store.profile, turn: turn));
     final questions = about == null
-        ? suggestions(open, store.now).take(4).toList()
+        ? suggestions(open, store.now, saved: store.saved, turn: turn).take(5).toList()
         : const ['Son tarix nə vaxtdır?', 'Xərcləri kim qarşılayır?', 'Yaş həddi var?', 'Necə müraciət edim?'];
     return PageList(
       children: [
@@ -254,7 +269,14 @@ class _Welcome extends StatelessWidget {
             style: context.text.bodyMedium!.copyWith(color: context.look.muted),
           ),
         ],
-        const SizedBox(height: 18),
+        if (best != null) ...[
+          const SizedBox(height: 20),
+          Text(best.text, style: context.text.bodyLarge),
+          const SizedBox(height: 12),
+          OpportunityCard(best.item),
+        ],
+        SizedBox(height: about == null ? 24 : 18),
+        if (about == null) ...[Text('Bunları soruşa bilərsən', style: context.text.titleLarge), const SizedBox(height: 12)],
         for (final q in questions)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
@@ -320,10 +342,14 @@ class _Bubble extends StatelessWidget {
             child: SelectableText(line.text, style: context.text.bodyMedium!.copyWith(color: mine ? context.colors.onPrimary : null)),
           ),
           if (openings.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: OpeningGroup(openings)),
+          if (Content.all.guide(line.guide) case final guide?) Padding(padding: const EdgeInsets.only(top: 8), child: GuideCard(guide)),
           if (line.source.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 6, left: 4),
-              child: Semantics(container: true, child: Text(line.source, style: context.text.labelSmall!.copyWith(color: context.look.muted))),
+              child: Semantics(
+                container: true,
+                child: Text(line.source, style: context.text.labelSmall!.copyWith(color: context.look.muted)),
+              ),
             ),
         ],
       ),

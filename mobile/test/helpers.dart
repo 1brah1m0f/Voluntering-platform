@@ -47,6 +47,12 @@ extension Steps on WidgetTester {
     }
   }
 
+  /// Back to the beginning of a page.
+  Future<void> top() async {
+    await drag(find.byType(Scrollable).hitTestable().first, const Offset(0, 5000));
+    await pumpAndSettle();
+  }
+
   Future<void> back() => touch(find.byType(BackButton).hitTestable());
 }
 

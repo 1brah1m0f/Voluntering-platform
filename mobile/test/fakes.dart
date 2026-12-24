@@ -3,10 +3,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter_test/flutter_test.dart' show addTearDown;
 import 'package:material_ui/material_ui.dart';
 import 'package:openly/data/backend.dart';
 import 'package:openly/data/content.dart';
+import 'package:openly/data/documents.dart';
 import 'package:openly/data/local.dart';
+import 'package:openly/data/phone.dart';
 import 'package:openly/data/reminders.dart';
 import 'package:openly/data/section.dart';
 import 'package:openly/data/store.dart';
@@ -311,8 +314,26 @@ class FakeReminders implements Reminders {
   Future<void> plan(List<Reminder> reminders) async => planned = reminders;
 }
 
+class FakePhone implements Phone {
+  Map<String, Object>? watching;
+  final viewed = <String>[];
+
+  @override
+  Future<void> watch(Map<String, Object>? settings) async => watching = settings;
+  @override
+  Future<void> start(void Function(String id) open) async {}
+  @override
+  Future<void> documentsChanged() async {}
+  @override
+  Future<bool> view(String name) async {
+    viewed.add(name);
+    return true;
+  }
+}
+
 class Setup {
-  Setup(this.store, this.backend, this.reminders);
+  Setup(this.store, this.backend, this.reminders, this.phone);
+  final FakePhone phone;
   final Store store;
   final FakeBackend backend;
   final FakeReminders reminders;
@@ -325,7 +346,11 @@ Future<Setup> setUpStore({FakeBackend? backend, LocalStore? phone, bool start = 
   if (World.loaded.value == null) World.load(File('assets/world.json').readAsStringSync());
   final b = backend ?? FakeBackend();
   final reminders = FakeReminders();
-  final store = Store(backend: b, reminders: reminders, local: phone ?? MemoryStore(), clock: () => today);
+  final kept = phone ?? MemoryStore();
+  final fake = FakePhone();
+  final files = Directory.systemTemp.createTempSync('documents');
+  addTearDown(() => files.deleteSync(recursive: true));
+  final store = Store(backend: b, reminders: reminders, phone: fake, shelf: Shelf(files, kept), local: kept, clock: () => today);
   if (start) await store.start();
-  return Setup(store, b, reminders);
+  return Setup(store, b, reminders, fake);
 }

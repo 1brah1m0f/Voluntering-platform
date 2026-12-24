@@ -11,10 +11,12 @@ import 'calendar_page.dart';
 import 'common.dart';
 import 'community_page.dart';
 import 'cv_page.dart';
+import 'documents_page.dart';
 import 'learn_pages.dart';
 import 'map_page.dart';
 import 'notes_page.dart';
 import 'profile_page.dart';
+import 'quiz_page.dart';
 
 /// Everything that has no tab of its own.
 class MenuPage extends StatelessWidget {
@@ -68,11 +70,13 @@ class MenuPage extends StatelessWidget {
             LinkRow(icon: Icons.map_rounded, title: 'Xəritə', onTap: () => go(const MapPage())),
             LinkRow(icon: Icons.calendar_month_rounded, title: 'Təqvim', onTap: () => go(const CalendarPage())),
             LinkRow(icon: Icons.menu_book_rounded, title: 'Bələdçilər və proqramlar', onTap: () => go(const LearnPage())),
+            LinkRow(icon: Icons.quiz_rounded, title: quizTitle, onTap: () => go(const QuizPage())),
             LinkRow(icon: Icons.groups_rounded, title: 'İcma', onTap: () => go(const CommunityPage())),
           ]),
           const Heading('Mənim'),
           LinkPanel([
             LinkRow(icon: Icons.edit_note_rounded, title: 'Məktub və yoxlama', onTap: () => go(const AiPage())),
+            LinkRow(icon: Icons.folder_rounded, title: 'Sənədlərim', onTap: () => go(const DocumentsPage())),
             LinkRow(icon: Icons.badge_rounded, title: 'CV-m', onTap: () => store.signedIn ? go(const CvPage()) : openAuth(context)),
             LinkRow(icon: Icons.sticky_note_2_rounded, title: 'Qeydlərim', onTap: () => go(const NotesPage())),
             LinkRow(icon: Icons.settings_rounded, title: 'Parametrlər', onTap: () => go(const SettingsPage())),
@@ -87,6 +91,8 @@ class MenuPage extends StatelessWidget {
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
+
+  static const _refused = 'Telefon bildirişlərə icazə vermir. Tənzimləmələr → Tətbiqlər → Openly bölməsində aç.';
 
   @override
   Widget build(BuildContext context) {
@@ -103,14 +109,31 @@ class SettingsPage extends StatelessWidget {
       appBar: AppBar(title: const Text('Parametrlər')),
       body: PageList(
         children: [
+          const Heading('Telefon bildirişləri', top: 4),
           Panel(
             padding: EdgeInsets.zero,
-            child: toggle('Son tarix xatırlatmaları', 'Siyahındakı fürsətin bağlanmasına 7, 3 və 1 gün qalanda telefona bildiriş gəlir.', store.remindersOn, (
-              on,
-            ) async {
-              if (await store.setReminders(on) || !context.mounted) return;
-              showMessage(context, 'Telefon bildirişlərə icazə vermir. Tənzimləmələr → Tətbiqlər → Openly bölməsində aç.');
-            }),
+            child: Column(
+              children: [
+                toggle(
+                  'Yeni fürsətlər',
+                  profile == null || profile.interests.isEmpty
+                      ? 'Yeni elan çıxanda, app bağlı olsa da.'
+                      : 'Maraqlarına uyğun yeni elan çıxanda, app bağlı olsa da.',
+                  store.newOpeningsOn,
+                  (on) async {
+                    if (await store.setNewOpenings(on) || !context.mounted) return;
+                    showMessage(context, _refused);
+                  },
+                ),
+                const Divider(indent: 16),
+                toggle('Son tarix xatırlatmaları', 'Siyahındakı fürsətin bağlanmasına 7, 3 və 1 gün qalanda telefona bildiriş gəlir.', store.remindersOn, (
+                  on,
+                ) async {
+                  if (await store.setReminders(on) || !context.mounted) return;
+                  showMessage(context, _refused);
+                }),
+              ],
+            ),
           ),
           if (profile != null) ...[
             const Heading('E-poçt bildirişləri'),
@@ -303,7 +326,10 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
             color: context.look.urgent,
           ),
           const SizedBox(height: 14),
-          Text('Geri qaytarmaq mümkün olmayacaq. Müraciət etdiyin proqramlara təsir etmir.', style: context.text.bodyMedium),
+          Text(
+            'Geri qaytarmaq mümkün olmayacaq. Müraciət etdiyin proqramlara təsir etmir. “Sənədlərim” bölməsindəki fayllar telefonda qalır, onları orada ayrıca silə bilərsən.',
+            style: context.text.bodyMedium,
+          ),
           const SizedBox(height: 24),
           Labelled(
             'Təsdiq üçün "$_word" yaz',
