@@ -309,6 +309,19 @@ void main() {
     folder.deleteSync(recursive: true);
   });
 
+  test('a document is under its kind at once, before the phone has written it down', () async {
+    final folder = Directory.systemTemp.createTempSync('shelf');
+    final phone = FileStore(Directory('${folder.path}/kept'));
+    final shelf = Shelf(Directory('${folder.path}/documents'), phone);
+    final doc = shelf.add(DocKind.cv, 'CV.pdf', Uint8List(1));
+    expect(shelf.all.single.kind, DocKind.cv);
+    shelf.rename(doc, 'Aysel');
+    expect((shelf.all.single.name, shelf.all.single.kind), ('Aysel.pdf', DocKind.cv));
+    await phone.written;
+    expect(Shelf(Directory('${folder.path}/documents'), phone).all.single.kind, DocKind.cv);
+    folder.deleteSync(recursive: true);
+  });
+
   test('the test finds the type, and openings like it', () {
     Content.load(File('assets/content.json').readAsStringSync());
     expect(Content.all.questions.every((q) => q.answers.length == Content.all.volunteers.length), isTrue);

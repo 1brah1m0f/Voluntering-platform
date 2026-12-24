@@ -42,18 +42,19 @@ class Shelf {
   static const _key = 'phone/documents';
   static const maxBytes = 25 * 1024 * 1024;
 
-  Map<String, String> get _kinds => switch (_local.read(_key)) {
+  /// Kept here as well, because the phone writes a little later than it is asked to.
+  late Map<String, String> _kinds = switch (_local.read(_key)) {
     final Map<dynamic, dynamic> m => m.cast<String, String>(),
     _ => {},
   };
+  void _keep(Map<String, String> kinds) => _local.write(_key, _kinds = kinds);
 
   /// By kind, in the order of [DocKind].
   List<Doc> get all {
     if (!_folder.existsSync()) return const [];
-    final kinds = _kinds;
     return [
       for (final f in _folder.listSync().whereType<File>())
-        if (f.uri.pathSegments.last case final name) Doc(name, DocKind.values.asNameMap()[kinds[name]] ?? DocKind.other, f.path, f.lengthSync()),
+        if (f.uri.pathSegments.last case final name) Doc(name, DocKind.values.asNameMap()[_kinds[name]] ?? DocKind.other, f.path, f.lengthSync()),
     ]..sort((a, b) => a.kind != b.kind ? a.kind.index - b.kind.index : a.name.compareTo(b.name));
   }
 
@@ -61,13 +62,13 @@ class Shelf {
     _folder.createSync(recursive: true);
     final free = _free(name);
     final file = File('${_folder.path}/$free')..writeAsBytesSync(bytes, flush: true);
-    _local.write(_key, {..._kinds, free: kind.name});
+    _keep({..._kinds, free: kind.name});
     return Doc(free, kind, file.path, bytes.length);
   }
 
   void remove(Doc doc) {
     File(doc.path).deleteSync();
-    _local.write(_key, _kinds..remove(doc.name));
+    _keep({..._kinds}..remove(doc.name));
   }
 
   /// Keeps the ending of the file, whatever is typed.
@@ -78,7 +79,7 @@ class Shelf {
     if (wanted == doc.name) return;
     final free = _free(wanted);
     File(doc.path).renameSync('${_folder.path}/$free');
-    _local.write(_key, {..._kinds..remove(doc.name), free: doc.kind.name});
+    _keep({..._kinds, free: doc.kind.name}..remove(doc.name));
   }
 
   /// A name files can have, that no other document has: "CV.pdf", "CV 2.pdf".
