@@ -497,6 +497,27 @@ void main() {
       expect(s.store.remindersOn, isFalse);
     });
 
+    test('reading right after writing or clearing gives the new value', () async {
+      final folder = Directory.systemTemp.createTempSync('kept');
+      final store = FileStore(folder)..write('settings/theme', 'light');
+      await store.written;
+      store.write('settings/theme', 'dark');
+      expect(store.read('settings/theme'), 'dark');
+      store
+        ..write('u1/note', 'a')
+        ..clear('u1/');
+      expect(store.read('u1/note'), isNull);
+      store.clear('settings/');
+      expect(store.read('settings/theme'), isNull);
+      store.write('settings/theme', 'system');
+      expect(store.read('settings/theme'), 'system');
+      await store.written;
+      for (final kept in [store, FileStore(folder)]) {
+        expect((kept.read('settings/theme'), kept.read('u1/note')), ('system', null));
+      }
+      folder.deleteSync(recursive: true);
+    });
+
     test('files on the phone survive a restart and can be cleared', () async {
       final folder = Directory.systemTemp.createTempSync('kept');
       final store = FileStore(folder)

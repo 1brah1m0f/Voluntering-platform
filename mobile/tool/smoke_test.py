@@ -230,6 +230,10 @@ back()
 tap(scroll_to("^Parametrlər"))
 tap(wait_for(r"^Tünd"))
 picture("09-settings")
+raw = adb("exec-out", "screencap", binary=True)
+width = int.from_bytes(raw[:4], "little")
+if sum(raw[16 + 4 * (1800 * width + 540):][:3]) > 200:
+    fail("The dark theme did not come at once")
 back()
 
 # Without internet everything is still there after a restart, and a note can be written.
