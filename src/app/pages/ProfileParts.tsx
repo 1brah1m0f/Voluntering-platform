@@ -1,10 +1,8 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Award, Check, FileText, Loader2, Palette, Plus, Stamp, Trash2, TrendingUp, X, type LucideIcon } from 'lucide-react';
+import { Check, Loader2, Palette, Plus, Stamp, Trash2, TrendingUp, X, type LucideIcon } from 'lucide-react';
 import { backend } from '../backend';
 import { useAuth } from '../AuthContext';
-import { useData } from '../DataContext';
-import { THEMES, THEME_IDS, LANG_LEVELS, badges, countryCode, visitedCountries } from '../personal';
+import { THEMES, THEME_IDS, LANG_LEVELS } from '../personal';
 import { COUNTRIES, KINDS } from '../taxonomy';
 import { useAppText } from '../text';
 import type { Experience, Kind, LangLevel, UserPrefs } from '../types';
@@ -13,7 +11,7 @@ import { Chip, inputClass } from '../ui';
 /** A titled card that groups related fields or settings. */
 export function Section({ Icon, title, sub, children, action }: { Icon: LucideIcon; title: string; sub?: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <section className="rounded-3xl border border-line bg-white p-5 shadow-card sm:p-7">
+    <section className="card p-5 shadow-card sm:p-7">
       <div className="mb-5 flex items-start gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
           <Icon className="h-5 w-5" aria-hidden="true" />
@@ -300,7 +298,7 @@ function SwitchRow({ title, sub, on, disabled, onToggle }: { title: string; sub:
         aria-label={title}
         disabled={disabled}
         onClick={onToggle}
-        className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-60 ${on ? 'bg-brand-600' : 'bg-slate-300'}`}
+        className={`relative h-7 w-12 shrink-0 rounded-full transition after:absolute after:-inset-2 disabled:opacity-60 ${on ? 'bg-brand-600' : 'bg-slate-300'}`}
       >
         <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-all ${on ? 'left-6' : 'left-1'}`} />
       </button>
@@ -373,95 +371,6 @@ export function PrefsTab() {
           ))}
         </div>
       </Section>
-    </div>
-  );
-}
-
-/** ?tab=journey — achievements, travel passport, application numbers and the CV. */
-export function JourneyTab() {
-  const { tx } = useAppText();
-  const j = tx.journey;
-  const { profile } = useAuth();
-  const { opportunities, saved } = useData();
-  if (!profile) return null;
-  const items = [...saved.values()];
-  const accepted = (opportunities ?? []).filter((o) => saved.get(o.id)?.status === 'accepted');
-  const countries = visitedCountries(profile.prefs, accepted);
-  const list = badges(profile, items, countries);
-  const earned = list.filter((b) => b.earned).length;
-  const sent = items.filter((i) => i.status !== 'saved').length;
-  const acceptedCount = items.filter((i) => i.status === 'accepted').length;
-  const decided = items.filter((i) => i.status === 'accepted' || i.status === 'rejected').length;
-  const stamps = ['border-coral-500 text-coral-700 -rotate-6', 'border-brand-600 text-brand-700 rotate-3', 'border-brand-500 text-brand-700 -rotate-2', 'border-amber-500 text-amber-700 rotate-6'];
-
-  return (
-    <div className="mt-6 space-y-5">
-      <Section Icon={TrendingUp} title={j.statsTitle}>
-        <dl className="grid grid-cols-3 gap-3 text-center">
-          {(
-            [
-              [String(sent), j.total],
-              [String(acceptedCount), j.accepted],
-              [decided ? `${Math.round((acceptedCount / decided) * 100)}%` : '—', j.rate],
-            ] as const
-          ).map(([v, label]) => (
-            <div key={label} className="flex flex-col-reverse rounded-2xl bg-paper px-3 py-4">
-              <dt className="mt-1 text-xs font-medium text-slate-500">{label}</dt>
-              <dd className="font-display text-3xl font-extrabold text-ink">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
-
-      <Section Icon={Award} title={j.badgesTitle} sub={j.badgesSub(earned, list.length)}>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {list.map((b) => (
-            <li
-              key={b.id}
-              className={`flex flex-col items-center rounded-2xl border p-3 text-center transition ${b.earned ? 'border-brand-200 bg-brand-50' : 'border-line bg-paper/60'}`}
-            >
-              <span className={`text-3xl ${b.earned ? '' : 'opacity-30 grayscale'}`} aria-hidden="true">
-                {b.emoji}
-              </span>
-              <span className={`mt-1.5 text-sm font-bold ${b.earned ? 'text-ink' : 'text-slate-500'}`}>{j.badges[b.id].name}</span>
-              <span className="mt-0.5 text-xs text-slate-500">{j.badges[b.id].how}</span>
-              {b.earned && <Check className="mt-1 h-4 w-4 text-emerald-600" aria-label="✓" />}
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section Icon={Stamp} title={j.passportTitle} sub={j.passportSub}>
-        {countries.length === 0 ? (
-          <p className="rounded-2xl bg-paper px-4 py-3 text-sm text-slate-600">{j.passportEmpty}</p>
-        ) : (
-          <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-            {countries.map((c, i) => (
-              <li key={c} className="flex flex-col items-center">
-                <span className={`flex h-16 w-16 flex-col items-center justify-center rounded-full border-[3px] border-double bg-white font-display ${stamps[i % stamps.length]}`}>
-                  <span className="text-lg font-extrabold leading-none">{countryCode(c)}</span>
-                  <span className="mt-0.5 text-[0.5rem] font-bold">Openly</span>
-                </span>
-                <span className="mt-1.5 text-xs font-semibold text-slate-600">{c}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
-
-      <Link to="/app/cv" className="group flex items-center gap-4 rounded-2xl border border-line bg-white p-5 transition-colors hover:border-brand-600 sm:p-6">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
-          <FileText className="h-6 w-6" aria-hidden="true" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-extrabold text-ink">{j.cvTitle}</span>
-          <span className="mt-1 block text-sm text-slate-600">{j.cvSub}</span>
-        </span>
-        <span className="hidden shrink-0 items-center gap-1 text-sm font-bold text-brand-700 sm:inline-flex">
-          {j.cvCta}
-          <ArrowRight className="h-4 w-4 transition" aria-hidden="true" />
-        </span>
-      </Link>
     </div>
   );
 }

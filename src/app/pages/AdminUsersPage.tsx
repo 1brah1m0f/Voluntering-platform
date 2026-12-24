@@ -73,7 +73,7 @@ export default function AdminUsersPage() {
       {visible.length === 0 ? (
         <p className="mt-8 rounded-3xl border border-dashed border-slate-300 py-12 text-center text-slate-500">{u.empty}</p>
       ) : (
-        <ul className="mt-4 divide-y divide-slate-100 overflow-hidden rounded-3xl border border-line bg-white shadow-card">
+        <ul className="mt-4 divide-y divide-slate-100 overflow-hidden card">
           {visible.map((x) => {
             const student = x.account_type === 'student';
             const initials = (x.full_name || x.email)

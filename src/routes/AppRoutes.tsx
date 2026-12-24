@@ -16,6 +16,9 @@ const HackathonEditor = lazy(() => import('../app/hackathons/HackathonEditor'));
 const OpportunitiesPage = lazy(() => import('../app/pages/OpportunitiesPage'));
 const HomePage = lazy(() => import('../app/pages/HomePage'));
 const DetailPage = lazy(() => import('../app/pages/DetailPage'));
+const ChatPage = lazy(() => import('../app/chat/ChatPage'));
+const QuizPage = lazy(() => import('../app/pages/QuizPage'));
+const MenuPage = lazy(() => import('../app/pages/MenuPage'));
 const TrackerPage = lazy(() => import('../app/pages/TrackerPage'));
 const AiPage = lazy(() => import('../app/pages/AiPage'));
 const CvPage = lazy(() => import('../app/pages/CvPage'));
@@ -69,6 +72,9 @@ export default function AppRoutes() {
                 <Route path="/o/:id" element={<DetailPage />} />
                 <Route path="/app/calendar" element={<CalendarPage />} />
                 <Route path="/app/map" element={<MapPage />} />
+                <Route path="/app/menu" element={<MenuPage />} />
+                <Route path="/app/chat" element={<ChatPage />} />
+                <Route path="/test" element={<QuizPage />} />
                 <Route path="/guides" element={<GuidesPage />} />
                 <Route path="/guides/:slug" element={<GuidePage />} />
                 <Route path="/programs/:slug" element={<ProgramPage />} />

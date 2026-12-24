@@ -437,6 +437,14 @@ export function createDemoBackend(): Backend {
       write(K.session, null);
       emit(null);
     },
+    async deleteAccount() {
+      const u = me();
+      if (!u) throw new BackendError('unknown');
+      if (u.is_admin) throw new BackendError('not_allowed');
+      write(K.users, users().filter((x) => x.id !== u.id));
+      write(K.session, null);
+      emit(null);
+    },
 
     async getProfile() {
       const u = me();

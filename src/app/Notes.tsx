@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Loader2, Pencil, Pin, PinOff, Plus, StickyNote, Trash2 } from 'lucide-react';
+import { ArrowRight, Loader2, Pencil, Pin, PinOff, Plus, Trash2 } from 'lucide-react';
 import { backend, BackendError } from './backend';
 import { useAppText } from './text';
 import type { Note, NoteColor } from './types';
@@ -67,7 +67,7 @@ function useNotes() {
 function ColorDots({ value, onChange }: { value: NoteColor; onChange: (c: NoteColor) => void }) {
   const { tx } = useAppText();
   return (
-    <div className="flex items-center gap-1.5" role="radiogroup" aria-label={tx.notes.color}>
+    <div className="-ml-1.5 flex items-center" role="radiogroup" aria-label={tx.notes.color}>
       {COLOR_IDS.map((c) => (
         <button
           key={c}
@@ -76,8 +76,10 @@ function ColorDots({ value, onChange }: { value: NoteColor; onChange: (c: NoteCo
           aria-checked={value === c}
           aria-label={c}
           onClick={() => onChange(c)}
-          className={`h-5 w-5 rounded-full ${COLORS[c].dot} ring-offset-1 transition hover:scale-110 ${value === c ? 'ring-2 ring-ink' : ''}`}
-        />
+          className="flex h-9 w-8 items-center justify-center rounded-full"
+        >
+          <span className={`h-5 w-5 rounded-full ${COLORS[c].dot} ring-offset-1 ${value === c ? 'ring-2 ring-ink' : ''}`} />
+        </button>
       ))}
     </div>
   );
@@ -192,15 +194,8 @@ export function NotesBoard() {
   const { tx } = useAppText();
   const { notes, add, update, remove } = useNotes();
   return (
-    <section className="mt-6 space-y-4">
-      <div>
-        <h2 className="flex items-center gap-2 text-lg font-bold">
-          <StickyNote className="h-5 w-5 text-amber-500" aria-hidden="true" />
-          {tx.notes.title}
-          {notes && notes.length > 0 && <span className="text-sm font-semibold text-slate-500">· {tx.notes.count(notes.length)}</span>}
-        </h2>
-        <p className="mt-0.5 text-sm text-slate-500">{tx.notes.sub}</p>
-      </div>
+    <section className="mt-1 space-y-4">
+      <p className="text-slate-600">{tx.notes.sub}</p>
       <Composer onAdd={add} />
       {notes === null ? (
         <Spinner label={tx.loading} />
@@ -222,12 +217,12 @@ export function NotesMini() {
   const { tx } = useAppText();
   const { notes, add, update, remove } = useNotes();
   return (
-    <section className="rounded-3xl border border-line bg-white p-4 sm:p-5">
+    <section className="card p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-bold">
           {tx.notes.title}
         </h2>
-        <Link to="/app/profile?tab=notes" className="inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:underline">
+        <Link to="/app/profile?tab=notes" className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
           {tx.notes.seeAll}
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>

@@ -25,7 +25,7 @@ export default function ProfileEditor({ person, account, t, onDone, onCancel }: 
     setBusy(true); setError(false);
     try { await backend.deleteSocialProfile(); onDone(); } catch { setError(true); } finally { setBusy(false); }
   }
-  return <form onSubmit={save} className="my-6 space-y-4 rounded-2xl border border-line bg-white p-5">
+  return <form onSubmit={save} className="my-6 space-y-4 card p-5">
     <h2 className="text-lg font-bold text-ink">{person ? t.edit : t.publish}</h2>
     <p className="text-sm text-slate-600">{t.privacy}</p>
     <label className="block text-sm font-semibold">{t.name}<input required maxLength={80} value={name} onChange={e => setName(e.target.value)} className="mt-1 block w-full rounded-xl border border-line bg-white p-3" /></label>

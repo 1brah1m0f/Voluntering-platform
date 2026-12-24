@@ -35,6 +35,11 @@ const ISO: Record<string, string> = {
 };
 export const countryCode = (name: string) => ISO[name] ?? ISO[name.trim()] ?? name.slice(0, 2).toUpperCase();
 
+export function countryFlag(name: string): string {
+  const code = countryCode(name);
+  return /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...Array.from(code, (c) => 127397 + c.charCodeAt(0))) : '🌍';
+}
+
 /** Countries for the passport: where the user was accepted (in Openly) plus past experience abroad. */
 export function visitedCountries(prefs: UserPrefs | undefined, accepted: Pick<Opportunity, 'country' | 'is_online'>[]): string[] {
   const all = [...accepted.filter((o) => !o.is_online).map((o) => o.country), ...(prefs?.experiences ?? []).map((e) => e.country ?? '')];

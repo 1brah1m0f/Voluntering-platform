@@ -99,7 +99,7 @@ export default function CommunityPage() {
     {error && <div role="alert" className="my-4 rounded-xl border border-rose-200 p-4 text-rose-700">{t.error} <button className="ml-2 underline" onClick={() => setRevision(v => v + 1)}>{t.retry}</button></div>}
     {loading ? <p role="status" className="py-10 text-center text-slate-500">{t.loading}</p> : id && !person ?
       (!error && <p role="status">{t.missing}</p>) : <>
-      {person && <div className="mb-6 rounded-2xl border border-line bg-white p-5">
+      {person && <div className="mb-6 card p-5">
         <div className="flex items-center gap-4"><SocialAvatar person={person} /><h2 className="break-words text-xl font-bold text-ink">{person.display_name}</h2></div>
         <p className="mt-3 text-sm text-slate-500">{t[person.kind]}</p>
         <p className="mt-2 whitespace-pre-wrap break-words text-slate-600">{person.bio}</p>

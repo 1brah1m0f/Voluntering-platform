@@ -28,7 +28,7 @@ export default function AdminAcceptanceRequests() {
   };
 
   return (
-    <section className="mt-8 rounded-3xl border border-line bg-white p-5 shadow-card">
+    <section className="mt-8 card p-5 shadow-card">
       <h2 className="text-xl font-bold">{tx.acceptance.title}</h2>
       <p className="mt-1 text-sm text-slate-600">{tx.acceptance.sub}</p>
       {failed ? <ErrorState onRetry={load} /> : rows === null ? <Spinner /> : rows.length === 0 ? (

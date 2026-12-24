@@ -6,7 +6,7 @@ import { ArrowLeft, KeyRound, Loader2 } from 'lucide-react';
 import { useAuth } from '../AuthContext';
 import { backend } from '../backend';
 import { NewPasswordForm } from '../pages/AuthPages';
-import { ProfileHeader } from '../pages/ProfilePage';
+import { ProfileHeader } from '../pages/ProfileHeader';
 import { useAppText } from '../text';
 import { Field, Spinner, inputClass } from '../ui';
 

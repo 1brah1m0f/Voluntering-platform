@@ -40,6 +40,25 @@
   @apply inline-flex min-h-10 items-center justify-center rounded-full bg-[#fff] px-4 py-1.5 text-[0.9375rem] font-semibold text-[#0057b8] transition duration-150 ease-openly hover:bg-[#ebf3ff] active:scale-[0.97];
 }
 
+/* The band carried on into the top of a page: greeting, search. As wide as the window, whatever the column. */
+@utility page-band {
+  @apply -mt-5 mb-6 pb-5 pt-5 text-[#fff] sm:-mt-8 sm:mb-8 sm:pb-8 sm:pt-7;
+  /* Painted past both edges, in one piece. */
+  border-image: conic-gradient(var(--band) 0 0) fill 0 / 0 / 0 100vw;
+}
+
+/* A row of chips that runs past the edges of a phone, and wraps where there is room. */
+@utility chip-row {
+  @apply relative -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0;
+  scrollbar-width: none;
+}
+
+/* An organisation's logo without a frame. Logos are made for white, so dark mode keeps white under them. */
+@utility logo-plain {
+  @apply flex h-6 max-w-32 items-center;
+  & img { max-height: 100%; max-width: 100%; object-fit: contain; }
+}
+
 /* A white card on the page. */
 @utility card {
   @apply rounded-2xl bg-white shadow-card;
@@ -74,7 +93,7 @@
 }
 
 @utility page-title {
-  @apply text-balance text-[1.875rem] font-bold leading-tight tracking-[-0.02em] sm:text-[2.5rem];
+  @apply text-balance text-2xl font-bold leading-tight tracking-[-0.02em] sm:text-[2rem];
 }
 
 @utility section-title {
@@ -127,7 +146,7 @@
 }
 /* Motion. Each one answers a scroll or a tap; nothing loops. */
 @keyframes rise {
-  from { opacity: 0; transform: translateY(18px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
 }
 @keyframes word-up {
@@ -147,7 +166,8 @@
   .logo-link:hover .logo-door { animation: door-open 0.5s var(--ease-openly); }
 }
 @utility page-in {
-  animation: rise 0.32s var(--ease-openly) backwards;
+  /* The band stays where the bar is; only what lies under it settles into place. */
+  & > * > *:not([data-band]) { animation: rise 0.32s var(--ease-openly) backwards; }
 }
 @utility rise {
   /* Shown at once without JavaScript; Rise.tsx adds data-seen when it scrolls into view. */

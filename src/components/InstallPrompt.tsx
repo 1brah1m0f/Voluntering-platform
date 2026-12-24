@@ -115,7 +115,7 @@ export default function InstallPrompt() {
     <div
       role="dialog"
       aria-labelledby="install-title"
-      className={`fixed inset-x-4 bottom-4 z-60 mx-auto max-w-md rounded-2xl border border-line bg-white p-4 shadow-soft transition duration-200 ease-out ${ready ? '' : 'pointer-events-none translate-y-4 opacity-0'}`}
+      className={`fixed inset-x-4 bottom-[calc(1rem+var(--tabbar,0px)+env(safe-area-inset-bottom))] z-60 mx-auto max-w-md card p-4 shadow-soft transition duration-200 ease-out ${ready ? '' : 'pointer-events-none translate-y-4 opacity-0'}`}
     >
       <p id="install-title" className="font-semibold text-ink">
         {mobile ? t.installApp.titlePhone : t.installApp.titleDesktop}
@@ -146,7 +146,7 @@ export function InstallCard({ className = '' }: { className?: string }) {
   if (!show) return null;
 
   return (
-    <section aria-labelledby="install-card-title" className={`rounded-2xl border border-line bg-white p-4 sm:p-5 ${className}`}>
+    <section aria-labelledby="install-card-title" className={`card p-4 sm:p-5 ${className}`}>
       <h2 id="install-card-title" className="font-semibold">
         {mobile ? t.installApp.titlePhone : t.installApp.titleDesktop}
       </h2>

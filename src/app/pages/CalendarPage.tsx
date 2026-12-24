@@ -110,7 +110,7 @@ export default function CalendarPage() {
 
       <div className="mt-6 items-start gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem]">
         {/* Month grid (tablets and up) */}
-        <div className="hidden overflow-hidden rounded-3xl border border-line bg-white sm:block">
+        <div className="hidden overflow-hidden card sm:block">
           <div className="grid grid-cols-7 border-b border-line bg-paper/60">
             {tx.calendar.weekdays.map((d) => (
               <p key={d} className="px-2 py-2 text-center text-sm font-medium text-slate-600">
@@ -153,7 +153,7 @@ export default function CalendarPage() {
           ) : (
             <ol className="space-y-3 lg:space-y-2">
               {agenda.map(([day, items]) => (
-                <li key={day} className="flex gap-3 rounded-2xl border border-line bg-white p-3">
+                <li key={day} className="flex gap-3 card p-3">
                   <span
                     className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl text-center leading-none ${day === today ? 'bg-brand-700 text-white' : 'bg-paper text-ink'}`}
                   >
