@@ -3,20 +3,21 @@ import 'package:material_ui/material_ui.dart';
 import '../data/filters.dart';
 import '../data/store.dart';
 import '../theme.dart';
+import 'chat_page.dart';
 import 'list_page.dart';
 import 'menu_page.dart';
 import 'saved_page.dart';
-import 'student/student_page.dart';
 import 'today_page.dart';
 
-/// The four tabs. Each keeps its place while another one is open.
+/// The five tabs. Each keeps its place while another one is open.
 class Shell extends StatefulWidget {
   const Shell({super.key});
 
   static const today = 0;
   static const list = 1;
-  static const saved = 2;
-  static const menu = 3;
+  static const chat = 2;
+  static const saved = 3;
+  static const menu = 4;
 
   /// Leaves the open pages and shows a tab.
   static void open(BuildContext context, int tab, {Filters? filters}) {
@@ -62,16 +63,7 @@ class _ShellState extends State<Shell> {
         if (!didPop) store.openTab(0);
       },
       child: Scaffold(
-        body: IndexedStack(
-          index: tab,
-          children: [
-            // Student accounts start with studying abroad, as on the site.
-            if (store.student) const StudentPage() else const TodayPage(),
-            const ListPage(),
-            const SavedPage(),
-            const MenuPage(),
-          ],
-        ),
+        body: IndexedStack(index: tab, children: const [TodayPage(), ListPage(), ChatPage(), SavedPage(), MenuPage()]),
         bottomNavigationBar: DecoratedBox(
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: context.look.line)),
@@ -79,14 +71,12 @@ class _ShellState extends State<Shell> {
           child: NavigationBar(
             selectedIndex: tab,
             onDestinationSelected: store.openTab,
-            destinations: [
-              if (store.student)
-                const NavigationDestination(icon: Icon(Icons.school_outlined), selectedIcon: Icon(Icons.school_rounded), label: 'Tələbə')
-              else
-                const NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Ana səhifə'),
-              const NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore_rounded), label: 'Fürsətlər'),
-              const NavigationDestination(icon: Icon(Icons.bookmark_border_rounded), selectedIcon: Icon(Icons.bookmark_rounded), label: 'Siyahım'),
-              const NavigationDestination(icon: Icon(Icons.menu_rounded), label: 'Menyu'),
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Ana səhifə'),
+              NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore_rounded), label: 'Fürsətlər'),
+              NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome_rounded), label: 'AI çat'),
+              NavigationDestination(icon: Icon(Icons.bookmark_border_rounded), selectedIcon: Icon(Icons.bookmark_rounded), label: 'Siyahım'),
+              NavigationDestination(icon: Icon(Icons.menu_rounded), label: 'Menyu'),
             ],
           ),
         ),

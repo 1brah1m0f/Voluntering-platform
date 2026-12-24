@@ -9,7 +9,83 @@ import 'opportunity_card.dart';
 import 'questions.dart';
 import 'shell.dart';
 
-/// Links to guides; without [kind], all of them.
+/// Colour and icon of a guide, by its address on the site.
+(Color, IconData) _guideLook(String slug) => switch (slug) {
+  'youth-exchange' => (const Color(0xFFB84604), Icons.groups_rounded),
+  'motivation-letter' => (const Color(0xFF0060CC), Icons.edit_note_rounded),
+  'sending-organisation' => (const Color(0xFF6A3AC2), Icons.handshake_rounded),
+  'visa-documents' => (const Color(0xFF00707F), Icons.flight_takeoff_rounded),
+  _ => (const Color(0xFF00702E), Icons.menu_book_rounded),
+};
+
+class _GuideMark extends StatelessWidget {
+  const _GuideMark(this.slug, {this.size = 48});
+  final String slug;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final (color, icon) = _guideLook(slug);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(size * 0.28)),
+      child: Icon(icon, size: size * 0.56, color: Colors.white),
+    );
+  }
+}
+
+/// "3 dəq oxu", or that it was read.
+class _ReadTime extends StatelessWidget {
+  const _ReadTime(this.guide);
+  final Guide guide;
+
+  @override
+  Widget build(BuildContext context) => StoreScope.of(context).readGuides.contains(guide.slug)
+      ? IconLine(Icons.check_circle_rounded, 'Oxudun', color: context.look.good)
+      : IconLine(Icons.schedule_rounded, '${guide.minutes} dəq oxu');
+}
+
+/// Guides side by side on the first page, the unread ones first.
+class GuideStrip extends StatelessWidget {
+  const GuideStrip({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final read = StoreScope.of(context).readGuides;
+    final guides = [...Content.all.guides.where((g) => !read.contains(g.slug)), ...Content.all.guides.where((g) => read.contains(g.slug))];
+    final width = 208 * MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.35).scale(1);
+    return Strip(
+      children: [
+        for (final g in guides)
+          SizedBox(
+            width: width,
+            child: Panel(
+              onTap: () => openPage<void>(context, GuidePage(g)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _GuideMark(g.slug),
+                      const SizedBox(height: 14),
+                      Text(g.title, style: context.text.titleSmall),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  _ReadTime(g),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Guides one under another; without [kind], all of them.
 class GuideLinks extends StatelessWidget {
   const GuideLinks({super.key, this.kind, this.except});
   final String? kind;
@@ -22,10 +98,35 @@ class GuideLinks extends StatelessWidget {
       // The guide for this kind first, then the general ones.
       guides = (guides.where((g) => g.kinds.contains(kind)).toList()..sort((a, b) => a.kinds.length - b.kinds.length)).take(2).toList();
     }
-    return LinkPanel([
-      for (final g in guides)
-        LinkRow(icon: Icons.menu_book_rounded, title: g.title, subtitle: '${g.minutes} dəq oxu', onTap: () => openPage<void>(context, GuidePage(g))),
-    ]);
+    return Column(
+      children: [
+        for (final (i, g) in guides.indexed)
+          Padding(
+            padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
+            child: Panel(
+              padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+              onTap: () => openPage<void>(context, GuidePage(g)),
+              child: Row(
+                children: [
+                  _GuideMark(g.slug, size: 44),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(g.title, style: context.text.titleSmall),
+                        const SizedBox(height: 4),
+                        _ReadTime(g),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right_rounded, size: 20, color: context.look.muted),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
   }
 }
 
@@ -39,13 +140,12 @@ class LearnPage extends StatelessWidget {
       appBar: AppBar(title: const Text('Bələdçilər')),
       body: PageList(
         children: [
-          Text('Proqramlar necə işləyir, necə müraciət edilir, səfərə necə hazırlaşmalı.', style: context.text.bodyMedium!.copyWith(color: context.look.muted)),
-          const Heading('Addım-addım bələdçilər', top: 18),
+          const Heading('Addım-addım bələdçilər', top: 4),
           const GuideLinks(),
           const Heading('Proqramlar'),
           for (final p in Content.all.programs)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: 12),
               child: Panel(
                 onTap: () => openPage<void>(context, ProgramPage(p)),
                 child: Column(
@@ -69,41 +169,94 @@ class LearnPage extends StatelessWidget {
 
 String _openText(int n) => n == 0 ? 'Hazırda açıq fürsət yoxdur' : '$n açıq fürsət';
 
-class GuidePage extends StatelessWidget {
+class GuidePage extends StatefulWidget {
   const GuidePage(this.guide, {super.key});
   final Guide guide;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(),
-    body: PageList(
-      children: [
-        Text('${guide.minutes} dəq oxu', style: context.text.bodySmall),
-        const SizedBox(height: 4),
-        Text(guide.title, style: context.text.headlineSmall),
-        const SizedBox(height: 10),
-        Text(guide.summary, style: context.text.bodyLarge!.copyWith(color: context.look.muted)),
-        for (final s in guide.sections) ...[
-          Heading(s.title),
-          for (final (i, p) in s.paragraphs.indexed)
-            Padding(
-              padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
-              child: Text(p, style: context.text.bodyLarge),
+  State<GuidePage> createState() => _GuidePageState();
+}
+
+class _GuidePageState extends State<GuidePage> {
+  final _scroll = ScrollController();
+  final _read = ValueNotifier(0.0);
+  final _end = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_scrolled);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _read.dispose();
+    super.dispose();
+  }
+
+  /// The bar is full where the text ends, not at the links under it.
+  void _scrolled() {
+    final position = _scroll.position;
+    _read.value = position.maxScrollExtent <= 0 ? 1 : (position.pixels / position.maxScrollExtent).clamp(0, 1);
+    final end = _end.currentContext?.findRenderObject();
+    if (end is RenderBox && end.localToGlobal(Offset.zero).dy < MediaQuery.sizeOf(context).height) {
+      StoreScope.read(context).markRead(widget.guide.slug);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final guide = widget.guide;
+    return Scaffold(
+      appBar: AppBar(
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(4),
+          child: ExcludeSemantics(
+            child: ValueListenableBuilder(
+              valueListenable: _read,
+              builder: (_, read, _) => LinearProgressIndicator(value: read, minHeight: 4, color: sun, backgroundColor: Colors.white24),
             ),
-        ],
-        const Heading('Rəsmi mənbələr'),
-        LinkPanel([for (final l in guide.links) LinkRow(icon: Icons.public_rounded, title: l.label, outside: true, onTap: () => openLink(context, l.url))]),
-        const SizedBox(height: 20),
-        FilledButton(
-          // A guide about one kind leads to that kind, a general one to the whole list.
-          onPressed: () => Shell.open(context, Shell.list, filters: Filters(kind: guide.kinds.length == 1 ? guide.kinds.single : null)),
-          child: const Text('Uyğun fürsətlərə bax'),
+          ),
         ),
-        const Heading('Digər bələdçilər'),
-        GuideLinks(except: guide.slug),
-      ],
-    ),
-  );
+      ),
+      body: PageList(
+        controller: _scroll,
+        children: [
+          Row(
+            children: [
+              _GuideMark(guide.slug, size: 56),
+              const SizedBox(width: 14),
+              Expanded(child: _ReadTime(guide)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(guide.title, style: context.text.headlineSmall),
+          const SizedBox(height: 10),
+          Text(guide.summary, style: context.text.bodyLarge!.copyWith(color: context.look.muted)),
+          for (final s in guide.sections) ...[
+            Heading(s.title),
+            for (final (i, p) in s.paragraphs.indexed)
+              Padding(
+                padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
+                child: Text(p, style: context.text.bodyLarge),
+              ),
+          ],
+          SizedBox(key: _end),
+          const Heading('Rəsmi mənbələr'),
+          LinkPanel([for (final l in guide.links) LinkRow(icon: Icons.public_rounded, title: l.label, outside: true, onTap: () => openLink(context, l.url))]),
+          const SizedBox(height: 20),
+          FilledButton(
+            // A guide about one kind leads to that kind, a general one to the whole list.
+            onPressed: () => Shell.open(context, Shell.list, filters: Filters(kind: guide.kinds.length == 1 ? guide.kinds.single : null)),
+            child: const Text('Uyğun fürsətlərə bax'),
+          ),
+          const Heading('Digər bələdçilər'),
+          GuideLinks(except: guide.slug),
+        ],
+      ),
+    );
+  }
 }
 
 class ProgramPage extends StatelessWidget {
@@ -133,7 +286,7 @@ class ProgramPage extends StatelessWidget {
           const SizedBox(height: 16),
           LinkPanel([LinkRow(icon: Icons.public_rounded, title: 'Rəsmi sayt', outside: true, onTap: () => openLink(context, program.url))]),
           Heading(_openText(open.length)),
-          for (final o in open) Padding(key: ValueKey(o.id), padding: const EdgeInsets.only(bottom: 10), child: OpportunityCard(o, showDeadline: true)),
+          for (final o in open) Padding(key: ValueKey(o.id), padding: const EdgeInsets.only(bottom: 12), child: OpportunityCard(o)),
           Questions(scope: 'program:${program.slug}'),
         ],
       ),

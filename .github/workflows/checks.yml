@@ -23,4 +23,4 @@ jobs:
       - run: npm run test:jobs
       - run: npm run test:student
       - run: npm audit --audit-level=moderate
-      - run: npm exec --yes --package=deno@2.9.6 -- deno check supabase/functions/ai/index.ts
+      - run: npm exec --yes --package=deno@2.9.6 -- deno check supabase/functions/ai/index.ts supabase/functions/account/index.ts

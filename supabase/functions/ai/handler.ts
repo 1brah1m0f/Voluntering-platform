@@ -1,10 +1,23 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.117.3";
 import { STUDENT_ACTIONS, type Action } from "./schema.ts";
-import { buildPrompt, buildStudentPrompt, localized, STUDENT_SYSTEM, type Row } from "./prompts.ts";
+import { buildChatPrompt, buildPrompt, buildStudentPrompt, CHAT_SYSTEM, localized, STUDENT_SYSTEM, type Row } from "./prompts.ts";
 import { validate, type Lang, type PdfFile } from "./validation.ts";
 import { json, readJson, PayloadTooLarge, preflight } from "./http.ts";
 import { dailyLimit, reserveRequest } from "./usage.ts";
 import { GeminiError } from "./provider.ts";
+
+const CHAT_COLUMNS = "id, title, program, kind, country, city, is_online, interests, deadline, start_date, end_date, costs, description";
+
+/** What the person gets when the model didn't answer; admins also see why. */
+function failure(err: unknown, isAdmin: boolean): Response {
+  if (err instanceof GeminiError) {
+    console.error(err.message);
+    const status = { busy: 503, refused: 422, too_long: 422, empty: 502, server_error: 502 }[err.code];
+    return json({ error: err.code, ...(isAdmin ? { detail: err.message } : {}) }, status);
+  }
+  console.error(err);
+  return json({ error: "server_error", ...(isAdmin ? { detail: String(err) } : {}) }, 500);
+}
 
 export function createHandler(deps: {
   configured: boolean;
@@ -54,9 +67,31 @@ export function createHandler(deps: {
   if (!profile) return json({ error: "premium_required" }, 403);
   const isStudentAction = STUDENT_ACTIONS.includes(body.action as string);
   // Account type selects the tools; every account has 10 free AI uses per day.
-  if (!profile.is_admin) {
+  if (!profile.is_admin && body.action !== "chat") {
     if (isStudentAction && !(profile.account_type === "student")) return json({ error: "student_required" }, 403);
     if (!isStudentAction && profile.account_type === "student") return json({ error: "premium_required" }, 403);
+  }
+
+  if (body.action === "chat") {
+    // Read as the person, so the chat knows only what they can see themselves.
+    const today = new Date().toISOString().slice(0, 10);
+    const { data: open, error } = await userClient.from("opportunities").select(CHAT_COLUMNS).eq("published", true).gte("deadline", today).order("deadline").limit(80);
+    if (error) return json({ error: "server_error" }, 500);
+    const focus = body.opportunityId
+      ? (await userClient.from("opportunities").select("*").eq("id", body.opportunityId).eq("published", true).maybeSingle()).data
+      : null;
+    // The database counts a chat message as one of the daily uses, under a name it already knows.
+    const reservation = await reserveRequest(admin, user.id, profile.account_type === "student" ? "student_ask" : "review");
+    if (reservation.response) return reservation.response;
+    try {
+      const openings = (open ?? []) as Row[];
+      const result = await deps.generate("chat", buildChatPrompt(openings, focus as Row | null, profile, body), undefined, CHAT_SYSTEM) as Row;
+      const known = new Set([...openings, ...(focus ? [focus as Row] : [])].map((o) => o.id));
+      const ids = (Array.isArray(result.opportunity_ids) ? result.opportunity_ids : []).filter((id) => known.has(id)).slice(0, 4);
+      return json({ result: { ...result, opportunity_ids: ids }, remaining: reservation.remaining });
+    } catch (err) {
+      return failure(err, profile.is_admin);
+    }
   }
 
   if (isStudentAction) {
@@ -86,13 +121,7 @@ export function createHandler(deps: {
       const result = await deps.generate(body.action as Action, prompt, undefined, STUDENT_SYSTEM);
       return json({ result, remaining: reservation.remaining });
     } catch (err) {
-      if (err instanceof GeminiError) {
-        console.error(err.message);
-        const status = { busy: 503, refused: 422, too_long: 422, empty: 502, server_error: 502 }[err.code];
-        return json({ error: err.code, ...(profile.is_admin ? { detail: err.message } : {}) }, status);
-      }
-      console.error(err);
-      return json({ error: "server_error", ...(profile.is_admin ? { detail: String(err) } : {}) }, 500);
+      return failure(err, profile.is_admin);
     }
   }
 
@@ -111,13 +140,7 @@ export function createHandler(deps: {
     const result = await deps.generate(action, buildPrompt(action, opportunity, profile, body), pdf);
     return json({ result, remaining: reservation.remaining });
   } catch (err) {
-    if (err instanceof GeminiError) {
-      console.error(err.message);
-      const status = { busy: 503, refused: 422, too_long: 422, empty: 502, server_error: 502 }[err.code];
-      return json({ error: err.code, ...(profile.is_admin ? { detail: err.message } : {}) }, status);
-    }
-    console.error(err);
-    return json({ error: "server_error", ...(profile.is_admin ? { detail: String(err) } : {}) }, 500);
+    return failure(err, profile.is_admin);
   }
   } catch {
     console.error("ai: request failed");

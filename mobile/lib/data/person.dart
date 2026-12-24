@@ -6,12 +6,11 @@ Map<String, dynamic> _map(Object? v) => v is Map ? v.cast<String, dynamic>() : c
 
 /// The person's row in `profiles`.
 class Profile {
-  Profile(this.row) : prefs = _map(row['prefs']), studentPrefs = StudentPrefs(_map(row['student_prefs']));
+  Profile(this.row) : prefs = _map(row['prefs']);
   final Map<String, dynamic> row;
 
   /// Everything the person told about themselves for better matches. Keys as in the site's UserPrefs.
   final Map<String, dynamic> prefs;
-  final StudentPrefs studentPrefs;
 
   String get email => _text(row['email']);
   String get fullName => _text(row['full_name']);
@@ -21,8 +20,6 @@ class Profile {
   String get country => _text(row['country']);
   String get avatarUrl => _text(row['avatar_url']);
   List<String> get interests => _texts(row['interests']);
-  List<String> get roadmap => _texts(row['roadmap']);
-  bool get student => row['account_type'] == 'student';
   bool get admin => row['is_admin'] == true;
   bool get digestOff => row['digest_opt_out'] == true;
   bool get remindersOff => row['reminders_opt_out'] == true;
@@ -89,23 +86,6 @@ class Experience {
 const occupations = {'school': 'Məktəbliyəm', 'student': 'Tələbəyəm', 'graduate': 'Məzunam', 'working': 'İşləyirəm', 'other': 'Digər'};
 
 const languageLevels = {'A1': 'A1', 'A2': 'A2', 'B1': 'B1', 'B2': 'B2', 'C1': 'C1', 'C2': 'C2', 'native': 'Ana dili'};
-
-/// "Mənim planım" of the student section.
-class StudentPrefs {
-  const StudentPrefs(this.row);
-  final Map<String, dynamic> row;
-  String? get level => _text(row['level']).isEmpty ? null : _text(row['level']);
-  String? get field => _text(row['field']).isEmpty ? null : _text(row['field']);
-  double get ielts => switch (row['ielts']) {
-    final num n => n.toDouble(),
-    _ => 0,
-  };
-  int get budget => switch (row['budget']) {
-    final num n => n.toInt(),
-    _ => 0,
-  };
-  bool get any => level != null || field != null || ielts > 0 || budget > 0;
-}
 
 class Note {
   Note(Map<String, dynamic> row)

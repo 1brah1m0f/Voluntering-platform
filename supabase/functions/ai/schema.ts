@@ -21,6 +21,11 @@ export const SCHEMAS = {
     properties: { draft: str, tips: strList, missing_info: strList },
     required: ["draft", "tips", "missing_info"],
   },
+  chat: {
+    type: "OBJECT",
+    properties: { answer: str, opportunity_ids: strList, follow_up: strList },
+    required: ["answer", "opportunity_ids", "follow_up"],
+  },
   student_plan: {
     type: "OBJECT",
     properties: {

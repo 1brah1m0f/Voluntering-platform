@@ -10,6 +10,7 @@ import 'package:openly/data/local.dart';
 import 'package:openly/data/reminders.dart';
 import 'package:openly/data/section.dart';
 import 'package:openly/data/store.dart';
+import 'package:openly/data/world.dart';
 import 'package:openly/main.dart';
 
 /// The day all tests happen on.
@@ -117,6 +118,8 @@ class FakeBackend implements Backend {
 
   /// Answers of the assistant by action.
   final answers = <String, Map<String, dynamic>>{};
+  final asks = <Map<String, dynamic>>[];
+  AppError? aiError;
 
   String? _user;
   final _auth = StreamController<void>.broadcast();
@@ -179,8 +182,8 @@ class FakeBackend implements Backend {
   }
 
   @override
-  Future<bool> signUp(String fullName, String email, String password, {required bool student}) async {
-    _call('signUp $email ${student ? 'student' : 'regular'}');
+  Future<bool> signUp(String fullName, String email, String password) async {
+    _call('signUp $email');
     if (signedInAfterSignUp) switchUser('u1');
     return signedInAfterSignUp;
   }
@@ -188,19 +191,25 @@ class FakeBackend implements Backend {
   @override
   Future<void> signInWithGoogle() async => _call('google');
   @override
-  Future<void> claimStudentAccount() async => _call('claim');
-  @override
   Future<void> sendPasswordReset(String email) async => _call('reset $email');
   @override
   Future<void> changePassword(String password) async => _call('password');
   @override
   Future<void> signOut() async => switchUser(null);
   @override
+  Future<void> deleteAccount() async {
+    _call('delete account');
+    tables.removeWhere((section, _) => section.needsAccount);
+  }
+
+  @override
   Future<void> setPhoto(Uint8List? jpeg) async => _call('photo');
 
   @override
   Future<Map<String, dynamic>> ai(Map<String, dynamic> request) async {
     _call('ai ${request['action']}');
+    if (aiError case final error?) throw error;
+    asks.add(request);
     if (request['action'] == 'status') return {'configured': true, 'limit': 10, 'remaining': 7};
     return {'result': answers[request['action']] ?? const <String, dynamic>{}, 'remaining': 6};
   }
@@ -313,95 +322,10 @@ class Setup {
 /// [phone] is what the phone remembers from before.
 Future<Setup> setUpStore({FakeBackend? backend, LocalStore? phone, bool start = true}) async {
   Content.load(File('assets/content.json').readAsStringSync());
+  if (World.loaded.value == null) World.load(File('assets/world.json').readAsStringSync());
   final b = backend ?? FakeBackend();
   final reminders = FakeReminders();
   final store = Store(backend: b, reminders: reminders, local: phone ?? MemoryStore(), clock: () => today);
   if (start) await store.start();
   return Setup(store, b, reminders);
 }
-
-final sampleScholarships = [
-  {
-    'id': 's1',
-    'name': 'DAAD',
-    'provider': 'DAAD',
-    'country': 'Almaniya',
-    'levels': ['master'],
-    'fields': <String>[],
-    'coverage': 'Aylıq təqaüd və sığorta',
-    'covers': ['stipend', 'insurance'],
-    'funding': 'full',
-    'eligibility': 'Bakalavr dərəcəsi',
-    'how_to_apply': 'Portal üzərindən',
-    'deadline': '2027-01-10',
-    'deadline_note': 'Hər il yanvar',
-    'url': 'https://example.org/daad',
-    'sort': 1,
-  },
-  {
-    'id': 's2',
-    'name': 'Stipendium Hungaricum',
-    'provider': 'Tempus',
-    'country': 'Macarıstan',
-    'levels': ['bachelor', 'master'],
-    'fields': ['cs'],
-    'coverage': 'Təhsil haqqı',
-    'covers': ['tuition'],
-    'funding': 'full',
-    'eligibility': '',
-    'how_to_apply': '',
-    'deadline': null,
-    'opens_month': 11,
-    'closes_month': 1,
-    'deadline_note': '',
-    'url': 'https://example.org/sh',
-    'sort': 2,
-  },
-];
-final sampleUniversities = [
-  {
-    'id': 'v1',
-    'name': 'TU München',
-    'country': 'Almaniya',
-    'city': 'München',
-    'fields': ['cs', 'engineering'],
-    'levels': ['bachelor', 'master'],
-    'language': 'İngilis',
-    'tuition_min_eur': 4000,
-    'tuition_max_eur': 6000,
-    'living_eur_month': 1000,
-    'app_fee_eur': 0,
-    'min_ielts': 6.5,
-    'exams': '',
-    'requirements': 'Transkript',
-    'deadline_note': 'May',
-    'closes_month': 5,
-    'url': 'https://example.org/tum',
-    'sort': 1,
-  },
-  {
-    'id': 'v2',
-    'name': 'ELTE',
-    'country': 'Macarıstan',
-    'city': 'Budapeşt',
-    'fields': ['cs'],
-    'levels': ['master'],
-    'language': 'İngilis',
-    'tuition_min_eur': 3000,
-    'tuition_max_eur': 3000,
-    'living_eur_month': 600,
-    'app_fee_eur': 60,
-    'min_ielts': 5.5,
-    'exams': '',
-    'requirements': '',
-    'deadline_note': '',
-    'url': 'https://example.org/elte',
-    'sort': 2,
-  },
-];
-
-/// A student account with a small catalogue, already signed in.
-FakeBackend studentBackend() => FakeBackend()
-  ..switchUser('u1', profile: {'account_type': 'student'})
-  ..tables[Section.scholarships] = sampleScholarships
-  ..tables[Section.universities] = sampleUniversities;

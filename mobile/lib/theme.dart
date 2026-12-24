@@ -13,6 +13,9 @@ class Look extends ThemeExtension<Look> {
     required this.urgent,
     required this.soon,
     required this.good,
+    required this.water,
+    required this.land,
+    required this.border,
   });
 
   /// The blue strip at the top.
@@ -29,6 +32,11 @@ class Look extends ThemeExtension<Look> {
   final Color soon;
   final Color good;
 
+  /// The map.
+  final Color water;
+  final Color land;
+  final Color border;
+
   static const light = Look(
     band: Color(0xFF003B95),
     page: Color(0xFFF5F5F5),
@@ -38,6 +46,9 @@ class Look extends ThemeExtension<Look> {
     urgent: Color(0xFFC40D18),
     soon: Color(0xFF8A5600),
     good: Color(0xFF007530),
+    water: Color(0xFFD9E8F8),
+    land: Color(0xFFFFFFFF),
+    border: Color(0xFFBFCDDD),
   );
   static const dark = Look(
     band: Color(0xFF0A2656),
@@ -48,6 +59,9 @@ class Look extends ThemeExtension<Look> {
     urgent: Color(0xFFFF9C9C),
     soon: Color(0xFFFFCB57),
     good: Color(0xFF6FD79A),
+    water: Color(0xFF0E1A2B),
+    land: Color(0xFF22324A),
+    border: Color(0xFF3B4F6C),
   );
 
   Color deadline(int days) => switch (days) {
@@ -109,17 +123,18 @@ ThemeData buildTheme(Brightness brightness) {
 
   TextStyle style(double size, FontWeight weight, double height, {double spacing = 0, Color? color}) =>
       TextStyle(fontFamily: 'Onest', fontSize: size, fontWeight: weight, height: height, letterSpacing: spacing, color: color ?? ink);
+  // Five sizes: 24 for the page, 20 for its parts, 16 to read, 14 beside it, 12 for the smallest labels.
   final text = TextTheme(
-    headlineSmall: style(24, FontWeight.w700, 1.25, spacing: -0.3),
-    titleLarge: style(20, FontWeight.w700, 1.3, spacing: -0.2),
-    titleMedium: style(17, FontWeight.w600, 1.32, spacing: -0.1),
-    titleSmall: style(15, FontWeight.w600, 1.35),
+    headlineSmall: style(24, FontWeight.w700, 1.3, spacing: -0.4),
+    titleLarge: style(20, FontWeight.w700, 1.35, spacing: -0.2),
+    titleMedium: style(16, FontWeight.w600, 1.35),
+    titleSmall: style(16, FontWeight.w500, 1.35),
     bodyLarge: style(16, FontWeight.w400, 1.55),
-    bodyMedium: style(15, FontWeight.w400, 1.45),
-    bodySmall: style(13.5, FontWeight.w400, 1.4, color: look.muted),
-    labelLarge: style(15, FontWeight.w600, 1.3),
-    labelMedium: style(13.5, FontWeight.w600, 1.3),
-    labelSmall: style(12.5, FontWeight.w500, 1.3),
+    bodyMedium: style(16, FontWeight.w400, 1.45),
+    bodySmall: style(14, FontWeight.w400, 1.4, color: look.muted),
+    labelLarge: style(16, FontWeight.w600, 1.3),
+    labelMedium: style(14, FontWeight.w600, 1.3),
+    labelSmall: style(12, FontWeight.w500, 1.3),
   );
 
   final rounded = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
@@ -155,11 +170,11 @@ ThemeData buildTheme(Brightness brightness) {
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(minimumSize: const Size(64, 50), shape: rounded, textStyle: text.labelLarge),
+      style: FilledButton.styleFrom(minimumSize: const Size(64, 52), shape: rounded, textStyle: text.labelLarge),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size(64, 50),
+        minimumSize: const Size(64, 52),
         shape: rounded,
         side: BorderSide(color: colors.outline),
         foregroundColor: ink,

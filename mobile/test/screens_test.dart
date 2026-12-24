@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:openly/data/section.dart';
+import 'package:openly/ui/world_map.dart';
 
 import 'fakes.dart';
 
@@ -33,15 +34,15 @@ void main() {
   }
 
   for (final theme in [ThemeMode.light, ThemeMode.dark]) {
-    for (final student in [false, true]) {
-      testWidgets('screens ${theme.name} ${student ? 'student' : 'regular'}', (tester) async {
+    for (final guest in [false, true]) {
+      testWidgets('screens ${theme.name} ${guest ? 'guest' : 'person'}', (tester) async {
         tester.view
           ..physicalSize = const Size(411, 890)
           ..devicePixelRatio = 1
           ..padding = const FakeViewPadding(top: 32, bottom: 20);
         addTearDown(tester.view.reset);
-        final backend = student
-            ? studentBackend()
+        final backend = guest
+            ? FakeBackend()
             : (FakeBackend()..switchUser(
                 'u1',
                 profile: {
@@ -65,26 +66,24 @@ void main() {
               ));
         final s = await setUpStore(backend: backend);
         s.store.setTheme(theme);
-        await s.store.save('a');
-        await s.store.save('c');
-        await s.store.setStatus('c', 'applied');
-        await s.store.change(
-          const Change.update(Section.saved, 'a', {
-            'checklist': ['cv', 'passport'],
-            'note': 'CV qalıb.',
-          }),
-        );
-        await s.store.addNote('Cümə günü pasport üçün ASAN-a get', 'yellow');
-        if (student) {
-          await s.store.change(const Change.insert(Section.shortlist, 'v1'));
-          await s.store.change(const Change.insert(Section.savedScholarships, 's1'));
-          await s.store.updateProfile({
-            'student_prefs': {'level': 'master', 'field': 'cs', 'ielts': 6, 'budget': 15000},
-          });
+        if (!guest) {
+          await s.store.save('a');
+          await s.store.save('c');
+          await s.store.save('b');
+          await s.store.setStatus('c', 'applied');
+          await s.store.change(
+            const Change.update(Section.saved, 'a', {
+              'checklist': ['cv', 'passport'],
+              'note': 'CV qalıb.',
+            }),
+          );
+          await s.store.addNote('Pasport\nCümə günü ASAN-a get, şəkil və köhnə pasportu götür', 'yellow');
+          await s.store.addNote('Leyladan tövsiyə məktubu istə', 'sky');
+          await s.store.addNote('Tbilisi üçün suallar\n1. Yataqxana var?\n2. Bilet pulu nə vaxt qaytarılır?\n3. Vegetarian yemək', 'mint');
         }
         await tester.pumpWidget(s.app);
         await tester.pumpAndSettle();
-        final t = '${theme.name}${student ? '-s' : ''}';
+        final t = '${theme.name}${guest ? '-guest' : ''}';
         Future<void> press(Finder f) async {
           await tester.ensureVisible(f);
           await tester.pumpAndSettle();
@@ -92,31 +91,50 @@ void main() {
           await tester.pumpAndSettle();
         }
 
-        if (student) {
-          await shoot(tester, '1-roadmap-$t');
-          for (final (i, tab) in ['Təqaüdlər', 'Universitetlər', 'Mənim planım', 'AI məsləhətçi'].indexed) {
-            await press(find.widgetWithText(Tab, tab));
-            await shoot(tester, '${i + 2}-tab-$t');
-          }
-          return;
+        Future<void> down([double by = 640]) async {
+          await tester.drag(find.byType(Scrollable).hitTestable().first, Offset(0, -by));
+          await tester.pumpAndSettle();
         }
-        await shoot(tester, '1-today-$t');
-        await press(find.text('Fürsətlər').last);
-        await shoot(tester, '2-list-$t');
-        await press(find.text('Rəqəmsal gənclər işi üzrə təlim kursu').first);
-        await shoot(tester, '3-detail-$t');
+
+        Future<void> tab(String name) => press(find.descendant(of: find.byType(NavigationBar), matching: find.text(name)));
+
+        await shoot(tester, 'a1-home-$t');
+        await down();
+        await shoot(tester, 'a2-home-$t');
+        await tab('Fürsətlər');
+        await shoot(tester, 'b1-list-$t');
+        await tab('AI çat');
+        await shoot(tester, 'c1-chat-$t');
+        await press(find.text('Xərcləri tam qarşılananlar').hitTestable());
+        await shoot(tester, 'c2-chat-$t');
+        if (guest) return;
+        await tab('Fürsətlər');
+        await press(find.text('Xəritə'));
+        await shoot(tester, 'b2-map-$t');
+        await press(find.byWidgetPredicate((w) => w is CountryPin && w.country == 'İtaliya'));
+        await shoot(tester, 'b3-map-$t');
         await press(find.byType(BackButton));
-        await press(find.text('Menyu'));
-        await shoot(tester, '4-menu-$t');
-        for (final (i, page) in ['Təqvim', 'İcma', 'AI köməkçi', 'CV-m', 'Qeydlərim', 'Parametrlər'].indexed) {
+        await press(find.text('Rəqəmsal gənclər işi üzrə təlim kursu').hitTestable());
+        await shoot(tester, 'b4-detail-$t');
+        await press(find.byType(BackButton));
+        await tab('Siyahım');
+        await shoot(tester, 'd1-saved-$t');
+        await tab('Menyu');
+        await shoot(tester, 'd2-menu-$t');
+        for (final (i, page) in ['Bələdçilər və proqramlar', 'Qeydlərim', 'Parametrlər'].indexed) {
           await press(find.widgetWithText(ListTile, page));
-          await shoot(tester, '${i + 5}-page-$t');
+          await shoot(tester, 'e${i + 1}-page-$t');
           await press(find.byType(BackButton));
         }
-        await tester.drag(find.byType(ListView).hitTestable().first, const Offset(0, 2000));
+        await tab('Ana səhifə');
+        await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, 3000));
         await tester.pumpAndSettle();
-        await press(find.text('Aysel Məmmədova'));
-        await shoot(tester, 'x-profile-$t');
+        await press(find.byTooltip('Profil'));
+        await shoot(tester, 'f1-profile-$t');
+        await down();
+        await shoot(tester, 'f2-profile-$t');
+        await down();
+        await shoot(tester, 'f3-profile-$t');
       });
     }
   }

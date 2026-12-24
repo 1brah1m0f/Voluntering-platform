@@ -114,7 +114,7 @@ class _CalendarPageState extends State<CalendarPage> {
           ),
           Heading(_day == null ? 'Bu ay' : '${_day!.day} ${monthName(_day!)}, ${weekday(_day!)}', top: 14),
           if (shown.isEmpty) Text('Son tarixi olan fürsət yoxdur.', style: context.text.bodyMedium!.copyWith(color: context.look.muted)),
-          for (final o in shown) Padding(key: ValueKey(o.id), padding: const EdgeInsets.only(bottom: 10), child: OpportunityCard(o, showDeadline: true)),
+          for (final o in shown) Padding(key: ValueKey(o.id), padding: const EdgeInsets.only(bottom: 12), child: OpportunityCard(o)),
         ],
       ),
     );

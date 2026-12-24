@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/dates.dart';
@@ -15,7 +17,7 @@ import 'filter_sheet.dart';
 import 'map_page.dart';
 import 'opportunity_card.dart';
 
-/// The openings as a timeline of deadlines.
+/// All openings, one card for each day something closes on.
 class ListPage extends StatefulWidget {
   const ListPage({super.key});
 
@@ -26,6 +28,8 @@ class ListPage extends StatefulWidget {
 class _ListPageState extends State<ListPage> {
   final _search = TextEditingController();
   final _scroll = ScrollController();
+  final _focus = FocusNode();
+  _Order _order = _Order.deadline;
   late final Store _store = StoreScope.read(context);
   Filters get _filters => _store.filters;
 
@@ -33,6 +37,7 @@ class _ListPageState extends State<ListPage> {
   void dispose() {
     _search.dispose();
     _scroll.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -66,15 +71,25 @@ class _ListPageState extends State<ListPage> {
       });
     }
 
-    // Openings with the same last day stand next to one date.
-    final days = <DateTime, List<Opportunity>>{};
-    for (final o in found) {
-      days.putIfAbsent(o.deadline, () => []).add(o);
+    if (store.startSearch) {
+      store.startSearch = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus.requestFocus();
+      });
     }
-    final groups = days.entries.toList();
-    final best = _filters.mine ? sortByMatch(found, store.matches) : const <Opportunity>[];
 
-    return RefreshIndicator(
+    final canMatch = profile?.interests.isNotEmpty ?? false;
+    final order = _filters.mine ? _Order.match : (_order == _Order.match && !canMatch ? _Order.deadline : _order);
+    final groups = switch (order) {
+      _Order.deadline => _byDay(found, store.now),
+      _Order.newest => [
+        (day: null, items: [...found]..sort((a, b) => b.createdAt.compareTo(a.createdAt))),
+      ],
+      // Best match first.
+      _Order.match => [(day: null, items: sortByMatch(found, store.matches))],
+    };
+
+    final list = RefreshIndicator(
       onRefresh: store.refresh,
       edgeOffset: MediaQuery.paddingOf(context).top + _searchHeight,
       child: CustomScrollView(
@@ -98,11 +113,6 @@ class _ListPageState extends State<ListPage> {
                         Image.asset('assets/brand/logo-white.png', height: 30, semanticLabel: 'Openly'),
                         const Spacer(),
                         IconButton(
-                          tooltip: 'Xəritə',
-                          onPressed: () => openPage<void>(context, const MapPage()),
-                          icon: const Icon(Icons.map_outlined, color: Colors.white),
-                        ),
-                        IconButton(
                           tooltip: 'Təqvim',
                           onPressed: () => openPage<void>(context, const CalendarPage()),
                           icon: const Icon(Icons.calendar_month_outlined, color: Colors.white),
@@ -119,6 +129,7 @@ class _ListPageState extends State<ListPage> {
                 padding: EdgeInsets.fromLTRB(margin, 6, margin, 12),
                 child: _SearchField(
                   controller: _search,
+                  focus: _focus,
                   filterCount: _filters.count,
                   onChanged: (text) => _set(_filters.copyWith(query: text)),
                   onFilters: _openFilters,
@@ -127,7 +138,7 @@ class _ListPageState extends State<ListPage> {
             ),
           ),
           SliverToBoxAdapter(
-            child: _QuickFilters(filters: _filters, margin: margin, personal: profile?.interests.isNotEmpty ?? false, onChanged: _set),
+            child: _QuickFilters(filters: _filters, margin: margin, personal: canMatch, onChanged: _set),
           ),
           if (store.loadError != null && store.opportunities.isNotEmpty) SliverToBoxAdapter(child: _OldNote(margin: margin)),
           if (store.opportunities.isEmpty)
@@ -156,37 +167,102 @@ class _ListPageState extends State<ListPage> {
             )
           else ...[
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(margin, 4, margin, 12),
+              padding: EdgeInsets.fromLTRB(margin, 2, margin - 8, 0),
               sliver: SliverToBoxAdapter(
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Flexible(child: Text(_filtered ? '${found.length} nəticə' : '${found.length} açıq fürsət', style: context.text.bodySmall)),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(_filtered ? '${found.length} nəticə' : '${found.length} açıq fürsət', style: context.text.bodySmall),
+                      ),
+                    ),
                     if (_filtered && store.signedIn && !store.searches.any((s) => s.params == _filters.toParams()))
-                      TextButton(onPressed: _saveSearch, child: const Text('Axtarışı saxla')),
+                      Flexible(
+                        child: TextButton(onPressed: _saveSearch, child: const Text('Axtarışı saxla')),
+                      ),
+                    if (!_filters.mine)
+                      PopupMenuButton<_Order>(
+                        tooltip: 'Sırala: ${order.label}',
+                        icon: Icon(Icons.swap_vert_rounded, color: context.colors.primary),
+                        initialValue: order,
+                        onSelected: (o) => setState(() => _order = o),
+                        itemBuilder: (_) => [
+                          for (final o in _Order.values)
+                            if (o != _Order.match || canMatch) PopupMenuItem(value: o, child: Text(o.label)),
+                        ],
+                      ),
                   ],
                 ),
               ),
             ),
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(margin, 0, margin, 24),
-              sliver: _filters.mine
-                  // Best match first, so the dates are on the cards.
-                  ? SliverList.separated(
-                      itemCount: best.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
-                      itemBuilder: (_, i) => OpportunityCard(best[i], key: ValueKey(best[i].id), showDeadline: true, showFit: true),
-                    )
-                  : SliverList.separated(
-                      itemCount: groups.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 14),
-                      itemBuilder: (_, i) => _DayGroup(day: groups[i].key, items: groups[i].value),
+            for (final (:day, :items) in groups)
+              if (day == null && order != _Order.deadline)
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(margin, 0, margin, 12),
+                  sliver: SliverList.separated(
+                    itemCount: items.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (_, i) => _SwipeToSave(
+                      items[i],
+                      key: ValueKey(items[i].id),
+                      child: OpportunityCard(items[i], showFit: order == _Order.match),
                     ),
-            ),
+                  ),
+                )
+              else
+                SliverMainAxisGroup(
+                  slivers: [
+                    PinnedHeaderSliver(child: _DayHeader(day, margin: margin)),
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(margin, 0, margin, 16),
+                      sliver: SliverToBoxAdapter(
+                        child: OpeningGroup(
+                          items,
+                          showDeadline: day == null,
+                          wrap: (o, row) => _SwipeToSave(o, child: row),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+            // Room for the map button.
+            const SliverToBoxAdapter(child: SizedBox(height: 72)),
           ],
         ],
       ),
     );
+    return Stack(
+      children: [
+        list,
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 14,
+          child: Center(
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                shape: const StadiumBorder(),
+                elevation: 4,
+                padding: const EdgeInsets.symmetric(horizontal: 22),
+              ),
+              onPressed: () => openPage<void>(context, const MapPage()),
+              icon: const Icon(Icons.map_rounded, size: 20),
+              label: const Text('Xəritə'),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The closed ones come last, together, without a day.
+  static List<({DateTime? day, List<Opportunity> items})> _byDay(List<Opportunity> found, DateTime now) {
+    final groups = <DateTime?, List<Opportunity>>{};
+    for (final o in found) {
+      groups.putIfAbsent(daysUntil(o.deadline, now) < 0 ? null : o.deadline, () => []).add(o);
+    }
+    return [for (final MapEntry(key: day, value: items) in groups.entries) (day: day, items: items)];
   }
 
   bool get _filtered => _filters.count > 0 || _filters.query.trim().isNotEmpty;
@@ -207,25 +283,25 @@ class _ListPageState extends State<ListPage> {
 }
 
 class _SearchField extends StatelessWidget {
-  const _SearchField({required this.controller, required this.filterCount, required this.onChanged, required this.onFilters});
+  const _SearchField({required this.controller, required this.focus, required this.filterCount, required this.onChanged, required this.onFilters});
   final TextEditingController controller;
+  final FocusNode focus;
   final int filterCount;
   final ValueChanged<String> onChanged;
   final VoidCallback onFilters;
 
   @override
   Widget build(BuildContext context) {
-    const border = OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(12)),
-      borderSide: BorderSide(color: sun, width: 2.5),
-    );
+    const border = OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none);
     return TextField(
       controller: controller,
+      focusNode: focus,
       onChanged: onChanged,
       textInputAction: TextInputAction.search,
       style: context.text.bodyLarge!.copyWith(height: 1.3),
       decoration: InputDecoration(
         hintText: 'Ölkə, mövzu və ya proqram',
+        hintStyle: context.text.bodyLarge!.copyWith(height: 1.3, color: context.look.muted),
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         prefixIcon: Icon(Icons.search_rounded, color: context.look.muted),
         enabledBorder: border,
@@ -265,7 +341,7 @@ class _SearchField extends StatelessWidget {
   }
 }
 
-/// The filters people use most, one tap away. The rest are in the sheet.
+/// The filters people use most, one tap away, with how many openings each would leave. The rest are in the sheet.
 class _QuickFilters extends StatelessWidget {
   const _QuickFilters({required this.filters, required this.margin, required this.personal, required this.onChanged});
   final Filters filters;
@@ -278,10 +354,26 @@ class _QuickFilters extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = filters;
-    Widget chip(String label, bool selected, Filters next) => Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: FilterChip(label: Text(label), selected: selected, onSelected: (_) => onChanged(next)),
-    );
+    final store = StoreScope.of(context);
+    int count(Filters next) => next.apply(store.opportunities, store.now, interests: store.profile?.interests ?? const []).length;
+    Widget chip(String label, bool selected, Filters next, {IconData? icon, Color? color}) {
+      final left = selected ? 0 : count(next);
+      // A filter that finds nothing isn't offered.
+      if (!selected && left == 0) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: FilterChip(
+          avatar: icon == null ? null : Icon(icon, size: 18, color: color),
+          label: Text(selected ? label : '$label  $left'),
+          selected: selected,
+          onSelected: (_) {
+            HapticFeedback.selectionClick();
+            onChanged(next);
+          },
+        ),
+      );
+    }
+
     // Chosen in the sheet: shown first, one tap removes it.
     Widget chosen(String label, Filters without) => Padding(
       padding: const EdgeInsets.only(right: 8),
@@ -295,7 +387,7 @@ class _QuickFilters extends StatelessWidget {
     );
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: EdgeInsets.fromLTRB(margin, 10, margin - 8, 6),
+      padding: EdgeInsets.fromLTRB(margin, 10, margin - 8, 2),
       child: Row(
         children: [
           if (f.country != null) chosen(f.country!, f.copyWith(country: () => null)),
@@ -303,12 +395,19 @@ class _QuickFilters extends StatelessWidget {
           if (f.program != null) chosen(f.program!, f.copyWith(program: () => null)),
           if (f.closed) chosen('Bağlananlar da', f.copyWith(closed: false)),
           if (personal) chip('Mənə uyğun', f.mine, f.copyWith(mine: !f.mine)),
-          chip('7 gün içində bağlanır', f.soon, f.copyWith(soon: !f.soon)),
-          chip('Xərclər tam qarşılanır', f.funded, f.copyWith(funded: !f.funded)),
+          chip('Bu həftə bağlanır', f.soon, f.copyWith(soon: !f.soon)),
+          chip('Xərclər qarşılanır', f.funded, f.copyWith(funded: !f.funded)),
           chip('Onlayn', f.online, f.copyWith(online: !f.online)),
           for (final MapEntry(key: id, value: name) in kinds.entries)
             // "Onlayn" as a kind would be a second chip with the same name.
-            if (id != 'online' && id != 'other') chip(name, f.kind == id, f.copyWith(kind: () => f.kind == id ? null : id)),
+            if (id != 'online' && id != 'other')
+              chip(
+                name,
+                f.kind == id,
+                f.copyWith(kind: () => f.kind == id ? null : id),
+                icon: kindLook(context, id).$2,
+                color: kindLook(context, id).$1,
+              ),
         ],
       ),
     );
@@ -330,53 +429,86 @@ class _OldNote extends StatelessWidget {
   }
 }
 
-class _DayGroup extends StatelessWidget {
-  const _DayGroup({required this.day, required this.items});
-  final DateTime day;
-  final List<Opportunity> items;
+enum _Order {
+  deadline('Son tarixə görə'),
+  newest('Əvvəl yenilər'),
+  match('Mənə uyğunluğa görə');
+
+  const _Order(this.label);
+  final String label;
+}
+
+/// "26 dekabr, şənbə" and how long is left. Stays on top while its openings are read.
+class _DayHeader extends StatelessWidget {
+  const _DayHeader(this.day, {required this.margin});
+
+  /// Null above the closed ones.
+  final DateTime? day;
+  final double margin;
 
   @override
   Widget build(BuildContext context) {
-    final days = daysUntil(day, StoreScope.of(context).now);
-    final color = context.look.deadline(days);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          // Wide enough for "sentyabr", also with large text.
-          width: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5).scale(64),
-          child: MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 1.5,
-            child: Semantics(
-              label: '${formatDate(day)}, ${daysLeft(days)}',
-              excludeSemantics: true,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    final day = this.day;
+    return ColoredBox(
+      color: context.look.page,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(margin, 6, margin, 8),
+        child: Semantics(
+          header: true,
+          child: day == null
+              ? Text('Bağlananlar', style: context.text.titleMedium)
+              : Row(
                   children: [
-                    Text('${day.day}', style: context.text.headlineSmall!.copyWith(height: 1.1, color: days < 0 ? context.look.muted : null)),
-                    Text(monthName(day), style: context.text.bodySmall),
-                    const SizedBox(height: 4),
-                    Text(
-                      daysLeft(days),
-                      style: context.text.labelSmall!.copyWith(color: color, fontWeight: FontWeight.w600),
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          text: '${day.day} ${monthName(day)}',
+                          children: [TextSpan(text: '  ${weekday(day)}', style: context.text.bodySmall)],
+                        ),
+                        style: context.text.titleMedium,
+                      ),
                     ),
+                    const SizedBox(width: 8),
+                    DeadlineTag(day, daysUntil(day, StoreScope.of(context).now), short: true),
                   ],
                 ),
-              ),
-            ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Something about an opening that saves it when pulled to the right; its button does the same.
+class _SwipeToSave extends StatelessWidget {
+  const _SwipeToSave(this.item, {super.key, required this.child});
+  final Opportunity item;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final saved = StoreScope.of(context).saved.containsKey(item.id);
+    final color = saved ? context.look.muted : context.colors.primary;
+    return Dismissible(
+      key: ValueKey('swipe ${item.id}'),
+      direction: DismissDirection.startToEnd,
+      dismissThresholds: const {DismissDirection.startToEnd: 0.25},
+      // The card always comes back; only the list changes.
+      confirmDismiss: (_) async {
+        unawaited(HapticFeedback.mediumImpact());
+        unawaited(saved ? removeFromList(context, item.id) : saveToList(context, item.id));
+        return false;
+      },
+      background: ColoredBox(
+        color: color,
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 20),
+            child: Icon(saved ? Icons.bookmark_remove_rounded : Icons.bookmark_add_rounded, color: context.look.card, size: 28),
           ),
         ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Column(
-            children: [
-              for (final (i, o) in items.indexed) ...[if (i > 0) const SizedBox(height: 10), OpportunityCard(o, key: ValueKey(o.id))],
-            ],
-          ),
-        ),
-      ],
+      ),
+      child: ColoredBox(color: context.look.card, child: child),
     );
   }
 }

@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:xml/xml.dart';
 
 import '../data/backend.dart';
-import '../data/content.dart';
 import '../data/dates.dart';
 import '../data/filters.dart';
 import '../data/model.dart';
@@ -15,7 +14,6 @@ import '../data/section.dart';
 import '../data/store.dart';
 import '../theme.dart';
 import 'auth_page.dart';
-import 'calendar_page.dart';
 import 'common.dart';
 import 'opportunity_card.dart';
 import 'profile_page.dart';
@@ -508,7 +506,7 @@ class ReviewResult extends StatelessWidget {
   }
 }
 
-/// What the assistant can do, for which openings, and ready answers about Openly that work offline.
+/// Letters and reviews, for the openings on the person's list.
 class AiPage extends StatelessWidget {
   const AiPage({super.key});
 
@@ -518,7 +516,7 @@ class AiPage extends StatelessWidget {
     final mine = sortByDeadline(store.opportunities.where((o) => store.isOpen(o) && const {'saved', 'applied'}.contains(store.saved[o.id]?.status)), store.now);
     final about = store.profile?.about.length ?? 0;
     return Scaffold(
-      appBar: AppBar(title: const Text('AI köməkçi')),
+      appBar: AppBar(title: const Text('Məktub və yoxlama')),
       body: PageList(
         children: [
           Text('Motivasiya məktubunu öz hekayənlə qur və göndərməzdən əvvəl yoxlat.', style: context.text.bodyLarge),
@@ -548,10 +546,9 @@ class AiPage extends StatelessWidget {
           for (final o in mine)
             Padding(
               key: ValueKey(o.id),
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: 12),
               child: OpportunityCard(
                 o,
-                showDeadline: true,
                 footer: Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Wrap(
@@ -564,8 +561,6 @@ class AiPage extends StatelessWidget {
                 ),
               ),
             ),
-          const Heading('Tez-tez verilən suallar'),
-          const _Answers(),
         ],
       ),
     );
@@ -581,7 +576,7 @@ class _Quota extends StatelessWidget {
     load: () => StoreScope.read(context).backend.ai({'action': 'status'}),
     builder: (context, data, _, _) => switch (data) {
       {'configured': true, 'limit': final num limit, 'remaining': final num left} => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.only(bottom: 12),
         child: Text('Bu gün ${limit.toInt()}-dən ${left.toInt()} AI istifadəsi qalıb', style: context.text.titleSmall),
       ),
       {'configured': false} => const Padding(
@@ -592,67 +587,3 @@ class _Quota extends StatelessWidget {
     },
   );
 }
-
-/// Ready answers, found by words. Nothing is sent anywhere.
-class _Answers extends StatefulWidget {
-  const _Answers();
-
-  @override
-  State<_Answers> createState() => _AnswersState();
-}
-
-class _AnswersState extends State<_Answers> {
-  String _query = '';
-
-  static int _score(Answer a, List<String> words) =>
-      a.keywords.toSet().where((k) => words.contains(k) || (k.length >= 4 && words.any((w) => w.startsWith(k)))).length;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = plain(_query).split(RegExp('[^a-z0-9]+')).where((w) => w.isNotEmpty).toList();
-    final list = [
-      for (final a in Content.all.answers)
-        if (words.isEmpty || _score(a, words) > 0) a,
-    ];
-    if (words.isNotEmpty) list.sort((a, b) => _score(b, words) - _score(a, words));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TextField(
-          onChanged: (q) => setState(() => _query = q),
-          decoration: const InputDecoration(hintText: 'Sualını yaz, məs.: CV', prefixIcon: Icon(Icons.search_rounded)),
-        ),
-        const SizedBox(height: 10),
-        if (list.isEmpty) Text('Bu suala hazır cavab yoxdur. Başqa sözlə yoxla.', style: context.text.bodyMedium),
-        if (list.isNotEmpty)
-          Panel(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                for (final a in list)
-                  ExpansionTile(
-                    key: ValueKey(a.question),
-                    shape: const Border(),
-                    childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                    expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                    title: Text(a.question, style: context.text.titleSmall),
-                    children: [
-                      Text(a.answer, style: context.text.bodyMedium),
-                      if (a.page != null) TextButton(style: flatButton, onPressed: () => openSitePage(context, a.page!), child: Text(a.pageLabel!)),
-                    ],
-                  ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// The app's own page for an address of the site.
-void openSitePage(BuildContext context, String path) => switch (path) {
-  '/app' => Shell.open(context, Shell.list),
-  '/app/tracker' => Shell.open(context, Shell.saved),
-  '/app/calendar' => openPage<void>(context, const CalendarPage()),
-  _ => openPage<void>(context, const ProfilePage()),
-};

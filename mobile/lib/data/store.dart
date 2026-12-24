@@ -11,7 +11,6 @@ import 'model.dart';
 import 'person.dart';
 import 'reminders.dart';
 import 'section.dart';
-import 'student.dart';
 
 /// Everything the screens show.
 ///
@@ -45,8 +44,8 @@ class Store extends ChangeNotifier {
   /// Why the last sign-in in the browser failed. The sign-in page shows it and clears it.
   String? signInError;
 
-  /// The next account that signs in was opened as a student account.
-  bool claimStudent = false;
+  /// The list opens with its search box ready to type in.
+  bool startSearch = false;
 
   /// The open tab of the first screen, and the filters of the list, so other pages can lead to them.
   int tab = 0;
@@ -98,14 +97,6 @@ class Store extends ChangeNotifier {
   );
   List<SavedSearch> get searches => _parse('searches', () => [for (final r in _all(Section.searches)) SavedSearch(r)]);
   Letter? letter(String id) => _parse('letters', () => _byId(Section.letters, Letter.new))[id];
-
-  bool get student => profile?.student ?? false;
-  bool get canStudent => student || (profile?.admin ?? false);
-  List<Scholarship> get scholarships => _parse('scholarships', () => [for (final r in _all(Section.scholarships)) Scholarship(r)]);
-  List<University> get universities => _parse('universities', () => [for (final r in _all(Section.universities)) University(r)]);
-  Map<String, String> get shortlist => _parse('shortlist', () => _byId(Section.shortlist, _status));
-  Map<String, String> get savedScholarships => _parse('savedScholarships', () => _byId(Section.savedScholarships, _status));
-  static String _status(Map<String, dynamic> r) => studentStatuses.containsKey(r['status']) ? r['status'] as String : 'planning';
 
   /// How well each opening fits; empty without an account.
   Map<String, ({int score, List<String> reasons})> get matches =>
@@ -173,15 +164,9 @@ class Store extends ChangeNotifier {
 
     await Future.wait([
       for (final s in Section.values)
-        if (s.needsAccount && !s.studentOnly) load(s),
+        if (s.needsAccount) load(s),
     ]);
     if (account == _account) _moveGuestRows();
-    if (canStudent) {
-      await Future.wait([
-        for (final s in Section.values)
-          if (s.studentOnly) load(s),
-      ]);
-    }
   }
 
   Future<void> _accountChanged() async {
@@ -193,10 +178,6 @@ class Store extends ChangeNotifier {
     _readAll();
     _shown();
     try {
-      if (claimStudent && _account != null) {
-        claimStudent = false;
-        await backend.claimStudentAccount();
-      }
       await _loadMine();
     } on AppError catch (e) {
       loadError = e.message;
@@ -246,7 +227,11 @@ class Store extends ChangeNotifier {
     for (final s in Section.values) {
       _rows[s] = _read('${s.needsAccount ? _account ?? _guest : _public}/${s.name}');
     }
-    _queue = [for (final c in _read('$_account/queue')) _Waiting(Change.fromJson(c))];
+    _queue = [
+      for (final c in _read('$_account/queue'))
+        // An older version of the app could also change sections that are gone now.
+        if (Section.values.any((s) => s.name == c['section'])) _Waiting(Change.fromJson(c)),
+    ];
     if (_local.read('$_public/loaded_at') case final int at) loadedAt = DateTime.fromMillisecondsSinceEpoch(at);
   }
 
@@ -338,6 +323,21 @@ class Store extends ChangeNotifier {
     return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
   }
 
+  /// Deletes the account on the server, then everything of it on this phone.
+  Future<void> deleteAccount() async {
+    final account = _account;
+    await backend.deleteAccount();
+    _queue = [];
+    try {
+      await backend.signOut();
+    } on AppError catch (e) {
+      // The session ends on the phone in any case.
+      debugPrint('Signing out after the deletion: $e');
+    }
+    await _accountChanged();
+    _local.clear('$account/');
+  }
+
   // ---- Settings of this phone ----
 
   T _setting<T>(String name, T otherwise) => switch (_local.read('settings/$name')) {
@@ -348,6 +348,14 @@ class Store extends ChangeNotifier {
   ThemeMode get themeMode => ThemeMode.values.asNameMap()[_setting('theme', '')] ?? ThemeMode.system;
   void setTheme(ThemeMode mode) {
     _local.write('settings/theme', mode.name);
+    notifyListeners();
+  }
+
+  /// Guides read to the end.
+  List<String> get readGuides => _setting<List<dynamic>>('read', const []).cast();
+  void markRead(String slug) {
+    if (readGuides.contains(slug)) return;
+    _local.write('settings/read', [...readGuides, slug]);
     notifyListeners();
   }
 
