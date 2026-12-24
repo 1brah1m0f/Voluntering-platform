@@ -319,11 +319,11 @@ class _DaysState extends State<_Days> {
                     style: context.text.bodyMedium,
                   ),
                 ),
-              if (closing.isNotEmpty) OpeningGroup(closing.take(4).toList(), showDeadline: false),
-              if (closing.length > 4)
+              if (closing.isNotEmpty) OpeningGroup(closing.take(2).toList(), showDeadline: false),
+              if (closing.length > 2)
                 TextButton(
                   onPressed: () => Shell.open(context, Shell.list, filters: const Filters()),
-                  child: Text('Daha ${closing.length - 4} fürsət'),
+                  child: Text('Daha ${closing.length - 2} fürsət'),
                 ),
             ],
           ),
@@ -380,7 +380,7 @@ class _DayButton extends StatelessWidget {
                             width: 6,
                             height: 6,
                             margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                            decoration: BoxDecoration(color: count == 0 ? Colors.transparent : (chosen ? sun : context.colors.primary), shape: BoxShape.circle),
+                            decoration: BoxDecoration(color: count == 0 ? Colors.transparent : (chosen ? context.colors.onPrimary : context.colors.primary), shape: BoxShape.circle),
                           ),
                       ],
                     ),

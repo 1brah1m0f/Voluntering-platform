@@ -242,8 +242,6 @@ class _ListPageState extends State<ListPage> {
           child: Center(
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: context.look.band,
-                foregroundColor: Colors.white,
                 shape: const StadiumBorder(),
                 elevation: 4,
                 padding: const EdgeInsets.symmetric(horizontal: 22),
