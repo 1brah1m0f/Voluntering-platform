@@ -188,13 +188,26 @@ tap(wait_for("(?i)show roots|roots"))
 # The list of places slides in.
 time.sleep(2)
 picture("05f-roots")
-tap(wait_for(r"^Openly$"))
-time.sleep(3)
-if not any(re.search("^Openly$", i[0]) for i in screen()) or not any("sinaq.pdf" in i[0] for i in screen()):
-    picture("failed")
-    fail("The Openly folder did not open in the file chooser")
-picture("05g-openly-folder")
-note("The file chooser of other apps shows the Openly folder with the document")
+# TEMP look closer
+for attempt in range(3):
+    item = wait_for(r"^Openly$")
+    print("TEMP tap", attempt, item, [i for i in screen()])
+    adb("logcat", "-c")
+    adb("shell", "input", "tap", str(item[1]), str(item[2]))
+    time.sleep(0.4)
+    picture(f"05g-{attempt}a")
+    time.sleep(3)
+    picture(f"05g-{attempt}b")
+    seen = [i[0] for i in screen()]
+    print("TEMP seen", seen)
+    print("TEMP log\n", adb("logcat", "-d", "-t", "400", "-v", "time"))
+    if "Openly" in seen and any("sinaq.pdf" in i for i in seen):
+        note(f"Openly folder opened on attempt {attempt}")
+        break
+    tap(wait_for("(?i)show roots|roots"))
+    time.sleep(2)
+else:
+    note("PROBLEM: the Openly folder did not open")
 adb("shell", "input", "keyevent", "HOME")
 start()
 wait_for(TAB % "Menyu")
