@@ -46,6 +46,11 @@ class _QuizPageState extends State<QuizPage> {
     });
   }
 
+  void _again() => setState(() {
+    _type = null;
+    _answers = [];
+  });
+
   @override
   Widget build(BuildContext context) {
     final type = _type;
@@ -56,7 +61,7 @@ class _QuizPageState extends State<QuizPage> {
       },
       child: Scaffold(
         appBar: AppBar(title: const Text(quizTitle)),
-        body: type == null ? _question(context) : _Result(type, onAgain: () => setState(() => (_type, _answers) = (null, []))),
+        body: type == null ? _question(context) : _Result(type, onAgain: _again),
       ),
     );
   }
@@ -172,10 +177,7 @@ class _Result extends StatelessWidget {
             }),
           ),
         ],
-        if (fits.isNotEmpty) ...[
-          Heading(fits.length == 1 ? 'Sənə uyğun fürsət' : 'Sənə uyğun fürsətlər'),
-          OpeningGroup(fits.take(3).toList()),
-        ],
+        if (fits.isNotEmpty) ...[Heading(fits.length == 1 ? 'Sənə uyğun fürsət' : 'Sənə uyğun fürsətlər'), OpeningGroup(fits.take(3).toList())],
       ],
     );
   }

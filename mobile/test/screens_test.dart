@@ -2,12 +2,16 @@
 library;
 
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:openly/data/content.dart';
+import 'package:openly/data/documents.dart';
 import 'package:openly/data/section.dart';
+import 'package:openly/ui/story.dart';
 import 'package:openly/ui/world_map.dart';
 
 import 'fakes.dart';
@@ -127,6 +131,33 @@ void main() {
           await press(find.widgetWithText(ListTile, page));
           await shoot(tester, 'e${i + 1}-page-$t');
           await press(find.byType(BackButton));
+        }
+        s.store.shelve((shelf) => shelf.add(DocKind.passport, 'Pasport.jpg', Uint8List(900000)));
+        s.store.shelve((shelf) => shelf.add(DocKind.cv, 'Aysel Məmmədova CV.pdf', Uint8List(120000)));
+        await press(find.widgetWithText(ListTile, 'Sənədlərim'));
+        await shoot(tester, 'g1-documents-$t');
+        await press(find.byType(BackButton));
+        await press(find.widgetWithText(ListTile, 'Sən hansı könüllüsən?'));
+        await shoot(tester, 'h1-quiz-$t');
+        for (var i = 0; i < 5; i++) {
+          await press(find.text(Content.all.questions[i].answers[0]));
+        }
+        await shoot(tester, 'h2-quiz-$t');
+        await press(find.text('Story-də paylaş'));
+        await shoot(tester, 'i0-story-$t');
+        await press(find.byType(BackButton));
+        await press(find.byType(BackButton));
+        if (theme == ThemeMode.light) {
+          final stories = [
+            for (final o in s.store.opportunities.take(2)) ...Story.about(o, today),
+            const Story(name: '', big: '4', headline: 'ölkədə proqramda olmuşam', facts: ['İtaliya', 'Türkiyə', 'Polşa', 'Gürcüstan'], countries: ['İtaliya', 'Türkiyə', 'Polşa', 'Gürcüstan']),
+          ];
+          for (final (i, story) in stories.indexed) {
+            await tester.pumpWidget(Center(child: Directionality(textDirection: TextDirection.ltr, child: StoryPicture(story, StoryLook.values[i % 3]))));
+            await shoot(tester, 'j$i-story');
+          }
+          await tester.pumpWidget(s.app);
+          await tester.pumpAndSettle();
         }
         await tab('Ana səhifə');
         await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, 3000));

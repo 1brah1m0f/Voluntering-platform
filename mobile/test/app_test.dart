@@ -1,11 +1,15 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:openly/data/backend.dart';
+import 'package:openly/data/documents.dart';
 import 'package:openly/data/model.dart';
 import 'package:openly/data/person.dart';
 import 'package:openly/data/section.dart';
 import 'package:openly/ui/cv_page.dart';
 import 'package:openly/ui/opportunity_card.dart';
+import 'package:openly/ui/story.dart';
 import 'package:openly/ui/world_map.dart';
 
 import 'fakes.dart';
@@ -171,6 +175,65 @@ void main() {
     backend.aiError = const AppError('x', code: 'daily_limit');
     await tester.touch(find.text('Wi-Fi olacaq?'));
     expect(find.textContaining('Bu günkü AI limiti bitib'), findsOneWidget);
+  });
+
+  testWidgets('the test leads to a type, its openings and a story', (tester) async {
+    final s = await open(tester);
+    await tester.scrollTo(find.text('Sən hansı könüllüsən?'));
+    await tester.touch(find.text('Sən hansı könüllüsən?'));
+    for (final answer in ['Kiməsə real kömək edirəm', 'Səssizcə işi bitirən', 'Düzəltdiyim bir şeylə', 'Nəticəsiz iclaslar', 'Səhnədə danışanda']) {
+      await tester.touch(find.text(answer));
+    }
+    expect(find.text('Qurucu'), findsOneWidget);
+    expect(s.store.volunteer, 'maker');
+    await tester.touch(find.text('Story-də paylaş'));
+    expect(find.byType(StoryPicture), findsOneWidget);
+    await tester.back();
+    await tester.scrollTo(find.text('Yay məktəbi üçün könüllü koordinator'));
+    expect(find.text('Yay məktəbi üçün könüllü koordinator'), findsOneWidget);
+    await tester.back();
+    // Taken once, it leaves the first page.
+    expect(find.text('Sən hansı könüllüsən?').hitTestable(), findsNothing);
+  });
+
+  testWidgets('offers a story when the application is sent', (tester) async {
+    final s = await open(tester);
+    await s.store.save('a');
+    await tester.tab('Fürsətlər');
+    await tester.touch(find.text('Rəqəmsal gənclər işi üzrə təlim kursu').hitTestable());
+    await tester.touch(find.widgetWithText(ChoiceChip, 'Qəbul olunub'));
+    await tester.touch(find.text('Story hazırla'));
+    expect(find.text('Qəbul olundum!'), findsOneWidget);
+    await tester.touch(find.widgetWithText(ChoiceChip, 'Gedirəm'));
+    expect(find.text('gün sonra İtaliyadayam'), findsOneWidget);
+    await tester.touch(find.byTooltip('Sarı'));
+    expect(tester.widget<StoryPicture>(find.byType(StoryPicture)).look, StoryLook.yellow);
+  });
+
+  testWidgets('keeps documents and takes them for an application', (tester) async {
+    final s = await open(tester, backend: signedIn());
+    s.store.shelve((shelf) => shelf.add(DocKind.passport, 'Pasport.pdf', Uint8List(2048)));
+    s.store.shelve((shelf) => shelf.add(DocKind.cv, 'Aysel CV.pdf', Uint8List(2048)));
+    await s.store.change(const Change.put(Section.letters, 'a', {'content': 'Dear team'}));
+    await tester.menu('Sənədlərim');
+    expect(find.text('Götürmək üçün seç'), findsOneWidget);
+    await tester.touch(find.text('Pasport.pdf, 2 KB'));
+    expect(s.phone.viewed, ['Pasport.pdf']);
+    await tester.touch(find.byTooltip('Əməliyyatlar: Pasport.pdf'));
+    await tester.touch(find.text('Adını dəyiş'));
+    await tester.enterText(find.byType(TextField), 'Aysel pasport');
+    await tester.touch(find.text('Saxla'));
+    expect(find.text('Aysel pasport.pdf, 2 KB'), findsOneWidget);
+    await tester.back();
+    // For an application everything is chosen, with the letter written for it.
+    await tester.tab('Fürsətlər');
+    await tester.touch(find.text('Rəqəmsal gənclər işi üzrə təlim kursu').hitTestable());
+    await tester.scrollTo(find.text('Sənədləri götür'));
+    expect(find.text('2 sənəd hazırdır'), findsOneWidget);
+    await tester.touch(find.text('Sənədləri götür'));
+    expect(find.text('3 sənədi götür'), findsOneWidget);
+    await tester.touch(find.byType(Checkbox).first);
+    expect(find.text('2 sənədi götür'), findsOneWidget);
   });
 
   testWidgets('deletes the account only after the word is typed', (tester) async {
@@ -438,7 +501,7 @@ void main() {
       await tester.touch(find.byType(OpeningRow).hitTestable().first);
       await scrollThrough();
       await tester.back();
-      for (final page in ['Xəritə', 'Təqvim', 'Bələdçilər və proqramlar', 'İcma', 'Məktub və yoxlama', 'CV-m', 'Qeydlərim', 'Parametrlər']) {
+      for (final page in ['Xəritə', 'Təqvim', 'Bələdçilər və proqramlar', 'Sən hansı könüllüsən?', 'İcma', 'Sənədlərim', 'Məktub və yoxlama', 'CV-m', 'Qeydlərim', 'Parametrlər']) {
         // From the top of the menu.
         await tester.tab('Menyu');
         await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, 3000));

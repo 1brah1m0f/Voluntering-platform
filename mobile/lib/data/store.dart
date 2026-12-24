@@ -415,7 +415,10 @@ class Store extends ChangeNotifier {
 
   /// Tells the phone what to look for while the app is closed: anything newer than what is here.
   void _watch() {
-    final seen = [for (final r in _all(Section.opportunities)) if (r['created_at'] case final String at) at]..sort();
+    final seen = [
+      for (final r in _all(Section.opportunities))
+        if (r['created_at'] case final String at) at,
+    ]..sort();
     if (newOpeningsOn && seen.isEmpty) return;
     final settings = newOpeningsOn ? {'url': supabaseUrl, 'key': supabaseKey, 'since': seen.last, 'interests': profile?.interests ?? const <String>[]} : null;
     final text = jsonEncode(settings);

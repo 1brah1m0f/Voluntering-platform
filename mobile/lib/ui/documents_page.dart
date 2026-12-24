@@ -161,7 +161,10 @@ class _DocumentsPageState extends State<DocumentsPage> {
         context,
         Scaffold(
           appBar: AppBar(title: Text(d.name)),
-          body: InteractiveViewer(maxScale: 6, child: Center(child: Image.file(File(d.path), semanticLabel: d.kind.label))),
+          body: InteractiveViewer(
+            maxScale: 6,
+            child: Center(child: Image.file(File(d.path), semanticLabel: d.kind.label)),
+          ),
         ),
       );
     }
@@ -241,7 +244,10 @@ class _DocumentsPageState extends State<DocumentsPage> {
           const Notice('Fayllar yalnız bu telefonda qalır, serverə getmir. App-i silsən, onlar da silinir.', icon: Icons.lock_outline_rounded),
           if (all.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const Notice('Saytdakı forma fayl istəyəndə də əlinin altındadır: fayl seçicinin menyusunda “Openly” qovluğunu aç.', icon: Icons.folder_open_rounded),
+            const Notice(
+              'Saytdakı forma fayl istəyəndə də əlinin altındadır: fayl seçicinin menyusunda “Openly” qovluğunu aç.',
+              icon: Icons.folder_open_rounded,
+            ),
           ],
         ],
       ),

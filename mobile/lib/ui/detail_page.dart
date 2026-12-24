@@ -91,11 +91,7 @@ class _DetailPageState extends State<DetailPage> {
     return Scaffold(
       appBar: AppBar(
         actions: [
-          IconButton(
-            tooltip: 'Paylaş',
-            icon: const Icon(Icons.share_rounded),
-            onPressed: () => shareOpening(context, o),
-          ),
+          IconButton(tooltip: 'Paylaş', icon: const Icon(Icons.share_rounded), onPressed: () => shareOpening(context, o)),
           SaveButton(o.id, color: Colors.white),
           const SizedBox(width: 4),
         ],
@@ -503,7 +499,9 @@ class _MyApplicationState extends State<_MyApplication> {
                     label: Text(name),
                     selected: widget.entry.status == id,
                     onSelected: (_) async {
-                      if (await attempt(context, () => StoreScope.read(context).setStatus(widget.item.id, id)) && context.mounted) offerStory(context, widget.item, id);
+                      if (await attempt(context, () => StoreScope.read(context).setStatus(widget.item.id, id)) && context.mounted) {
+ offerStory(context, widget.item, id);
+}
                     },
                   ),
               ],

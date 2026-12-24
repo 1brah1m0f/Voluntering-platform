@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:latlong2/latlong.dart';
+import 'package:latlong2/latlong.dart' hide Path;
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -89,9 +89,34 @@ class Story {
     final where = o.isOnline || o.country.isEmpty ? '' : inPlace(o.country);
     return [
       if (daysUntil(o.deadline, now) >= 0)
-        Story(name: 'Bu proqram var', lead: kinds[o.kind]!, headline: o.title, facts: facts, country: o.country, program: o.program, deadline: o.deadline, link: link),
-      Story(name: 'Müraciət etdim', headline: 'Müraciət etdim', text: o.title, facts: facts.take(2).toList(), country: o.country, program: o.program, link: link),
-      Story(name: 'Qəbul olundum', headline: 'Qəbul olundum!', text: o.title, facts: facts.take(2).toList(), country: o.country, program: o.program, link: link),
+        Story(
+          name: 'Bu proqram var',
+          lead: kinds[o.kind]!,
+          headline: o.title,
+          facts: facts,
+          country: o.country,
+          program: o.program,
+          deadline: o.deadline,
+          link: link,
+        ),
+      Story(
+        name: 'Müraciət etdim',
+        headline: 'Müraciət etdim',
+        text: o.title,
+        facts: facts.take(2).toList(),
+        country: o.country,
+        program: o.program,
+        link: link,
+      ),
+      Story(
+        name: 'Qəbul olundum',
+        headline: 'Qəbul olundum!',
+        text: o.title,
+        facts: facts.take(2).toList(),
+        country: o.country,
+        program: o.program,
+        link: link,
+      ),
       if (days > 0 && where.isNotEmpty)
         Story(
           name: 'Gedirəm',
@@ -119,8 +144,15 @@ class StoryPicture extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = story;
-    TextStyle style(double size, FontWeight weight, Color color, {double height = 1.2, double spacing = 0}) =>
-        TextStyle(fontFamily: 'Onest', fontSize: size, fontWeight: weight, color: color, height: height, letterSpacing: spacing, decoration: TextDecoration.none);
+    TextStyle style(double size, FontWeight weight, Color color, {double height = 1.2, double spacing = 0}) => TextStyle(
+      fontFamily: 'Onest',
+      fontSize: size,
+      fontWeight: weight,
+      color: color,
+      height: height,
+      letterSpacing: spacing,
+      decoration: TextDecoration.none,
+    );
     final length = s.headline.length;
     final headline = s.big.isNotEmpty ? 30.0 : (length <= 16 ? 46.0 : (length <= 40 ? 36.0 : (length <= 70 ? 30.0 : 25.0)));
     final logo = programLogo(s.program);
@@ -133,7 +165,8 @@ class StoryPicture extends StatelessWidget {
           color: look.paper,
           child: Stack(
             children: [
-              if (shape != null) Positioned(left: 40, top: 60, width: 380, height: 400, child: CustomPaint(painter: _CountryPainter([(shape, look.shape)], shape.box))),
+              if (shape != null)
+                Positioned(left: 40, top: 60, width: 380, height: 400, child: CustomPaint(painter: _CountryPainter([(shape, look.shape)], shape.box))),
               Padding(
                 padding: const EdgeInsets.fromLTRB(28, 78, 28, 88),
                 child: Column(
@@ -149,10 +182,10 @@ class StoryPicture extends StatelessWidget {
                             child: CustomPaint(
                               size: Size.infinite,
                               painter: _CountryPainter(
-                                [
-                                  for (final c in world.countries.values) (c, s.countries.map(codeOf).contains(c.code) ? look.accent : look.shape),
-                                ],
-                                _around([for (final c in [...s.countries, 'Azərbaycan']) ?world.countries[codeOf(c)]]),
+                                [for (final c in world.countries.values) (c, s.countries.map(codeOf).contains(c.code) ? look.accent : look.shape)],
+                                _around([
+                                  for (final c in [...s.countries, 'Azərbaycan']) ?world.countries[codeOf(c)],
+                                ]),
                                 border: look.paper,
                               ),
                             ),
@@ -163,7 +196,12 @@ class StoryPicture extends StatelessWidget {
                       const Spacer(),
                     if (s.lead.isNotEmpty) ...[Text(s.lead, style: style(17, FontWeight.w600, look.soft)), const SizedBox(height: 8)],
                     if (s.big.isNotEmpty) Text(s.big, style: style(132, FontWeight.w700, look.accent, height: 0.95, spacing: -6)),
-                    Text(s.headline, maxLines: 6, overflow: TextOverflow.ellipsis, style: style(headline, FontWeight.w700, look.ink, height: 1.14, spacing: -0.6)),
+                    Text(
+                      s.headline,
+                      maxLines: 6,
+                      overflow: TextOverflow.ellipsis,
+                      style: style(headline, FontWeight.w700, look.ink, height: 1.14, spacing: -0.6),
+                    ),
                     if (s.text.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       Text(s.text, maxLines: 4, overflow: TextOverflow.ellipsis, style: style(18, FontWeight.w500, look.ink, height: 1.35)),

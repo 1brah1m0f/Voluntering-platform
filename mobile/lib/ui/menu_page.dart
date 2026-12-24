@@ -114,17 +114,24 @@ class SettingsPage extends StatelessWidget {
             padding: EdgeInsets.zero,
             child: Column(
               children: [
-                toggle('Yeni fürsətlər', profile == null || profile.interests.isEmpty ? 'Yeni elan çıxanda, app bağlı olsa da.' : 'Maraqlarına uyğun yeni elan çıxanda, app bağlı olsa da.', store.newOpeningsOn, (on) async {
-                  if (await store.setNewOpenings(on) || !context.mounted) return;
-                  showMessage(context, _refused);
-                }),
+                toggle(
+                  'Yeni fürsətlər',
+                  profile == null || profile.interests.isEmpty
+                      ? 'Yeni elan çıxanda, app bağlı olsa da.'
+                      : 'Maraqlarına uyğun yeni elan çıxanda, app bağlı olsa da.',
+                  store.newOpeningsOn,
+                  (on) async {
+                    if (await store.setNewOpenings(on) || !context.mounted) return;
+                    showMessage(context, _refused);
+                  },
+                ),
                 const Divider(indent: 16),
                 toggle('Son tarix xatırlatmaları', 'Siyahındakı fürsətin bağlanmasına 7, 3 və 1 gün qalanda telefona bildiriş gəlir.', store.remindersOn, (
-              on,
-            ) async {
-              if (await store.setReminders(on) || !context.mounted) return;
-              showMessage(context, _refused);
-            }),
+                  on,
+                ) async {
+                  if (await store.setReminders(on) || !context.mounted) return;
+                  showMessage(context, _refused);
+                }),
               ],
             ),
           ),
@@ -319,7 +326,10 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
             color: context.look.urgent,
           ),
           const SizedBox(height: 14),
-          Text('Geri qaytarmaq mümkün olmayacaq. Müraciət etdiyin proqramlara təsir etmir. “Sənədlərim” bölməsindəki fayllar telefonda qalır, onları orada ayrıca silə bilərsən.', style: context.text.bodyMedium),
+          Text(
+            'Geri qaytarmaq mümkün olmayacaq. Müraciət etdiyin proqramlara təsir etmir. “Sənədlərim” bölməsindəki fayllar telefonda qalır, onları orada ayrıca silə bilərsən.',
+            style: context.text.bodyMedium,
+          ),
           const SizedBox(height: 24),
           Labelled(
             'Təsdiq üçün "$_word" yaz',

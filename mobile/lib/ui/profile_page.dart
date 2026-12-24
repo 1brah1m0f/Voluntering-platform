@@ -154,7 +154,10 @@ class ProfilePage extends StatelessWidget {
                         name: 'Gəzdiyim ölkələr',
                         big: '${countries.length}',
                         headline: 'ölkədə proqramda olmuşam',
-                        facts: [for (final c in countries.take(5)) '${Content.all.places[c]?.flag ?? ''} $c'.trim(), if (countries.length > 5) 'və daha ${countries.length - 5}'],
+                        facts: [
+                          for (final c in countries.take(5)) '${Content.all.places[c]?.flag ?? ''} $c'.trim(),
+                          if (countries.length > 5) 'və daha ${countries.length - 5}',
+                        ],
                         countries: countries,
                       ),
                     ]),

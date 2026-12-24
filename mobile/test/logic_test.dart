@@ -9,14 +9,17 @@ import 'package:openly/data/backend.dart';
 import 'package:openly/data/chat.dart';
 import 'package:openly/data/content.dart';
 import 'package:openly/data/dates.dart';
+import 'package:openly/data/documents.dart';
 import 'package:openly/data/filters.dart';
 import 'package:openly/data/local.dart';
 import 'package:openly/data/model.dart';
 import 'package:openly/data/person.dart';
+import 'package:openly/data/quiz.dart';
 import 'package:openly/data/reminders.dart';
 import 'package:openly/data/section.dart';
 import 'package:openly/data/world.dart';
 import 'package:openly/ui/ai_pages.dart';
+import 'package:openly/ui/story.dart';
 
 import 'fakes.dart';
 
@@ -285,6 +288,49 @@ void main() {
     });
   });
 
+  test('documents keep safe and different names', () {
+    final folder = Directory.systemTemp.createTempSync('shelf');
+    final phone = MemoryStore();
+    final shelf = Shelf(folder, phone);
+    final bytes = Uint8List.fromList([1, 2, 3]);
+    shelf
+      ..add(DocKind.passport, 'IMG 1.jpg', bytes)
+      ..add(DocKind.cv, 'Aysel CV.pdf', bytes)
+      ..add(DocKind.cv, 'Aysel CV.pdf', bytes)
+      ..add(DocKind.other, '../../kept/a:b?.pdf', bytes)
+      ..add(DocKind.other, '...', bytes);
+    expect([for (final d in shelf.all) d.name], ['Aysel CV 2.pdf', 'Aysel CV.pdf', 'IMG 1.jpg', 'Sənəd', 'kept a b .pdf'].map((n) => n == 'kept a b .pdf' ? 'kept a b.pdf' : n));
+    expect(folder.listSync(), hasLength(5));
+    shelf.rename(shelf.all.firstWhere((d) => d.kind == DocKind.passport), 'Pasport');
+    expect(shelf.all.firstWhere((d) => d.kind == DocKind.passport).name, 'Pasport.jpg');
+    shelf.remove(shelf.all.first);
+    // The kinds are remembered after a restart.
+    expect([for (final d in Shelf(folder, phone).all) d.kind], [DocKind.cv, DocKind.passport, DocKind.other, DocKind.other]);
+    folder.deleteSync(recursive: true);
+  });
+
+  test('the test finds the type, and openings like it', () {
+    Content.load(File('assets/content.json').readAsStringSync());
+    expect(Content.all.questions.every((q) => q.answers.length == Content.all.volunteers.length), isTrue);
+    expect(volunteerType([0, 1, 1, 2, 3]).id, 'maker');
+    expect(volunteerType([4, 0, 0, 4, 2]).id, 'digital');
+    final open = all.where((o) => o.id != 'old');
+    expect([for (final t in Content.all.volunteers.take(3)) openingsFor(t, open, today).first.id], ['b', 'd', 'a']);
+    expect(openingsFor(Content.all.volunteers.last, open, today).first.id, 'c');
+  });
+
+  test('stories say only what is true of the opening', () {
+    Content.load(File('assets/content.json').readAsStringSync());
+    final a = all.firstWhere((o) => o.id == 'a');
+    final stories = Story.about(a, today);
+    expect([for (final s in stories) s.name], ['Bu proqram var', 'Müraciət etdim', 'Qəbul olundum', 'Gedirəm']);
+    expect((stories.last.big, stories.last.headline), ('40', 'gün sonra İtaliyadayam'));
+    expect(stories.first.link, endsWith('/o/a'));
+    // Closed and online: nothing to announce, nowhere to go.
+    expect([for (final s in Story.about(all.firstWhere((o) => o.id == 'old'), today)) s.name], ['Müraciət etdim', 'Qəbul olundum']);
+    expect([for (final s in Story.about(all.firstWhere((o) => o.id == 'c'), today)) s.name], isNot(contains('Gedirəm')));
+  });
+
   test('the map knows its countries', () {
     World.load(File('assets/world.json').readAsStringSync());
     Content.load(File('assets/content.json').readAsStringSync());
@@ -407,6 +453,23 @@ void main() {
       expect(s.store.saved, isEmpty);
       expect((phone.read('u1/saved'), phone.read('u1/page/chat'), phone.read('u1/queue')), (null, null, null));
       expect(s.store.opportunities, isNotEmpty);
+    });
+
+    test('the phone looks for openings newer than the ones here, on the interests of the person', () async {
+      Map<String, dynamic> added(String id, String at) => {...row(id, id, '2027-01-20'), 'created_at': at};
+      final backend = FakeBackend(openings: [added('x', '2026-12-20T10:00:00+00:00'), added('y', '2026-12-22T10:00:00+00:00')])
+        ..switchUser(
+          'u1',
+          profile: {
+            'interests': ['digital'],
+          },
+        );
+      final s = await setUpStore(backend: backend);
+      await pumpEventQueue();
+      expect((s.phone.watching!['since'], s.phone.watching!['interests']), ('2026-12-22T10:00:00+00:00', ['digital']));
+      await s.store.setNewOpenings(false);
+      await pumpEventQueue();
+      expect(s.phone.watching, isNull);
     });
 
     test('reminders can be switched off, and stay off when the phone refuses', () async {
