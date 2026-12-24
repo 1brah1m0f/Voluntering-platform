@@ -299,7 +299,7 @@ void main() {
       ..add(DocKind.cv, 'Aysel CV.pdf', bytes)
       ..add(DocKind.other, '../../kept/a:b?.pdf', bytes)
       ..add(DocKind.other, '...', bytes);
-    expect([for (final d in shelf.all) d.name], ['Aysel CV 2.pdf', 'Aysel CV.pdf', 'IMG 1.jpg', 'Sənəd', 'kept a b .pdf'].map((n) => n == 'kept a b .pdf' ? 'kept a b.pdf' : n));
+    expect([for (final d in shelf.all) d.name], ['Aysel CV 2.pdf', 'Aysel CV.pdf', 'IMG 1.jpg', 'Sənəd', 'kept a b.pdf']);
     expect(folder.listSync(), hasLength(5));
     shelf.rename(shelf.all.firstWhere((d) => d.kind == DocKind.passport), 'Pasport');
     expect(shelf.all.firstWhere((d) => d.kind == DocKind.passport).name, 'Pasport.jpg');
@@ -466,7 +466,8 @@ void main() {
         );
       final s = await setUpStore(backend: backend);
       await pumpEventQueue();
-      expect((s.phone.watching!['since'], s.phone.watching!['interests']), ('2026-12-22T10:00:00+00:00', ['digital']));
+      expect(s.phone.watching!['since'], '2026-12-22T10:00:00+00:00');
+      expect(s.phone.watching!['interests'], ['digital']);
       await s.store.setNewOpenings(false);
       await pumpEventQueue();
       expect(s.phone.watching, isNull);

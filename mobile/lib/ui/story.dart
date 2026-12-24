@@ -352,13 +352,15 @@ class _StoryPageState extends State<StoryPage> {
                   image: true,
                   label: '${story.lead} ${story.big} ${story.headline} ${story.text}'.trim(),
                   excludeSemantics: true,
-                  child: AnimatedSwitcher(
-                    duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
-                    child: FittedBox(
-                      key: ValueKey((_story, _look)),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(22),
-                        child: RepaintBoundary(key: _picture, child: StoryPicture(story, _look)),
+                  child: FittedBox(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(22),
+                      child: RepaintBoundary(
+                        key: _picture,
+                        child: AnimatedSwitcher(
+                          duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
+                          child: StoryPicture(story, _look, key: ValueKey((_story, _look))),
+                        ),
                       ),
                     ),
                   ),

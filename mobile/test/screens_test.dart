@@ -150,10 +150,20 @@ void main() {
         if (theme == ThemeMode.light) {
           final stories = [
             for (final o in s.store.opportunities.take(2)) ...Story.about(o, today),
-            const Story(name: '', big: '4', headline: 'ölkədə proqramda olmuşam', facts: ['İtaliya', 'Türkiyə', 'Polşa', 'Gürcüstan'], countries: ['İtaliya', 'Türkiyə', 'Polşa', 'Gürcüstan']),
+            const Story(
+              name: '',
+              big: '4',
+              headline: 'ölkədə proqramda olmuşam',
+              facts: ['İtaliya', 'Türkiyə', 'Polşa', 'Gürcüstan'],
+              countries: ['İtaliya', 'Türkiyə', 'Polşa', 'Gürcüstan'],
+            ),
           ];
           for (final (i, story) in stories.indexed) {
-            await tester.pumpWidget(Center(child: Directionality(textDirection: TextDirection.ltr, child: StoryPicture(story, StoryLook.values[i % 3]))));
+            await tester.pumpWidget(
+              Center(
+                child: Directionality(textDirection: TextDirection.ltr, child: StoryPicture(story, StoryLook.values[i % 3])),
+              ),
+            );
             await shoot(tester, 'j$i-story');
           }
           await tester.pumpWidget(s.app);

@@ -500,8 +500,8 @@ class _MyApplicationState extends State<_MyApplication> {
                     selected: widget.entry.status == id,
                     onSelected: (_) async {
                       if (await attempt(context, () => StoreScope.read(context).setStatus(widget.item.id, id)) && context.mounted) {
- offerStory(context, widget.item, id);
-}
+                        offerStory(context, widget.item, id);
+                      }
                     },
                   ),
               ],

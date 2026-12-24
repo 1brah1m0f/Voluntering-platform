@@ -248,6 +248,7 @@ void main() {
     await tester.touch(find.text('Hesabımı sil'));
     expect(s.backend.calls, contains('delete account'));
     expect(s.store.signedIn, isFalse);
+    await tester.top();
     expect(find.text('Hesabına daxil ol'), findsOneWidget);
   });
 
@@ -332,6 +333,7 @@ void main() {
     expect(find.text('E-poçt və ya şifrə yanlışdır.'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField).last, 'dogru-sifre');
     await tester.touch(submit);
+    await tester.top();
     expect(find.text('Aysel Məmmədova'), findsOneWidget);
     await tester.menu('Parametrlər');
     await tester.scrollTo(find.text('Hesabdan çıx'));
@@ -350,6 +352,7 @@ void main() {
     expect(find.text('Google ilə giriş tamamlanmadı. Yenidən cəhd et.'), findsOneWidget);
     s.backend.switchUser('u1');
     await tester.pumpAndSettle();
+    await tester.top();
     expect(find.text('Aysel Məmmədova'), findsOneWidget);
   });
 
@@ -501,7 +504,18 @@ void main() {
       await tester.touch(find.byType(OpeningRow).hitTestable().first);
       await scrollThrough();
       await tester.back();
-      for (final page in ['Xəritə', 'Təqvim', 'Bələdçilər və proqramlar', 'Sən hansı könüllüsən?', 'İcma', 'Sənədlərim', 'Məktub və yoxlama', 'CV-m', 'Qeydlərim', 'Parametrlər']) {
+      for (final page in [
+        'Xəritə',
+        'Təqvim',
+        'Bələdçilər və proqramlar',
+        'Sən hansı könüllüsən?',
+        'İcma',
+        'Sənədlərim',
+        'Məktub və yoxlama',
+        'CV-m',
+        'Qeydlərim',
+        'Parametrlər',
+      ]) {
         // From the top of the menu.
         await tester.tab('Menyu');
         await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, 3000));

@@ -100,8 +100,8 @@ class _Footer extends StatelessWidget {
             initialValue: entry.status,
             onSelected: (status) async {
               if (await attempt(context, () => StoreScope.read(context).setStatus(item.id, status)) && context.mounted) {
- offerStory(context, item, status);
-}
+                offerStory(context, item, status);
+              }
             },
             itemBuilder: (_) => [for (final MapEntry(key: id, value: name) in statuses.entries) PopupMenuItem(value: id, child: Text(name))],
             child: _StatusLabel(entry.status),

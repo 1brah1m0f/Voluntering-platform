@@ -83,7 +83,7 @@ class Shelf {
 
   /// A name files can have, that no other document has: "CV.pdf", "CV 2.pdf".
   String _free(String name) {
-    final clean = name.replaceAll(RegExp(r'[/\\:*?"<>|\x00-\x1f]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim().replaceFirst(RegExp(r'^\.+'), '');
+    final clean = name.replaceAll(RegExp(r'[/\\:*?"<>|\x00-\x1f]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim().replaceFirst(RegExp(r'^[. ]+'), '');
     final dot = clean.lastIndexOf('.');
     final ending = dot > 0 && clean.length - dot <= 6 ? clean.substring(dot) : '';
     var base = clean.substring(0, clean.length - ending.length).trim();
