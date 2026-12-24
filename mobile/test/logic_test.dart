@@ -429,6 +429,12 @@ void main() {
     // Closed and online: nothing to announce, nowhere to go.
     expect([for (final s in Story.about(all.firstWhere((o) => o.id == 'old'), today)) s.name], ['Müraciət etdim', 'Qəbul olundum']);
     expect([for (final s in Story.about(all.firstWhere((o) => o.id == 'c'), today)) s.name], isNot(contains('Gedirəm')));
+    // Of local programmes only those that take people are announced; anyone who got in can say so.
+    for (final p in Content.all.localPrograms) {
+      final said = Story.aboutProgram(p, today);
+      expect([for (final s in said) s.name], [if (p.accepts(today)) 'Bu proqram var', 'Müraciət etdim', 'Qəbul olundum'], reason: p.id);
+      expect(said.last.link, endsWith('/programs/${p.id}'));
+    }
   });
 
   test('the map knows its countries', () {

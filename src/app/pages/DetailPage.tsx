@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Building2, CalendarRange, ExternalLink, Images, Users, Wifi } from 'lucide-react';
+import { ArrowLeft, BookOpen, Building2, CalendarRange, ExternalLink, Users, Wifi } from 'lucide-react';
 import { ProgramQuestions } from '../ProgramQuestions';
 import { AiTools, useAiInfo } from '../AiTools';
 import { GUIDES } from '../../content/guides';
@@ -12,7 +12,7 @@ import { useData } from '../DataContext';
 import { ageText, detailsOf, statedAges } from '../details';
 import { ListingText } from '../ListingText';
 import { DateTile, OpportunityRow, RowList } from '../OpportunityRow';
-import { StoryDialog } from '../story/StoryDialog';
+import { StoryButton } from '../story/StoryButton';
 import { StoryOffer } from '../story/StoryOffer';
 import { storiesAbout } from '../story/draw';
 import { COSTS, INTERESTS, KINDS, STATUSES, STATUS_ORDER, type InterestId } from '../taxonomy';
@@ -32,7 +32,6 @@ export default function DetailPage() {
   const ai = useAiInfo(!!profile);
   const [busy, setBusy] = useState(false);
   const [news, setNews] = useState<Status | null>(null);
-  const [story, setStory] = useState(false);
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') === 'letter' || params.get('tab') === 'review' ? (params.get('tab') as 'letter' | 'review') : 'about';
   // Mount the AI tools on first visit and keep them, so drafts survive tab switches.
@@ -191,16 +190,8 @@ export default function DetailPage() {
       <div className="flex items-center justify-between gap-3">
         {back}
         {/* Phones: the card with the other ways to share is far down the page. */}
-        <button
-          type="button"
-          onClick={() => setStory(true)}
-          className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-ink shadow-card transition-colors hover:bg-brand-50 lg:hidden"
-        >
-          <Images className="h-4.5 w-4.5 text-brand-700" aria-hidden="true" />
-          {tx.share.storyShort}
-        </button>
+        <StoryButton stories={storiesAbout(o, lang)} className="lg:hidden" />
       </div>
-      {story && <StoryDialog stories={storiesAbout(o, lang)} onClose={() => setStory(false)} />}
       <header className="mt-2">
         {programPage ? (
           <Link to={`/programs/${programPage.slug}`} aria-label={o.program} className="inline-flex min-h-11 items-center">

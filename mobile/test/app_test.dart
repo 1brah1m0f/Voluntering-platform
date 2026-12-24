@@ -451,12 +451,19 @@ void main() {
     await tester.menu('Yerli proqramlar');
     final programs = Content.all.localPrograms;
     expect(find.text('Hamısı  ${programs.length}'), findsOneWidget);
+    // Every row begins at the same edge.
+    final names = find.byWidgetPredicate((w) => w is Text && programs.any((p) => p.name == w.data));
+    expect({for (var i = 0; i < names.evaluate().length; i++) tester.getTopLeft(names.at(i)).dx}, hasLength(1));
     // One that may take nobody now, and one that surely takes nobody, have pages of their own.
     for (final (status, says) in [('check', 'Qəbulu əvvəlcə dəqiqləşdir'), ('closed', 'Qəbul hazırda bağlıdır')]) {
       final p = programs.firstWhere((p) => p.status == status && !LocalProgram.isPortal(p.url));
       await tester.scrollTo(find.text(p.name));
       await tester.touch(find.text(p.name));
       expect(find.text(says), findsOneWidget);
+      await tester.touch(find.byTooltip('Paylaş'));
+      await tester.touch(find.text('Story şəkli'));
+      expect(find.byType(StoryPicture), findsWidgets);
+      await tester.back();
       await tester.scrollTo(find.text('Minimum şərtlər'));
       await tester.scrollTo(find.text('Rəsmi səhifəsinə bax'));
       expect(find.text('Rəsmi səhifəsinə bax'), findsOneWidget);

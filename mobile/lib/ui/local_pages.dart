@@ -11,6 +11,7 @@ import 'common.dart';
 import 'detail_page.dart';
 import 'listing_text.dart';
 import 'opportunity_card.dart';
+import 'story.dart';
 
 /// The opening that a programme has now, if it has one.
 Opportunity? openingOf(LocalProgram p, Store store) =>
@@ -98,6 +99,7 @@ class _Programs extends StatelessWidget {
   Widget build(BuildContext context) => Panel(
     padding: EdgeInsets.zero,
     child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (i, p) in list.indexed) ...[
           if (i > 0) const Divider(indent: 16, endIndent: 16),
@@ -174,7 +176,12 @@ class LocalProgramPage extends StatelessWidget {
       if (p.interests.isNotEmpty) ('Mövzular', p.interests.map((id) => topics[id] ?? id).join(', ')),
     ];
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        actions: [
+          IconButton(tooltip: 'Paylaş', icon: const Icon(Icons.share_rounded), onPressed: () => shareProgram(context, p)),
+          const SizedBox(width: 4),
+        ],
+      ),
       body: PageList(
         children: [
           if (programLogo(p.name) != null) ...[
