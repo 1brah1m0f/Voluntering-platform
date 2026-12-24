@@ -26,34 +26,10 @@ jobs:
                       return json.load(r)
               except urllib.error.HTTPError as e:
                   return ('HTTP', e.code, e.read()[:200])
-          names = {p['name'] for p in json.load(open('src/content/local-programs.json'))['programs']}
-          rows = get('opportunities?select=id,title,program,deadline,created_at,published&order=created_at.desc&limit=2000')
-          print('visible', len(rows), 'local', sum(r['program'] in names for r in rows))
-          for r in rows[:6]: print(r['created_at'], r['deadline'], r['program'][:40])
-          print('published in the last 24 hours, by the old counter:', get('rpc/premium_early_count'))
-          P
-  pictures:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: mobile
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-        with:
-          persist-credentials: false
-      - run: |
-          git clone -q --depth 1 -b 3.50.4 https://github.com/flutter/flutter "$HOME/flutter"
-          [ "$(git -C "$HOME/flutter" rev-parse HEAD)" = fd84ba6db81a704a5cc59ea539c3ecc244c930b3 ]
-          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
-          "$HOME/flutter/bin/flutter" --disable-analytics > /dev/null
-      - run: flutter pub get > /dev/null && flutter test test/tmp_screens_test.dart
-      - if: always()
-        run: |
-          pip install -q pillow
-          python3 - <<'P'
-          import base64, glob, io
-          from PIL import Image
-          for p in sorted(glob.glob('build/screens/*.png')):
-              b = io.BytesIO(); i = Image.open(p).convert('RGB'); i.resize((i.width*5//8, i.height*5//8), Image.LANCZOS).save(b, 'WEBP', quality=72)
-              print('---SHOT', p.split('/')[-1][:-4], base64.b64encode(b.getvalue()).decode())
+          # Which tables exist: 'permission denied' means yes, PGRST205 means no. Reads no rows.
+          for t in ['ai_request_windows', 'ai_question_usage', 'acceptance_verifications', 'discussion_questions', 'plan_notifications', 'email_log', 'hackathons', 'social_profiles', 'profile_follows']:
+              r = get(t + '?limit=0')
+              print('table', t, 'exists' if r == [] or b'42501' in r[2] else r[2][:90])
+          rows = get('opportunities?select=created_at&order=created_at.desc&limit=2000')
+          print('visible', len(rows), rows[0]['created_at'])
           P
