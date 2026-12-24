@@ -133,21 +133,26 @@ school, field, LinkedIn, languages with CEFR level, skills, past experience, pre
 duration, funded only, passport, destination countries and the profile colour. Re-run
 `supabase/app.sql` to add the column.
 
-- **Profile** (`/app/profile`): colour picker on the cover; tabs Profile (details, languages,
-  skills, experience, about me), My journey (application numbers, achievements, travel passport
-  stamps), Preferences (saved instantly) and Plan / Settings.
-- **Matching** (`src/app/match.ts`) and the home picks use the preferences and the usual age
+- **Profile** (`/app/profile`): the person at a glance, with a small form for each part, achievements and a map of the
+  countries they have been to. Notes, wishes and settings (with account deletion) are at `?tab=notes`, `match`, `settings`.
+- **Matching** (`src/app/match.ts`) and the chat's recommendations use the preferences and the usual age
   limits (`src/app/personal.ts`: youth exchanges 13–30, ESC 18–30, courses 18+); the opportunity
   page shows the age hint.
 - **CV** (`/app/cv`): a one-page volunteer CV from the profile; "Save as PDF" prints it.
-- **Home** (`/app/home`): saved opportunities closing soonest, picks from the profile, notes.
+- **Home** (`/app/home`): the next step for the nearest deadline, what closes on which day, the map, the test, notes.
+- **Chat** (`/app/chat`, open to guests): `src/app/chat/templates.ts` answers from the current list, with different words
+  each time; only questions no template fits go to the AI. The Android app has the same templates (`mobile/lib/data/chat.dart`),
+  and `tests/chat-templates.test.mjs` asks both the same questions.
+- **Test** (`/test`): “Sən hansı könüllüsən?”, `src/content/quiz.ts`. It has its own link preview (`test.html`, made by `vite.config.ts`).
+- **Stories** (`src/app/story/`): 1080 × 1920 pictures for Instagram about an opportunity, an application, a test result or
+  the travel map, drawn in the browser.
 - **AI** (`/app/ai`): status and quick access to the letter / review tools; the edge function
   also reads `prefs`.
 - Accepted opportunities get a trip checklist (info pack, visa, insurance, tickets, Youthpass).
 - **Notes**: private sticky notes (`notes` table, owner-only RLS, max 100) under Profile → My
   notes and on the home page.
-- **Map** (`/app/map`): open opportunities per country on a Leaflet map (country centres in
-  `src/app/geo.ts`, no geocoding, no API key).
+- **Map** (`/app/map`): Leaflet moves it, but the shapes are our own (`mobile/assets/world.json`, `src/lib/world.ts`), so no
+  map service is asked for anything. Pins stand at the centres in `src/app/geo.ts`.
 
 ## Email notifications
 
@@ -190,10 +195,11 @@ The canonical URL and `og:url`/`og:image` in `index.html` point to `https://www.
 - **Program logos:** official ones only, in `public/logos/` and `src/lib/programs.ts`; without one the name is shown.
 - **All copy (AZ + EN):** `src/i18n.ts`.
 - **Colors:** `src/styles/theme.css`, after Booking.com: navy band, bright blue (`brand`) = what can be pressed or is
-  selected, yellow = search. `coral` (red) = a deadline of 3 days or less, amber = a deadline this week, green = costs covered.
+  selected, yellow = a deadline within a week and the chosen country on a map, green = costs covered.
   Hues of programme kinds and topics: `src/lib/kinds.ts`.
 - **Font:** Onest, bundled from `@fontsource-variable/onest` (all Azerbaijani letters; nothing loads from Google).
 - **Opportunity lists:** every list uses `src/app/OpportunityRow.tsx`, so a change there applies everywhere.
+- **Phones:** the same five sections as in the Android app (`src/app/TabBar.tsx`); the rest is on `/app/menu`.
 
 ## Structure
 

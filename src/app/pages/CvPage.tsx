@@ -60,7 +60,7 @@ export default function CvPage() {
       <p className="mb-4 text-sm text-slate-500 print:hidden">{c.printHint}</p>
       {thin && <p className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 print:hidden">{c.empty}</p>}
 
-      <article className="overflow-hidden rounded-3xl border border-line bg-white shadow-card print:rounded-none print:border-0 print:shadow-none">
+      <article className="overflow-hidden card print:rounded-none print:border-0 print:shadow-none">
         <header className={`flex flex-col gap-5 p-6 text-white sm:flex-row sm:items-center sm:p-8 print:p-6 ${theme.cover}`}>
           <Avatar profile={profile} className="h-24 w-24 text-3xl ring-4 ring-white/40" />
           <div className="min-w-0 flex-1">

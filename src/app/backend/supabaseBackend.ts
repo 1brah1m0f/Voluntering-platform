@@ -349,6 +349,16 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       return data as { result: unknown; remaining: number };
     },
 
+    async deleteAccount() {
+      const { error } = await sb.functions.invoke('account', { body: { action: 'delete', confirm: true } });
+      if (error) {
+        const body = error instanceof FunctionsHttpError ? ((await error.context.json().catch(() => null)) as { error?: string } | null) : null;
+        throw new BackendError(body?.error === 'admin_account' ? 'not_allowed' : 'unknown', body?.error);
+      }
+      // The account is gone on the server; this only clears the session kept in the browser.
+      await sb.auth.signOut({ scope: 'local' });
+    },
+
     async aiStatus() {
       // Fails (and so reports "not ready") while the function isn't deployed yet.
       const { data, error } = await sb.functions.invoke('ai', { body: { action: 'status' } });

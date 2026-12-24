@@ -89,6 +89,8 @@ export interface Backend {
   /** After Google sign-up on the Student tab: makes the brand-new account a student account. False if it isn't new. */
   claimStudentAccount(): Promise<boolean>;
   signOut(): Promise<void>;
+  /** Deletes the signed-in person's account and everything in it, for good. `not_allowed` for admins. */
+  deleteAccount(): Promise<void>;
   /** Emails a link to /reset-password. Resolves even if the address is unknown. */
   requestPasswordReset(email: string): Promise<void>;
   /** Sets a new password for the signed-in user (also used after a reset link). */

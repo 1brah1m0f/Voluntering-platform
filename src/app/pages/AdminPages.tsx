@@ -129,7 +129,7 @@ export function AdminListPage() {
           {statusFilter === 'draft' ? (lang === 'az' ? 'Təsdiq gözləyən qaralama fürsət yoxdur.' : 'No pending drafts.') : tx.admin.empty}
         </p>
       ) : (
-        <ul className="mt-4 divide-y divide-slate-100 overflow-hidden rounded-3xl border border-line bg-white shadow-card">
+        <ul className="mt-4 divide-y divide-slate-100 overflow-hidden card">
           {filtered.map((o) => (
             <li key={o.id} className={`flex flex-col gap-3 p-4 sm:flex-row sm:items-center ${busyId === o.id ? 'opacity-50' : ''}`}>
               <div className="flex min-w-0 flex-1 items-center gap-3">

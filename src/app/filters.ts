@@ -20,6 +20,8 @@ export interface Filters {
   showClosed: boolean;
 }
 
+export const NO_FILTERS: Filters = { q: '', forYou: false, program: '', kind: '', country: '', topic: '', soon: false, funded: false, showClosed: false };
+
 export function readFilters(params: URLSearchParams, myInterests: string[]): Filters {
   const flag = (key: string) => params.get(key) === '1';
   return {

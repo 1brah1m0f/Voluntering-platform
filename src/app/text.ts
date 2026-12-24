@@ -49,7 +49,7 @@ const az = {
   },
   nav: { student: 'Tələbə', calendar: 'Təqvim', guides: 'Bələdçilər', opportunities: 'Fürsətlər', tracker: 'Siyahım', profile: 'Profil', admin: 'Admin', users: 'İstifadəçilər', premium: 'Pulsuz', logout: 'Çıxış', home: 'Ana səhifə', ai: 'AI köməkçi', map: 'Xəritə' },
   views: { label: 'Görünüş', list: 'Siyahı', map: 'Xəritə', calendar: 'Təqvim' },
-  account: { menu: 'Hesab menyusu', cv: 'CV-m', settings: 'Parametrlər' },
+  account: { menu: 'Hesab menyusu', letters: 'Məktub və yoxlama', cv: 'CV-m', settings: 'Parametrlər' },
   toast: { saved: 'Siyahına əlavə edildi', open: 'Siyahıma bax', removed: 'Siyahından çıxarıldı', undo: 'Geri qaytar' },
   auth: {
     loginTitle: 'Xoş gəldin',
@@ -167,19 +167,6 @@ const az = {
   },
   map: {
     title: 'Xəritə',
-    sub: 'Fürsətlər ölkələr üzrə. Ölkəyə toxun — oradakı fürsətləri gör.',
-    allCountries: 'Bütün ölkələr',
-    online: 'Onlayn',
-    count: (n: number) => `${n} fürsət`,
-    countries: (n: number) => `${n} ölkə`,
-    hint: 'Ölkəyə toxun — fürsətləri gör',
-    kindLabel: 'Xəritə tipi',
-    kinds: { standard: 'Standart', terrain: 'Relyef', satellite: 'Peyk', clean: 'Sadə' },
-    empty: 'Bu ölkədə hazırda açıq fürsət yoxdur.',
-    openList: 'Siyahıda aç',
-    noKey: 'Xəritə hələ qoşulmayıb. Ölkəni yuxarıdakı siyahıdan seç.',
-    loadError: 'Xəritə yüklənmədi. Ölkəni yuxarıdakı siyahıdan seç.',
-    pick: 'Ölkə seç',
   },
   feed: {
     searchTitle: 'Bu gün hansı fürsəti axtarırsan?',
@@ -545,6 +532,7 @@ const az = {
     age: (min: number, max: number | null) => (max === null ? `Adətən ${min}+ yaş` : `Adətən ${min}–${max} yaş`),
   },
   detail: {
+    lasts: (n: number) => `Proqram ${n} gün çəkir`,
     notFound: 'Fürsət tapılmadı və ya artıq mövcud deyil.',
     apply: 'Rəsmi səhifədə müraciət et',
     applyHint: 'Müraciət rəsmi səhifədə göndərilir. Sonra burada statusu dəyiş.',
@@ -750,6 +738,8 @@ const az = {
     aiText: 'AI köməkçi pulsuzdur: gündə 10 istifadə. Başlamaq üçün pulsuz hesab yarat.',
   },
   share: {
+    story: 'Story şəkli hazırla',
+    storySub: 'Instagram, WhatsApp və Telegram üçün',
     title: 'Paylaş',
     copy: 'Linki kopyala',
     copied: 'Kopyalandı',
@@ -949,7 +939,7 @@ const en: AppText = {
   },
   nav: { student: 'Student', calendar: 'Calendar', guides: 'Guides', opportunities: 'Opportunities', tracker: 'My list', profile: 'Profile', admin: 'Admin', users: 'Users', premium: 'Free', logout: 'Log out', home: 'Home', ai: 'AI assistant', map: 'Map' },
   views: { label: 'View', list: 'List', map: 'Map', calendar: 'Calendar' },
-  account: { menu: 'Account menu', cv: 'My CV', settings: 'Settings' },
+  account: { menu: 'Account menu', letters: 'Letter and review', cv: 'My CV', settings: 'Settings' },
   toast: { saved: 'Added to your list', open: 'Open my list', removed: 'Removed from your list', undo: 'Undo' },
   auth: {
     loginTitle: 'Welcome back',
@@ -1067,19 +1057,6 @@ const en: AppText = {
   },
   map: {
     title: 'Map',
-    sub: 'Opportunities by country. Tap a country to see what’s open there.',
-    allCountries: 'All countries',
-    online: 'Online',
-    count: (n: number) => `${n} opportunit${n === 1 ? 'y' : 'ies'}`,
-    countries: (n: number) => `${n} countr${n === 1 ? 'y' : 'ies'}`,
-    hint: 'Tap a country to see what’s open',
-    kindLabel: 'Map type',
-    kinds: { standard: 'Standard', terrain: 'Terrain', satellite: 'Satellite', clean: 'Simple' },
-    empty: 'Nothing open in this country right now.',
-    openList: 'Open in the list',
-    noKey: 'The map isn’t connected yet. Pick a country from the list above.',
-    loadError: 'The map couldn’t load. Pick a country from the list above.',
-    pick: 'Pick a country',
   },
   feed: {
     searchTitle: 'What are you looking for today?',
@@ -1435,6 +1412,7 @@ const en: AppText = {
     age: (min: number, max: number | null) => (max === null ? `Usually ${min}+` : `Usually ages ${min}–${max}`),
   },
   detail: {
+    lasts: (n: number) => `The programme lasts ${n} days`,
     notFound: 'Opportunity not found or no longer available.',
     apply: 'Apply on the official page',
     applyHint: 'You apply on the official page. Then change the status here.',
@@ -1640,6 +1618,8 @@ const en: AppText = {
     aiText: 'The AI assistant is free: 10 uses per day. Create a free account to get started.',
   },
   share: {
+    story: 'Make a story picture',
+    storySub: 'For Instagram, WhatsApp and Telegram',
     title: 'Share',
     copy: 'Copy link',
     copied: 'Copied',

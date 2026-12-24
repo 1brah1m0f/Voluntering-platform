@@ -1,370 +1,334 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, ChevronRight, Compass, Crosshair, Globe2, MapPin, Minus, Plus, Wallet, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ChevronRight, ChevronUp, Maximize2, Minus, Plus, Wifi, X } from 'lucide-react';
 import L from 'leaflet';
-import { BrowseHeader } from '../BrowseHeader';
 import 'leaflet/dist/leaflet.css';
 import './MapPage.css';
-import { COUNTRY_COORDS, TILE_LAYERS } from '../geo';
+import { mainBox, useWorld, type World } from '../../lib/world';
+import { useTheme } from '../../ThemeProvider';
+import { BrowseHeader } from '../BrowseHeader';
 import { useData } from '../DataContext';
-import { countryCode } from '../personal';
+import { COUNTRY_COORDS } from '../geo';
+import { DaysLeft, OpportunityRow, RowList } from '../OpportunityRow';
+import { byCountry } from '../panels';
+import { countryCode, countryFlag as flag } from '../personal';
 import { KINDS } from '../taxonomy';
 import { useAppText } from '../text';
-import type { Opportunity } from '../types';
-import { DeadlineChip, ErrorState, ProgramBadge, Spinner } from '../ui';
+import type { Kind, Opportunity } from '../types';
+import { Chip, ErrorState, SaveButton, Spinner } from '../ui';
 import { daysUntil } from '../util';
-import { useTheme } from '../../ThemeProvider';
 
 const ONLINE = 'online';
-const HOME: L.LatLngTuple = [48, 16];
-const KIND_KEY = 'openly_map_kind';
-type MapKind = 'standard' | 'terrain' | 'satellite' | 'clean';
-const MAP_KINDS: MapKind[] = ['clean', 'standard', 'terrain', 'satellite'];
+const START: L.LatLngTuple = [48, 20];
 const COPY = {
-  az: { subtitle: 'Ölkə seç, açıq fürsətlərə bax.', explore: 'Dünyanı kəşf et', reset: 'Xəritəni mərkəzlə', zoomIn: 'Yaxınlaşdır', zoomOut: 'Uzaqlaşdır', destination: 'Növbəti dayanacaq', tilesError: 'Xəritə fonu yüklənmədi. İmkanlar ölkə düymələrində əlçatandır.' },
-  en: { subtitle: 'Choose a country to see open opportunities.', explore: 'Explore the world', reset: 'Reset view', zoomIn: 'Zoom in', zoomOut: 'Zoom out', destination: 'Your next stop', tilesError: 'The map background could not load. Opportunities are still available through the country buttons.' },
+  az: { sub: 'Ölkəyə toxun, açıq fürsətlərini gör', all: 'Hamısı', n: (n: number) => `${n} fürsət`, first: 'İlk son tarix:', back: 'Bütün ölkələr', in: 'Yaxınlaşdır', out: 'Uzaqlaşdır', whole: 'Bütün xəritə', none: (c: string) => `${c}: hazırda açıq fürsət yoxdur`, empty: 'Bu növdə hazırda açıq fürsət yoxdur.', countries: 'Ölkələr' },
+  en: { sub: 'Touch a country to see what is open there', all: 'All', n: (n: number) => (n === 1 ? '1 opportunity' : `${n} opportunities`), first: 'First deadline:', back: 'All countries', in: 'Zoom in', out: 'Zoom out', whole: 'Whole map', none: (c: string) => `${c}: nothing is open now`, empty: 'Nothing of this kind is open now.', countries: 'Countries' },
 };
-const isPhone = () => window.matchMedia('(max-width: 639px)').matches;
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function readKind(): MapKind {
-  try {
-    const k = localStorage.getItem(KIND_KEY) as MapKind | null;
-    return k && MAP_KINDS.includes(k) ? k : 'clean';
-  } catch { return 'clean'; }
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wide = () => window.matchMedia('(min-width: 1024px)').matches;
+
+function features(world: World): GeoJSON.Feature[] {
+  const points = (ring: number[]) => {
+    const out: [number, number][] = [];
+    for (let i = 0; i < ring.length; i += 2) out.push([ring[i] / 100, ring[i + 1] / 100]);
+    out.push(out[0]);
+    return out;
+  };
+  return Object.entries(world).map(([code, s]) => ({
+    type: 'Feature',
+    properties: { code, name: s.name },
+    geometry: { type: 'MultiPolygon', coordinates: s.parts.map((part) => part.map(points)) },
+  }));
 }
 
-function flagFor(country: string) {
-  const code = countryCode(country);
-  return /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...Array.from(code, (c) => 127397 + c.charCodeAt(0))) : '◉';
-}
-
-function pinIcon(country: string, count: number, order: number) {
-  // Only an ISO flag and a numeric count enter the HTML; country names use textContent.
-  return L.divIcon({
-    className: 'openly-map-marker',
-    html: `<span class="map-pin" style="--pin-delay:${Math.min(order, 9) * 35}ms"><span class="map-pin-body"><span class="map-pin-flag" aria-hidden="true">${flagFor(country)}</span><span class="map-pin-count">${count}</span></span><span class="map-pin-tip"></span><span class="map-pin-ground"></span></span>`,
-    iconSize: [68, 58],
-    iconAnchor: [34, 55],
-    tooltipAnchor: [0, -50],
-  });
-}
-
-function EventCard({ o, index }: { o: Opportunity; index: number }) {
-  const { tx, lang } = useAppText();
-  return (
-    <li className="map-event" style={{ '--card-delay': `${Math.min(index, 7) * 40}ms` } as CSSProperties}>
-      <Link to={`/o/${o.id}`} className="map-event-link group flex items-center gap-3 rounded-2xl border p-3.5">
-        <ProgramBadge program={o.program} />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-semibold text-brand-700">{o.program} · {KINDS[o.kind][lang]}</p>
-          <p className="mt-0.5 line-clamp-2 text-sm font-bold leading-snug text-ink group-hover:text-brand-800">{o.title}</p>
-          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-            {!o.is_online && o.city && <span className="inline-flex items-center gap-1 text-slate-500"><MapPin className="h-3 w-3" aria-hidden="true" />{o.city}</span>}
-            {o.costs === 'full' && <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-800"><Wallet className="h-3 w-3" aria-hidden="true" />{tx.list.fullyFunded}</span>}
-            <DeadlineChip deadline={o.deadline} />
-          </div>
-        </div>
-        <ChevronRight className="h-4 w-4 shrink-0 text-brand-400 transition-transform" aria-hidden="true" />
-      </Link>
-    </li>
-  );
-}
-
+/** Openings by country. Pressing a country brings its card, and swiping the cards moves the map. */
 export default function MapPage() {
   const { tx, lang } = useAppText();
+  const t = COPY[lang];
   const { theme } = useTheme();
-  const m = tx.map;
-  const copy = COPY[lang];
   const { opportunities, error, reload } = useData();
+  const world = useWorld();
   const [params, setParams] = useSearchParams();
-  const selected = params.get('country') ?? '';
-  const selectedRef = useRef(selected);
-  selectedRef.current = selected;
-  const returnFocus = useRef<HTMLElement | null>(null);
-  const select = useCallback((country: string) => {
-    if (country && document.activeElement instanceof HTMLElement) returnFocus.current = document.activeElement;
-    setParams(country ? { country } : {}, { replace: true });
-    if (!country) requestAnimationFrame(() => returnFocus.current?.isConnected && returnFocus.current.focus({ preventScroll: true }));
-  }, [setParams]);
-  const selectRef = useRef(select);
-  selectRef.current = select;
+  const chosen = params.get('country') ?? '';
+  const [kind, setKind] = useState<Kind | ''>('');
+  const [note, setNote] = useState('');
+  const sheet = useRef<HTMLDialogElement>(null);
 
-  const mapEl = useRef<HTMLDivElement>(null);
-  const frameEl = useRef<HTMLDivElement>(null);
-  const headerEl = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<L.Map | null>(null);
-  const fittedPhone = useRef(false);
-  const visibleTiles = useRef<L.TileLayer | null>(null);
-  const markersRef = useRef(new Map<string, { marker: L.Marker; count: number }>());
-  const [mapState, setMapState] = useState<'loading' | 'ready' | 'failed'>('loading');
-  const [tilesFailed, setTilesFailed] = useState(false);
-  const [kind, setKind] = useState<MapKind>(readKind);
-  const tileKind = kind === 'clean' && theme === 'dark' ? 'cleanDark' : kind;
+  const open = useMemo(() => (opportunities ?? []).filter((o) => o.published && daysUntil(o.deadline) >= 0).sort((a, b) => a.deadline.localeCompare(b.deadline)), [opportunities]);
+  const used = useMemo(() => new Set(open.map((o) => o.kind)), [open]);
+  const places = useMemo(() => {
+    const list = open.filter((o) => !kind || o.kind === kind);
+    const online = list.filter((o) => o.is_online);
+    return [...byCountry(list), ...(online.length ? [[ONLINE, online] as [string, Opportunity[]]] : [])];
+  }, [open, kind]);
+  const here = places.find(([c]) => c === chosen);
 
-  const changeKind = (next: MapKind) => {
-    setKind(next);
-    try { localStorage.setItem(KIND_KEY, next); } catch { /* Storage unavailable. */ }
+  const box = useRef<HTMLDivElement>(null);
+  const cards = useRef<HTMLUListElement>(null);
+  const [map, setMap] = useState<L.Map | null>(null);
+  const [land, setLand] = useState<L.GeoJSON | null>(null);
+
+  const choose = useCallback((country: string) => setParams(country ? { country } : {}, { replace: true }), [setParams]);
+  // What a press on the map does; read when it happens, so the map isn't built again when the list changes.
+  const press = useRef<(code: string, name: string) => void>(() => undefined);
+  press.current = (code, name) => {
+    const found = places.find(([c]) => c !== ONLINE && countryCode(c) === code);
+    choose(found ? found[0] : '');
+    setNote(found ? '' : t.none(name));
   };
-  const open = useMemo(() => (opportunities ?? []).filter((o) => o.published && daysUntil(o.deadline) >= 0), [opportunities]);
-  const counts = useMemo(() => {
-    const result = Object.create(null) as Record<string, number>;
-    for (const o of open) if (!o.is_online && o.country) result[o.country] = (result[o.country] ?? 0) + 1;
-    return result;
-  }, [open]);
-  const onlineCount = open.filter((o) => o.is_online).length;
+  useEffect(() => {
+    if (!note) return;
+    const timer = window.setTimeout(() => setNote(''), 2500);
+    return () => window.clearTimeout(timer);
+  }, [note]);
 
   useEffect(() => {
-    const container = mapEl.current;
-    if (!container) return;
-    let map: L.Map | undefined;
-    let resize: ResizeObserver | undefined;
-    let frame = 0;
-    try {
-      const animate = !prefersReducedMotion();
-      map = L.map(container, { center: HOME, zoom: isPhone() ? 3 : 4, zoomSnap: 0.5, minZoom: 2, maxZoom: 10, zoomControl: false, inertia: animate, zoomAnimation: animate, fadeAnimation: animate, markerZoomAnimation: animate });
-      mapRef.current = map;
-      map.on('click', () => selectRef.current(''));
-      setMapState('ready');
-      resize = new ResizeObserver(() => {
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(() => map?.invalidateSize({ pan: false }));
-      });
-      resize.observe(container);
-    } catch (err) {
-      console.error('[map] Leaflet init failed', err);
-      setMapState('failed');
-    }
+    if (!box.current) return;
+    const move = !calm();
+    const m = L.map(box.current, { center: START, zoom: wide() ? 4 : 3, zoomSnap: 0.25, minZoom: 1.5, maxZoom: 7, zoomControl: false, attributionControl: false, zoomAnimation: move, inertia: move, maxBounds: [[-60, -200], [84, 200]], maxBoundsViscosity: 0.8 });
+    setMap(m);
+    const resize = new ResizeObserver(() => m.invalidateSize({ pan: false }));
+    resize.observe(box.current);
     return () => {
-      resize?.disconnect();
-      cancelAnimationFrame(frame);
-      markersRef.current.clear();
-      map?.remove();
-      mapRef.current = null;
-      visibleTiles.current = null;
-      fittedPhone.current = false;
+      resize.disconnect();
+      m.remove();
+      setMap(null);
+      setLand(null);
     };
   }, []);
 
-  // Leave room for the phone navigation even when the heading wraps or the screen rotates.
   useEffect(() => {
-    const frame = frameEl.current;
-    const header = headerEl.current;
-    if (!frame || !header) return;
-    let pending = 0;
-    const update = () => {
-      cancelAnimationFrame(pending);
-      pending = requestAnimationFrame(() => {
-        const top = Math.ceil(frame.getBoundingClientRect().top + window.scrollY);
-        frame.style.setProperty('--map-top', `${top}px`);
-      });
-    };
-    const observer = new ResizeObserver(update);
-    observer.observe(header);
-    window.addEventListener('resize', update, { passive: true });
-    update();
+    if (!map || !world) return;
+    const layer = L.geoJSON(features(world), {
+      style: { weight: 0.8, fillOpacity: 1 },
+      // Canvas: two hundred countries move smoothly on a phone.
+      ...({ renderer: L.canvas({ padding: 0.6 }), smoothFactor: 0.6 } as object),
+      onEachFeature: ({ properties }, l) => l.on('click', () => press.current(properties.code, properties.name)),
+    }).addTo(map);
+    setLand(layer);
     return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', update);
-      cancelAnimationFrame(pending);
+      layer.remove();
     };
-  }, [lang]);
+  }, [map, world]);
 
-  // Keep the old tiles underneath until the new style has loaded.
+  // Colours follow the list, the choice and the theme.
   useEffect(() => {
-    const map = mapRef.current;
-    if (mapState !== 'ready' || !map) return;
-    const config = TILE_LAYERS[tileKind];
-    const previous = visibleTiles.current;
-    const layer = L.tileLayer(config.url, { attribution: config.attribution, subdomains: config.subdomains || 'abc', maxZoom: config.maxZoom, className: 'map-tile-layer', opacity: previous ? 0 : 1 });
-    let disposed = false;
-    let settled = false;
-    let loadedTiles = 0;
-    let failedTiles = 0;
-    setTilesFailed(false);
-    let removeOld: ReturnType<typeof setTimeout> | undefined;
-    const reveal = () => {
-      if (disposed || settled) return;
-      // A failed new provider must not replace a working map underneath it.
-      if (!loadedTiles && failedTiles) { setTilesFailed(true); return; }
-      settled = true;
-      visibleTiles.current = layer;
-      layer.setOpacity(1);
-      removeOld = setTimeout(() => previous?.remove(), prefersReducedMotion() ? 0 : 220);
-    };
-    const loaded = () => { if (!disposed) { loadedTiles += 1; setTilesFailed(false); } };
-    const failed = () => { if (!disposed) failedTiles += 1; };
-    layer.on('tileload', loaded);
-    layer.on('tileerror', failed);
-    layer.on('load', reveal);
-    layer.addTo(map);
-    // Keep controls usable if a provider is slow; the previous map stays underneath.
-    const fallback = setTimeout(() => {
-      if (loadedTiles) reveal();
-      else if (failedTiles && !disposed) setTilesFailed(true);
-    }, 2500);
-    return () => {
-      disposed = true;
-      clearTimeout(fallback);
-      clearTimeout(removeOld);
-      layer.off('load', reveal);
-      layer.off('tileload', loaded);
-      layer.off('tileerror', failed);
-      if (visibleTiles.current !== layer) layer.remove();
-      else previous?.remove();
-    };
-  }, [mapState, tileKind]);
-
-  // Reconcile countries without recreating pins when the selection changes.
-  useEffect(() => {
-    const map = mapRef.current;
-    if (mapState !== 'ready' || !map) return;
-    const markers = markersRef.current;
-    for (const [country, entry] of markers) {
-      if (!counts[country] || !Object.prototype.hasOwnProperty.call(COUNTRY_COORDS, country)) { entry.marker.remove(); markers.delete(country); }
-    }
-    Object.entries(counts).filter(([country]) => Object.prototype.hasOwnProperty.call(COUNTRY_COORDS, country)).forEach(([country, count], order) => {
-      const coords = COUNTRY_COORDS[country];
-      let entry = markers.get(country);
-      if (!entry) {
-        const marker = L.marker([coords.lat, coords.lng], { icon: pinIcon(country, count, order), bubblingMouseEvents: false, autoPanOnFocus: false });
-        marker.on('click', () => selectRef.current(selectedRef.current === country ? '' : country));
-        marker.addTo(map);
-        marker.getElement()?.addEventListener('keydown', (event) => {
-          if (event.key === ' ') { event.preventDefault(); marker.fire('click'); }
-        });
-        entry = { marker, count };
-        markers.set(country, entry);
-      } else if (entry.count !== count) {
-        entry.marker.setIcon(pinIcon(country, count, order));
-        entry.count = count;
-      }
-      const label = `${country} · ${m.count(count)}`;
-      const tooltip = document.createElement('span');
-      tooltip.textContent = label;
-      if (entry.marker.getTooltip()) entry.marker.setTooltipContent(tooltip);
-      else entry.marker.bindTooltip(tooltip, { direction: 'top', className: 'map-country-tooltip' });
-      const element = entry.marker.getElement();
-      element?.setAttribute('aria-label', label);
-      element?.setAttribute('title', label);
-      element?.setAttribute('aria-pressed', String(country === selectedRef.current));
-      element?.classList.toggle('is-selected', country === selectedRef.current);
+    if (!land) return;
+    const css = getComputedStyle(document.documentElement);
+    const color = (name: string) => css.getPropertyValue(name).trim();
+    const [empty, full, line] = [color('--land'), color('--place'), color('--border-subtle')];
+    const withOpenings = new Set(places.map(([c]) => countryCode(c)));
+    const on = chosen && chosen !== ONLINE ? countryCode(chosen) : '';
+    land.setStyle((f) => {
+      const code = f?.properties.code as string;
+      return { color: line, fillColor: code === on ? '#ffb700' : withOpenings.has(code) ? full : empty };
     });
-    if (isPhone() && !fittedPhone.current && markers.size > 0 && !selectedRef.current) {
-      fittedPhone.current = true;
-      map.fitBounds(L.latLngBounds(Array.from(markers.values(), ({ marker }) => marker.getLatLng())), {
-        paddingTopLeft: [50, 130], paddingBottomRight: [50, 110], maxZoom: 4, animate: false,
-      });
-    }
-  }, [mapState, counts, m]);
+  }, [land, places, chosen, theme]);
 
   useEffect(() => {
-    const map = mapRef.current;
-    if (mapState !== 'ready' || !map) return;
-    for (const [country, { marker }] of markersRef.current) {
-      marker.getElement()?.classList.toggle('is-selected', country === selected);
-      marker.getElement()?.setAttribute('aria-pressed', String(country === selected));
-      marker.setZIndexOffset(country === selected ? 1000 : 0);
-    }
-    const coords = Object.prototype.hasOwnProperty.call(COUNTRY_COORDS, selected) ? COUNTRY_COORDS[selected] : undefined;
-    if (!coords) return;
-    const zoom = Math.min(Math.max(map.getZoom(), 5), 6);
-    const desktop = window.matchMedia('(min-width: 1024px)').matches;
-    const offset = desktop ? L.point(Math.min(170, map.getSize().x * 0.2), 0) : L.point(0, map.getSize().y * 0.22);
-    const center = map.unproject(map.project([coords.lat, coords.lng], zoom).add(offset), zoom);
-    map.stop().flyTo(center, zoom, { duration: 0.85, animate: !prefersReducedMotion() });
-  }, [mapState, selected]);
-
-  useEffect(() => {
-    if (!selected) return;
-    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') select(''); };
-    document.addEventListener('keydown', close);
-    return () => document.removeEventListener('keydown', close);
-  }, [selected, select]);
-
-  const resetView = () => {
-    select('');
-    const map = mapRef.current;
     if (!map) return;
-    map.stop();
-    if (isPhone() && markersRef.current.size > 0) {
-      map.fitBounds(L.latLngBounds(Array.from(markersRef.current.values(), ({ marker }) => marker.getLatLng())), {
-        paddingTopLeft: [50, 130], paddingBottomRight: [50, 110], maxZoom: 4, animate: !prefersReducedMotion(), duration: 0.85,
-      });
-    } else map.flyTo(HOME, 4, { duration: 0.85, animate: !prefersReducedMotion() });
+    const pins = places.filter(([c]) => c in COUNTRY_COORDS).map(([country, list]) => {
+      const { lat, lng } = COUNTRY_COORDS[country];
+      const label = `${country}, ${t.n(list.length)}`;
+      // Only a flag and a number go into the HTML.
+      const pin = L.marker([lat, lng], { icon: L.divIcon({ className: country === chosen ? 'is-chosen' : '', html: `<span class="map-pin"><span class="map-flag">${flag(country)}</span>${list.length}</span>`, iconSize: [44, 44] }), title: label, alt: label, zIndexOffset: country === chosen ? 1000 : 0 });
+      pin.on('click', () => choose(country));
+      pin.on('keydown', (e) => (e as unknown as { originalEvent: KeyboardEvent }).originalEvent.key === 'Enter' && choose(country));
+      return pin.addTo(map);
+    });
+    return () => pins.forEach((p) => p.remove());
+  }, [map, places, chosen, choose, t]);
+
+  // The map goes to the chosen country, and back when nothing is chosen.
+  useEffect(() => {
+    if (!map || !world) return;
+    const shape = chosen && chosen !== ONLINE ? world[countryCode(chosen)] : undefined;
+    if (shape) {
+      const [w, s, e, n] = mainBox(shape);
+      const bounds = L.latLngBounds([s, w], [n, e]);
+      map.flyToBounds(bounds, { maxZoom: 5, duration: 0.7, animate: !calm(), paddingTopLeft: [70, 90], paddingBottomRight: [70, wide() ? 90 : 190] });
+    } else {
+      map.flyTo(START, wide() ? 4 : 3, { duration: 0.7, animate: !calm() });
+    }
+  }, [map, world, chosen]);
+
+  // Phones: the card of the chosen country comes to the middle, and the card in the middle chooses its country.
+  const swiping = useRef<number>(0);
+  useEffect(() => {
+    const ul = cards.current;
+    const at = places.findIndex(([c]) => c === chosen);
+    const li = ul?.children[at] as HTMLElement | undefined;
+    if (!ul || !li || !ul.clientWidth) return;
+    const left = li.offsetLeft - (ul.clientWidth - li.clientWidth) / 2;
+    if (Math.abs(ul.scrollLeft - left) > 8) ul.scrollTo({ left, behavior: calm() ? 'auto' : 'smooth' });
+  }, [chosen, places]);
+  const onSwipe = () => {
+    window.clearTimeout(swiping.current);
+    swiping.current = window.setTimeout(() => {
+      const ul = cards.current;
+      if (!ul) return;
+      const middle = ul.scrollLeft + ul.clientWidth / 2;
+      const at = [...ul.children].findIndex((li) => (li as HTMLElement).offsetLeft + (li as HTMLElement).clientWidth > middle);
+      // The first card is there from the start; it chooses only after a swipe back to it.
+      if (at >= 0 && places[at][0] !== chosen && (at > 0 || chosen)) choose(places[at][0]);
+    }, 140);
   };
-  const list = (selected === ONLINE ? open.filter((o) => o.is_online) : selected ? open.filter((o) => !o.is_online && o.country === selected) : []).sort((a, b) => a.deadline.localeCompare(b.deadline));
-  const chips = [
-    ...Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([country, n]) => ({ id: country, label: country, n })),
-    ...(onlineCount ? [{ id: ONLINE, label: m.online, n: onlineCount }] : []),
-  ];
-  const listHref = selected === ONLINE ? '/app?country=__online__' : `/app?country=${encodeURIComponent(selected)}`;
+
+  if (error) return <ErrorState onRetry={reload} />;
+
+  const name = (c: string) => (c === ONLINE ? tx.list.online : c);
+  const mark = (c: string) => (c === ONLINE ? <Wifi className="h-7 w-7 text-brand-600" aria-hidden="true" /> : <span aria-hidden="true">{flag(c)}</span>);
+  const zoomTo = (by: number) => map?.setZoom(map.getZoom() + by, { animate: !calm() });
+  const list = (items: Opportunity[]) => (
+    <RowList>
+      {items.map((o) => (
+        <OpportunityRow key={o.id} o={o} action={<SaveButton id={o.id} plain />} />
+      ))}
+    </RowList>
+  );
+  const control = 'flex h-11 w-11 items-center justify-center text-ink transition-colors hover:bg-slate-100';
 
   return (
     <div className="openly-map">
-      <div ref={headerEl}>
-        <BrowseHeader sub={copy.subtitle} />
-      </div>
-
-        {chips.length > 0 && <div className="map-country-bar">
-          <span className="map-country-bar-icon"><Compass className="h-4 w-4" aria-hidden="true" /></span>
-          <div className="map-country-chips" role="group" aria-label={m.pick}>
-            {chips.map((chip) => (
-              <button key={chip.id} type="button" aria-pressed={selected === chip.id} onClick={() => select(selected === chip.id ? '' : chip.id)} className={`map-country-chip ${selected === chip.id ? 'is-active' : ''}`}>
-                {chip.id === ONLINE ? <Globe2 className="h-4 w-4" aria-hidden="true" /> : <span className="map-chip-flag" aria-hidden="true">{flagFor(chip.id)}</span>}
-                {chip.label}<span className="map-chip-count">{chip.n}</span>
+      <BrowseHeader sub={t.sub} compact />
+      <div className="-mx-4 -mb-6 -mt-6 grid h-[calc(100dvh-9.75rem-var(--tabbar))] min-h-96 sm:-mx-6 sm:-mt-8 sm:h-[calc(100dvh-13.5rem-var(--tabbar))] lg:mx-0 lg:mb-0 lg:mt-0 lg:h-[calc(100dvh-16rem)] lg:min-h-[30rem] lg:grid-cols-[23rem_minmax(0,1fr)] lg:gap-5">
+        {/* Wide screens: the countries, or what is open in the chosen one, stand next to the map. */}
+        <section aria-label={t.countries} className="hidden min-h-0 flex-col lg:flex">
+          {here ? (
+            <>
+              <button type="button" onClick={() => choose('')} className="mb-2 inline-flex min-h-10 items-center gap-1.5 self-start text-sm font-semibold text-brand-700 hover:underline">
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                {t.back}
               </button>
+              <h2 className="mb-3 flex items-center gap-2.5 text-xl font-bold">
+                {mark(here[0])} {name(here[0])}
+                <span className="text-base font-normal text-slate-600">{t.n(here[1].length)}</span>
+              </h2>
+              <div className="min-h-0 overflow-y-auto pb-2">{list(here[1])}</div>
+            </>
+          ) : (
+            <ul className="card min-h-0 divide-y divide-line overflow-y-auto">
+              {places.map(([c, items]) => (
+                <li key={c}>
+                  <button type="button" onClick={() => choose(c)} className="flex w-full items-center gap-3.5 px-4 py-3 text-left transition-colors hover:bg-slate-50">
+                    <span className="flex w-8 justify-center text-2xl">{mark(c)}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold text-ink">{name(c)}</span>
+                      <span className="block text-sm text-slate-600">
+                        {t.n(items.length)}, <DaysLeft deadline={items[0].deadline} className="font-medium! lowercase" />
+                      </span>
+                    </span>
+                    <ChevronRight className="h-5 w-5 text-slate-500" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+              {opportunities && places.length === 0 && <li className="px-4 py-6 text-slate-600">{t.empty}</li>}
+            </ul>
+          )}
+        </section>
+
+        <div className="relative isolate overflow-hidden lg:rounded-2xl">
+          <div ref={box} className="absolute inset-0 z-0" aria-label={tx.map.title} />
+          {(!opportunities || !world) && (
+            <div className="absolute inset-0 z-10 flex items-center justify-center">
+              <Spinner label={tx.loading} />
+            </div>
+          )}
+
+          <ul className="absolute inset-x-0 top-0 z-10 flex gap-2 overflow-x-auto p-3 [scrollbar-width:none] sm:px-6 lg:px-3">
+            {(['', ...(Object.keys(KINDS) as Kind[]).filter((k) => used.has(k))] as const).map((k) => (
+              <li key={k} className="shrink-0">
+                <Chip
+                  on={kind === k}
+                  onClick={() => {
+                    setKind(k);
+                    choose('');
+                  }}
+                >
+                  {k ? KINDS[k][lang] : t.all}
+                </Chip>
+              </li>
             ))}
+          </ul>
+          <div className="absolute right-3 top-18 z-10 divide-y divide-line overflow-hidden rounded-xl bg-white shadow-lift sm:right-6 lg:right-3">
+            <button type="button" onClick={() => zoomTo(1)} aria-label={t.in} title={t.in} className={control}>
+              <Plus className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <button type="button" onClick={() => zoomTo(-1)} aria-label={t.out} title={t.out} className={control}>
+              <Minus className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                choose('');
+                map?.flyTo(START, wide() ? 4 : 3, { duration: 0.7, animate: !calm() });
+              }}
+              aria-label={t.whole}
+              title={t.whole}
+              className={control}
+            >
+              <Maximize2 className="h-5 w-5" aria-hidden="true" />
+            </button>
           </div>
-        </div>}
+          {note && (
+            <p role="status" className="absolute inset-x-4 top-18 z-20 mx-auto w-fit rounded-xl bg-[#1a1a1a] px-4 py-2.5 text-sm text-[#fff]">
+              {note}
+            </p>
+          )}
 
-      <div ref={frameEl} className={`map-frame ${selected ? 'has-selection' : ''}`}>
-        <div ref={mapEl} className="map-canvas" aria-label={m.title} />
-
-        {(!opportunities || mapState === 'loading') && !error && (
-          <div className="map-loading">
-            <span className="map-loading-compass"><Compass className="h-8 w-8" aria-hidden="true" /></span>
-            <Spinner label={tx.loading} />
-          </div>
-        )}
-        {error && <div className="map-loading"><ErrorState onRetry={reload} /></div>}
-        {mapState === 'failed' && !error && (
-          <div className="map-loading text-center"><Globe2 className="h-12 w-12 text-brand-300" aria-hidden="true" /><p className="max-w-xs text-sm font-medium text-brand-900">{m.loadError}</p></div>
-        )}
-        {tilesFailed && mapState === 'ready' && <p className="map-tile-notice" role="status">{copy.tilesError}</p>}
-
-
-
-        {opportunities && !error && !selected && open.length === 0 && <div className="map-empty-state" role="status"><span className="map-empty-icon"><Compass className="h-6 w-6" aria-hidden="true" /></span><p>{m.empty}</p></div>}
-
-        {mapState === 'ready' && (
-          <>
-            <div className="map-controls" role="group" aria-label={m.title}>
-              <button type="button" onClick={() => mapRef.current?.zoomIn(undefined, { animate: !prefersReducedMotion() })} aria-label={copy.zoomIn} title={copy.zoomIn}><Plus className="h-4.5 w-4.5" aria-hidden="true" /></button>
-              <button type="button" onClick={() => mapRef.current?.zoomOut(undefined, { animate: !prefersReducedMotion() })} aria-label={copy.zoomOut} title={copy.zoomOut}><Minus className="h-4.5 w-4.5" aria-hidden="true" /></button>
-              <button type="button" onClick={resetView} aria-label={copy.reset} title={copy.reset}><Crosshair className="h-4.5 w-4.5" aria-hidden="true" /></button>
-            </div>
-            <div className="map-style-picker">
-              <select aria-label={m.kindLabel} value={kind} onChange={(event) => changeKind(event.target.value as MapKind)} className="map-style-select">
-                {MAP_KINDS.map((style) => <option key={style} value={style}>{m.kinds[style]}</option>)}
-              </select>
-            </div>
-          </>
-        )}
-
-        {selected && (
-          <section key={selected} aria-label={selected === ONLINE ? m.online : selected} className="map-opportunity-panel">
-            <div className="map-sheet-handle" aria-hidden="true" />
-            <header className="map-panel-header">
-              <span className="map-destination-badge">{selected === ONLINE ? <Globe2 className="h-6 w-6" aria-hidden="true" /> : <span aria-hidden="true">{flagFor(selected)}</span>}</span>
-              <div className="min-w-0 flex-1"><p className="map-destination-label">{copy.destination}</p><h2 className="mt-0.5 truncate text-xl font-extrabold">{selected === ONLINE ? m.online : selected}</h2><p className="mt-1 text-xs font-semibold text-brand-700">{m.count(list.length)}</p></div>
-              <button type="button" onClick={() => select('')} aria-label={tx.close} className="map-panel-close"><X className="h-4 w-4" aria-hidden="true" /></button>
-            </header>
-            {list.length === 0 ? <p className="map-panel-empty" role="status">{m.empty}</p> : <ul className="map-event-list">{list.map((o, index) => <EventCard key={o.id} o={o} index={index} />)}</ul>}
-            <Link to={listHref} className="map-panel-link">{m.openList}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-          </section>
-        )}
+          {/* Phones and tablets: a card for each country; swiping goes from one to the next. */}
+          <ul ref={cards} onScroll={onSwipe} className="absolute inset-x-0 bottom-0 z-10 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-[7%] pb-4 pt-2 [scrollbar-width:none] lg:hidden">
+            {places.map(([c, items]) => (
+              <li key={c} className="w-full max-w-sm shrink-0 snap-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    choose(c);
+                    sheet.current?.showModal();
+                  }}
+                  className="flex w-full items-center gap-3.5 rounded-2xl bg-white p-3.5 text-left shadow-lift"
+                >
+                  <span className="flex w-10 shrink-0 justify-center text-3xl">{mark(c)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold text-ink">
+                      {name(c)}, {t.n(items.length)}
+                    </span>
+                    <span className="block truncate text-sm text-slate-600">{items[0].title}</span>
+                    <span className="block text-sm text-slate-600">
+                      {items.length > 1 && `${t.first} `}
+                      <DaysLeft deadline={items[0].deadline} className={items.length > 1 ? 'lowercase' : ''} />
+                    </span>
+                  </span>
+                  <ChevronUp className="h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+            {opportunities && places.length === 0 && <li className="card w-full px-4 py-4 text-slate-700">{t.empty}</li>}
+          </ul>
+        </div>
       </div>
+
+      <dialog
+        ref={sheet}
+        aria-label={here ? name(here[0]) : t.countries}
+        onClick={(e) => e.target === e.currentTarget && sheet.current?.close()}
+        className="m-0 mx-auto mt-auto max-h-[80dvh] w-full max-w-2xl animate-[sheet-up_0.2s_ease-out] rounded-t-2xl bg-paper p-0 text-slate-700 backdrop:bg-[#1a1a1a]/50 lg:hidden"
+      >
+        {here && (
+          <div className="p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2.5 text-xl font-bold">
+                {mark(here[0])} {name(here[0])}
+              </h2>
+              <button type="button" onClick={() => sheet.current?.close()} aria-label={tx.close} className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full hover:bg-slate-200">
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+            {list(here[1])}
+          </div>
+        )}
+      </dialog>
     </div>
   );
 }

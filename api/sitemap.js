@@ -20,6 +20,8 @@ export default async function handler(req, res) {
     url(`${SITE}/`),
     url(`${SITE}/app`),
     url(`${SITE}/app/calendar`),
+    url(`${SITE}/app/map`),
+    url(`${SITE}/test`),
     url(`${SITE}/guides`),
     ...GUIDES.map((g) => url(`${SITE}/guides/${g}`)),
     ...PROGRAMS.map((p) => url(`${SITE}/programs/${p}`)),

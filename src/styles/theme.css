@@ -90,6 +90,8 @@
     --band: #003b95;
     --sea: #d7e8fd;
     --land: #ffffff;
+    /* Countries with openings on the maps. */
+    --place: #8dbcfa;
   }
 
   @media screen {
@@ -108,6 +110,7 @@
       --page: var(--surface-base);
       --sea: #0f1929;
       --land: #212d3f;
+      --place: #2f62ab;
 
       --color-paper: var(--surface-muted);
       --color-ink: var(--text-primary);

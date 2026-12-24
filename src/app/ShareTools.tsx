@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { CalendarPlus, Check, Link2, Send } from 'lucide-react';
+import { CalendarPlus, Check, Images, Link2, Send } from 'lucide-react';
+import { StoryDialog } from './story/StoryDialog';
+import { storiesAbout } from './story/draw';
 import { useAppText } from './text';
 import type { Opportunity } from './types';
 import { formatDate } from './util';
@@ -59,6 +61,7 @@ function WhatsAppIcon({ className }: { className?: string }) {
 export function ShareCard({ o }: { o: Opportunity }) {
   const { tx, lang } = useAppText();
   const [copied, setCopied] = useState(false);
+  const [story, setStory] = useState(false);
   const url = opportunityUrl(o.id);
   const text = tx.share.text(o.title, formatDate(o.deadline, lang));
   const eventTitle = tx.share.eventTitle(o.title);
@@ -79,8 +82,16 @@ export function ShareCard({ o }: { o: Opportunity }) {
 
   const btn = 'inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-lg border border-line bg-white px-2 text-slate-700 transition-colors hover:border-brand-600 hover:text-brand-700';
   return (
-    <section className="space-y-3 rounded-2xl border border-line bg-white p-4 sm:p-5">
+    <section className="card space-y-3 p-4 sm:p-5">
       <p className="font-semibold text-ink">{tx.share.title}</p>
+      <button type="button" onClick={() => setStory(true)} className="flex min-h-14 w-full items-center gap-3.5 rounded-xl bg-brand-50 px-3.5 py-2.5 text-left transition-colors hover:bg-brand-100">
+        <Images className="h-6 w-6 shrink-0 text-brand-700" aria-hidden="true" />
+        <span>
+          <span className="block font-semibold text-ink">{tx.share.story}</span>
+          <span className="block text-sm text-slate-600">{tx.share.storySub}</span>
+        </span>
+      </button>
+      {story && <StoryDialog stories={storiesAbout(o, lang)} onClose={() => setStory(false)} />}
       <div className="flex gap-2">
         <a
           href={`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`}

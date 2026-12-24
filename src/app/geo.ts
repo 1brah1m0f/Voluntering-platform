@@ -1,5 +1,4 @@
-// Map support: approximate centre of each country in taxonomy COUNTRIES (no
-// geocoding needed), and truly open, keyless tile layers.
+// Where the pin of each country goes. Names as they are in the data, in both languages.
 
 export const COUNTRY_COORDS: Record<string, { lat: number; lng: number }> = {
   // Azərbaycan və Qonşular
@@ -108,44 +107,4 @@ export const COUNTRY_COORDS: Record<string, { lat: number; lng: number }> = {
   Kazakhstan: { lat: 48.01, lng: 66.92 },
   Özbəkistan: { lat: 41.37, lng: 64.58 },
   Uzbekistan: { lat: 41.37, lng: 64.58 },
-};
-
-export interface TileConfig {
-  url: string;
-  attribution: string;
-  subdomains?: string;
-  maxZoom: number;
-}
-
-export const TILE_LAYERS: Record<string, TileConfig> = {
-  cleanDark: {
-    // Native dark tiles; same Esri Canvas service family as the light map.
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-    attribution: '&copy; Esri, HERE, &copy; OpenStreetMap contributors',
-    maxZoom: 16,
-  },
-  clean: {
-    // Esri Light Gray Canvas: clean, elegant, completely free without watermark
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-    attribution: '&copy; Esri &mdash; Openly',
-    maxZoom: 16,
-  },
-  standard: {
-    // Official OpenStreetMap: 100% open and free without watermark
-    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap contributors',
-    maxZoom: 19,
-  },
-  satellite: {
-    // Esri World Imagery (satellite): free and public
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    attribution: '&copy; Esri World Imagery',
-    maxZoom: 18,
-  },
-  terrain: {
-    // OpenStreetMap standard
-    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap contributors',
-    maxZoom: 19,
-  },
 };

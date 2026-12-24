@@ -1,12 +1,12 @@
 import { useState, type ReactNode } from 'react';
-import { Bookmark, Check, Loader2, RefreshCw, X } from 'lucide-react';
+import { Bookmark, Check, Clock, Loader2, RefreshCw, X } from 'lucide-react';
 import { programLogo } from '../lib/programs';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { rememberSave, useData } from './DataContext';
 import { STATUSES } from './taxonomy';
 import { useAppText } from './text';
-import { daysUntil } from './util';
+import { dayMonth, daysUntil } from './util';
 import type { Profile, Status } from './types';
 
 export const inputClass =
@@ -55,7 +55,7 @@ export function Chip({ on, onClick, children, title }: { on: boolean; onClick: (
       onClick={onClick}
       title={title}
       className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-[0.9375rem] font-medium transition duration-150 ease-openly active:scale-[0.97] ${
-        on ? 'bg-brand-600 text-white' : 'bg-white text-slate-700 shadow-card hover:text-ink'
+        on ? 'bg-brand-600 text-white' : 'bg-white text-slate-700 shadow-[0_0_0_1px_var(--border-subtle)] hover:text-ink'
       }`}
     >
       {on && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -88,13 +88,27 @@ export function ProgramBadge({ program, size = 'md' }: { program: string; size?:
   );
 }
 
-export function DeadlineChip({ deadline }: { deadline: string }) {
-  const { tx } = useAppText();
-  const d = daysUntil(deadline);
-  const tone = d < 0 ? 'bg-slate-100 text-slate-500' : d <= 3 ? 'bg-coral-700 text-white' : d <= 7 ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700';
+/** The organisation's official logo as it is, or its name when we have no logo. */
+export function ProgramLogo({ program, className = '' }: { program: string; className?: string }) {
+  const logo = programLogo(program);
   return (
-    <span className={`inline-flex items-center whitespace-nowrap rounded px-2 py-0.5 text-sm font-semibold ${tone}`}>
-      {tx.daysLeft(d)}
+    <span className={`logo-plain ${className}`}>
+      {logo ? <img src={logo} alt={program} loading="lazy" /> : <span className="line-clamp-2 text-sm font-medium leading-tight text-slate-600">{program}</span>}
+    </span>
+  );
+}
+
+/** Days left. Yellow means "within a week", and nothing else in the lists is yellow. */
+export function DeadlineChip({ deadline, withDate = false }: { deadline: string; withDate?: boolean }) {
+  const { tx, lang } = useAppText();
+  const d = daysUntil(deadline);
+  const tone = d < 0 ? 'bg-slate-100 text-slate-500' : d <= 7 ? 'bg-sun text-[#1a1a1a]' : 'bg-slate-100 text-slate-700';
+  const [day, month] = dayMonth(deadline, lang);
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1 text-sm font-semibold leading-tight ${tone}`}>
+      <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      {withDate && `${day} ${month}, `}
+      {withDate ? tx.daysLeft(d).toLowerCase() : tx.daysLeft(d)}
     </span>
   );
 }
@@ -110,8 +124,8 @@ export function statusClass(s: Status) {
   return statusTone[s];
 }
 
-/** Bookmark toggle that adds/removes an opportunity from the tracker. */
-export function SaveButton({ id, withLabel = false, className = '' }: { id: string; withLabel?: boolean; className?: string }) {
+/** Bookmark toggle that adds/removes an opportunity from the tracker. `plain`: the bookmark alone, for rows of a list. */
+export function SaveButton({ id, withLabel = false, plain = false, className = '' }: { id: string; withLabel?: boolean; plain?: boolean; className?: string }) {
   const { tx, lang } = useAppText();
   const { opportunities, saved, save, unsave } = useData();
   const { userId } = useAuth();
@@ -124,6 +138,7 @@ export function SaveButton({ id, withLabel = false, className = '' }: { id: stri
 
   // Already applied (or answered): show where it stands. Removing it here would delete the notes.
   if (item && item.status !== 'saved') {
+    if (plain) return <span className={`inline-flex items-center rounded-lg px-2 py-1 text-sm font-semibold ${statusClass(item.status)}`}>{STATUSES[item.status][lang]}</span>;
     return (
       <Link to={`/o/${id}`} className={`${base} ${statusClass(item.status)}`}>
         <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -162,9 +177,14 @@ export function SaveButton({ id, withLabel = false, className = '' }: { id: stri
       disabled={busy}
       aria-pressed={on}
       aria-label={on ? tx.card.saved : tx.card.save}
-      className={`${base} disabled:opacity-60 ${on ? 'bg-brand-50 text-brand-800' : 'bg-slate-100 text-ink hover:bg-slate-200'}`}
+      title={plain ? (on ? tx.card.saved : tx.card.save) : undefined}
+      className={
+        plain
+          ? `flex h-11 w-11 items-center justify-center rounded-full transition duration-150 ease-openly hover:bg-slate-100 active:scale-[0.9] disabled:opacity-60 ${on ? 'text-brand-600' : 'text-slate-600'} ${className}`
+          : `${base} disabled:opacity-60 ${on ? 'bg-brand-50 text-brand-800' : 'bg-slate-100 text-ink hover:bg-slate-200'}`
+      }
     >
-      <Bookmark key={String(on)} className={`h-4 w-4 ${on ? 'animate-[pop_0.3s_var(--ease-openly)] fill-current' : ''}`} aria-hidden="true" />
+      <Bookmark key={String(on)} className={`${plain ? 'h-6 w-6' : 'h-4 w-4'} ${on ? 'animate-[pop_0.3s_var(--ease-openly)] fill-current' : ''}`} aria-hidden="true" />
       {withLabel && (on ? tx.card.saved : tx.card.save)}
     </button>
   );

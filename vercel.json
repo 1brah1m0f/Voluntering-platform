@@ -13,6 +13,10 @@
       "destination": "/app-login.html"
     },
     {
+      "source": "/test",
+      "destination": "/test.html"
+    },
+    {
       "source": "/((?!api/|.*\\.).*)",
       "destination": "/index.html"
     }

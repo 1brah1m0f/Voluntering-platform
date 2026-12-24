@@ -54,8 +54,8 @@ async function networkFirstPage(req) {
   try {
     const res = await fetch(req);
     // Every route renders the same SPA shell, so keep the latest copy for offline use.
-    // /o/:id pages carry opportunity-specific meta tags, so they don't replace it.
-    if (res.ok && !new URL(req.url).pathname.startsWith('/o/')) {
+    // /o/:id pages and /test carry meta tags of their own, so they don't replace it.
+    if (res.ok && !/^\/(o\/|test$)/.test(new URL(req.url).pathname)) {
       const copy = res.clone();
       caches.open(SHELL).then((c) => c.put('/index.html', copy));
     }
