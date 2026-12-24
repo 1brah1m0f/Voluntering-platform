@@ -9,9 +9,15 @@ questions, guides and profile. The admin pages and the student section are only 
   shown at once and wait in a queue until the server can be reached.
 - Without an account the list, notes and letters stay on the phone; signing in moves them.
 - Reminders before a deadline are sent by the phone itself.
+- News about openings also comes from the phone (`NewOpenings.kt`): every six hours it reads the public list and tells
+  about new ones on the person's interests, between 9 and 21 o'clock. There is no push server to run.
+- "Sənədlərim" (`lib/data/documents.dart`) keeps files in the app's private folder; nothing is sent to the server.
+  `DocumentsFolder.kt` shows them in the phone's own file chooser, so web forms can take them. Removing the app removes them.
+- Story pictures (`lib/ui/story.dart`, 1080 × 1920) are drawn from the opening's own facts. The test
+  "Sən hansı könüllüsən?" (`src/content/quiz.ts`) is shared with the site's `/test`.
 - The map is drawn from `assets/world.json` (made by `tool/world.mjs`), so it needs no internet.
-- The chat asks the `ai` server function. Without an account, without internet, or when the day's uses
-  are over, `lib/data/chat.dart` answers from the openings on the phone and says so.
+- The chat answers from the openings on the phone (`lib/data/chat.dart`, the site has the same templates in
+  `src/app/chat/templates.ts`). Only a question no template fits goes to the `ai` server function.
 - Deleting the account calls the `account` server function (`supabase/functions/account`).
 - Guides, programmes and ready answers are copied from the site:
   `node mobile/tool/content.mjs` after changing them there. Names of kinds and topics repeat

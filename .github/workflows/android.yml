@@ -58,7 +58,12 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           options=(--release --build-number "$GITHUB_RUN_NUMBER" --dart-define-from-file "$RUNNER_TEMP/app.env")
-          flutter build apk "${options[@]}"
+          # Maven sometimes turns the shared runners away for a while.
+          for wait in 60 180 0; do
+            flutter build apk "${options[@]}" && break
+            [ "$wait" = 0 ] && exit 1
+            sleep "$wait"
+          done
           mkdir ../out
           cp build/app/outputs/flutter-apk/app-release.apk ../out/openly.apk
           if [ -n "${ANDROID_KEYSTORE_FILE:-}" ]; then
