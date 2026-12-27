@@ -73,6 +73,8 @@ jobs:
           ls -l ../out
           aapt=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
           "$aapt" dump badging ../out/openly.apk | grep -E "^package|^sdkVersion|^minSdk|^targetSdk|application-label:|uses-permission" | sed 's/^/::notice::/'
+          # The fingerprint is public; it must stay the same from version to version.
+          "$(dirname "$aapt")/apksigner" verify --print-certs ../out/openly.apk | grep -m1 'SHA-256' | sed 's/^/::notice::/'
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
