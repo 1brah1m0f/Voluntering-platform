@@ -51,9 +51,14 @@ olduğunu və ya bütün şəxsi şərtlərin uyğunluğunu bildirmir.
 ## Yerli mənbələr
 
 Yerli proqramların özü [`src/content/local-programs.json`](../src/content/local-programs.json) faylındadır:
-51 proqram, minimum şərtləri ilə, 24 dekabr 2026-da rəsmi səhifələrdən və elanlardan yoxlanıb. Fayl
+52 proqram, minimum şərtləri ilə, 24 dekabr 2026-da rəsmi səhifələrdən və elanlardan yoxlanıb. Fayl
 dəyişəndə `scraper/local_programs.py` qəbul edən proqramları bazaya yazır. Aşağıdakı cədvəl isə hər gün
 oxunan mənbələrdir.
+
+Həmin faylı [`local_watch.py`](local_watch.py) hər gün saat 09:30-da yoxlayır: yeni elan, yenidən açılan qəbul,
+fərqli son tarix, bağlanan forma. Nəticə bir GitHub issue-da saxlanılır; faylı və bazanı özü dəyişmir. Baxılıb
+saxlanmayan elanların linki `local_reviewed.json`-dadır. `edumap` GitHub-dan gələn sorğulara HTTP 403 qaytarır
+(27 dekabr 2026); blok aşılmır, elanları əl ilə baxılır.
 
 | ID | Mənbə | Rejim | Son yoxlama | Qeyd |
 | --- | --- | --- | --- | --- |

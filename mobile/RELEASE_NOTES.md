@@ -1,6 +1,6 @@
 Azərbaycandakı könüllülük proqramları, minimum şərtləri ilə. Android 7 və daha yeni telefonlar üçün.
 
-- **Yerli proqramlar:** ASAN, DOST, gömrük, vergi, IDEA, Formula 1 və başqaları, cəmi 51 proqram. Kimin indi qəbul etdiyi, kimin növbəti qəbulu gözlədiyi yazılıb. Menyu, Yerli proqramlar
+- **Yerli proqramlar:** ASAN, DOST, gömrük, vergi, IDEA, Formula 1 və başqaları, cəmi 52 proqram. Kimin indi qəbul etdiyi, kimin növbəti qəbulu gözlədiyi yazılıb. Menyu, Yerli proqramlar
 - **Minimum şərtlər:** yaş, müddət, sənədlər və seçim mərhələləri elanın içindədir
 - **Story:** proqramın öz səhifəsindən "Müraciət etdim", "Qəbul olundum" paylaşmaq olur
 - **Daimi qəbul:** son tarixi olmayan proqramlarda belə yazılır, gün sayılmır
