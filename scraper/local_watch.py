@@ -118,6 +118,14 @@ def too_old(text, today):
     return bool(days) and max(days) < today - timedelta(days=FRESH_DAYS)
 
 
+def posted(html, title):
+    """The date by the headline. Pages often have it outside the text, and other news with newer dates below."""
+    text, days = ' '.join(readable(html).split()), []
+    for match in re.finditer(re.escape(' '.join(title.split())), text):
+        days += dates_in(text[max(0, match.start() - 60):match.start()] + ' | ' + text[match.end():match.end() + 60])
+    return max(days, default=None)
+
+
 def judge_call(title, url, text, programs, today):
     """A call that the file doesn't know by its link."""
     ahead = last_day(text, today)
@@ -215,7 +223,8 @@ def watch_calls(programs, reviewed, today, notes, sources=None):
         for url in links[:MOST_PAGES]:
             known.add(url_key(url))
             try:
-                item = source.parse_detail(source._get(url).text, url)
+                html = source._get(url).text
+                item = source.parse_detail(html, url)
             except (requests.RequestException, SourceUnavailable) as error:
                 notes.append((source.spec['name'], url, str(error)))
                 continue
@@ -225,6 +234,9 @@ def watch_calls(programs, reviewed, today, notes, sources=None):
             if not (VOLUNTEER if source.spec.get('portal') else RECRUITMENT).search(item.raw_title):
                 continue
             text = item.raw_text + (f"\nSon tarix: {item.facts['deadline']}" if item.facts.get('deadline') else '')
+            day = posted(html, item.raw_title)
+            if day and day < today - timedelta(days=FRESH_DAYS) and not last_day(text, today):
+                continue
             found = judge_call(clean_text(item.raw_title, 120), url, text, programs, today)
             if found:
                 findings.append(found)
