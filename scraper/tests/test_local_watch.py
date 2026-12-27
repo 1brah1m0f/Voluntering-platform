@@ -38,7 +38,7 @@ class Page:
 
 
 class Listing(Page):
-    spec = {'name': 'Portal', 'url': 'https://portal.az/', 'volunteer_only': True}
+    spec = {'name': 'Portal', 'url': 'https://portal.az/', 'portal': True}
 
     def listing_links(self):
         return list(self.pages)
@@ -111,6 +111,13 @@ class Watch(unittest.TestCase):
         found = w.watch_calls(self.programs, ['https://portal.az/seen/'], TODAY, notes, [Listing(pages)])
         self.assertEqual([f.url for f in found], ['https://portal.az/new'])
         self.assertEqual(len(notes), 1)
+
+    def test_internships_and_reports_are_left_out(self):
+        pages = {'https://portal.az/1': 'Bank təcrübə proqramı\nKönüllü də ola bilər.', 'https://portal.az/2': 'Könüllülər üçün növbəti təlim\nKeçirildi.'}
+        self.assertEqual([f.url for f in w.watch_calls([], [], TODAY, [], [Listing(pages)])], ['https://portal.az/2'])
+        news = Listing(pages)
+        news.spec = {'name': 'Xəbərlər', 'url': 'https://portal.az/'}
+        self.assertEqual(w.watch_calls([], [], TODAY, [], [news]), [])
 
     def test_the_issue_is_one_and_speaks_only_of_news(self):
         first, second = w.Finding('new', 'A --> [b](x) @all', 'https://a.az/1', 'x'), w.Finding('new', 'B', 'https://a.az/2', 'x')

@@ -199,7 +199,7 @@ def watch_programs(programs, reviewed, today, notes, source_for=page_source):
 def call_sources():
     """Portals, and the news pages of organisers that the daily collection reads too."""
     listings = [e for e in CATALOG if e['scope'] == 'local' and e['mode'] == 'listing']
-    portals = [{**p, 'mode': 'listing', 'scope': 'local', 'volunteer_only': True} for p in PORTALS]
+    portals = [{**p, 'mode': 'listing', 'scope': 'local', 'volunteer_only': True, 'portal': True} for p in PORTALS]
     return [EdumapSource(e) if e.get('adapter') == 'edumap' else HtmlSource(e) for e in listings + portals]
 
 
@@ -221,8 +221,8 @@ def watch_calls(programs, reviewed, today, notes, sources=None):
                 continue
             if item is None or not safe_url(url) or not VOLUNTEER.search(item.raw_title + ' ' + item.raw_text[:1500]):
                 continue
-            # A report about volunteers isn't a call; portals list only calls.
-            if not source.spec.get('volunteer_only') and not RECRUITMENT.search(item.raw_title):
+            # Portals also list internships; an organiser's news also reports on its volunteers.
+            if not (VOLUNTEER if source.spec.get('portal') else RECRUITMENT).search(item.raw_title):
                 continue
             text = item.raw_text + (f"\nSon tarix: {item.facts['deadline']}" if item.facts.get('deadline') else '')
             found = judge_call(clean_text(item.raw_title, 120), url, text, programs, today)
