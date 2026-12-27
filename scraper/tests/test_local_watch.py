@@ -119,6 +119,16 @@ class Watch(unittest.TestCase):
         news.spec = {'name': 'Xəbərlər', 'url': 'https://portal.az/'}
         self.assertEqual(w.watch_calls([], [], TODAY, [], [news]), [])
 
+    def test_an_old_date_by_the_headline_counts(self):
+        page = '<h1>Park könüllü qəbulu elan edir</h1><i>{}</i><p>Forma ilə, saytdakı bölmədən. Hər kəs üçün açıqdır, tələbələr də ola bilər.</p><ul><li>Başqa xəbər 26 dekabr 2026</li></ul>'
+        title = 'Park könüllü qəbulu elan edir'
+        self.assertEqual(w.posted(page.format('23 Noyabr 2021 16:31'), title), date(2021, 11, 23))
+        self.assertIsNone(w.posted(page.format(''), 'Başqa başlıq'))
+        for day, count in (('23 Noyabr 2021 16:31', 0), ('20 Dekabr 2026', 1)):
+            listing = Listing({'https://portal.az/1': page.format(day)})
+            listing.parse_detail = lambda html, url: SimpleNamespace(raw_title=title, raw_text='Forma ilə, saytdakı bölmədən.', facts={})
+            self.assertEqual(len(w.watch_calls([], [], TODAY, [], [listing])), count, day)
+
     def test_the_issue_is_one_and_speaks_only_of_news(self):
         first, second = w.Finding('new', 'A --> [b](x) @all', 'https://a.az/1', 'x'), w.Finding('new', 'B', 'https://a.az/2', 'x')
         body = w.with_mark(w.as_markdown([first], [], TODAY), [first])
