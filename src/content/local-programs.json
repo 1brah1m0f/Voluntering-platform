@@ -124,6 +124,42 @@
    "info_url": "https://inkishaf.az/az/volunteering/sabuncu-gencler-evi-22-ci-konulluluk-proqrami"
   },
   {
+   "id": "yarat-konulluleri",
+   "name": "YARAT Könüllüləri",
+   "aka": [
+    "ART Könüllü"
+   ],
+   "organizer": "YARAT",
+   "status": "open",
+   "deadline": "2027-01-10",
+   "season": null,
+   "title": "YARAT-ın ART Könüllü proqramına qoşul",
+   "tagline": "Müasir incəsənət, sərgilər və tədbirlər",
+   "about": "Könüllülər müasir incəsənət təşkilatı YARAT-ın gündəlik işinə qoşulur, tədbirlərdə komandaya kömək edir. Sərgi, kino, teatr, musiqi və dizayn işini içəridən görürlər.",
+   "requirements": [
+    "3 ay vaxt ayırmaq (qrafik çevikdir)"
+   ],
+   "documents": [],
+   "steps": [
+    "Onlayn forma"
+   ],
+   "benefits": [
+    "3 ayı başa vurana sertifikat"
+   ],
+   "note": "Bu elanda yaş həddi yazılmayıb, əvvəlki qəbulda ən azı 16 yaş idi. Formada iş və ya oxuduğun yer, həftədə neçə saat ayıra biləcəyin və niyə qoşulmaq istədiyin soruşulur.",
+   "city": "Bakı",
+   "regions": null,
+   "online": false,
+   "start_date": null,
+   "end_date": null,
+   "costs": "unknown",
+   "interests": [
+    "culture_arts"
+   ],
+   "url": "https://docs.google.com/forms/d/e/1FAIpQLSddTsfY5h6FoeDBQF1JWVYWHu27s90nVB1QCeqTUjAmvEb_rQ/viewform",
+   "info_url": "https://edumap.az/yarat-muasir-incesenet-mekani-art-konulluluk-proqramina-yeni-muracietleri-qebul-edir"
+  },
+  {
    "id": "asan-konulluleri",
    "name": "ASAN Könüllüləri",
    "aka": [],
@@ -1020,6 +1056,40 @@
    "info_url": null
   },
   {
+   "id": "buz-arenasi-konulluleri",
+   "name": "Buz Arenası könüllüləri",
+   "aka": [
+    "İdman-Konsert Kompleksi"
+   ],
+   "organizer": "Heydər Əliyev adına İdman-Konsert Kompleksi",
+   "status": "check",
+   "deadline": null,
+   "season": null,
+   "title": "Buz Arenasında könüllü ol",
+   "tagline": "Buz üzərində idman yarışları və tədbirlər",
+   "about": "Könüllülər Heydər Əliyev adına İdman-Konsert Kompleksinin buz arenasında keçirilən yerli və beynəlxalq idman tədbirlərinin təşkilinə kömək edir.",
+   "requirements": [
+    "Elanda yaş və təhsil şərti yazılmayıb"
+   ],
+   "documents": [],
+   "steps": [
+    "Onlayn forma"
+   ],
+   "benefits": [],
+   "note": "Elan 26 dekabr 2026-da çıxıb, son tarix yazılmayıb.",
+   "city": "Bakı",
+   "regions": null,
+   "online": false,
+   "start_date": null,
+   "end_date": null,
+   "costs": "unknown",
+   "interests": [
+    "sports"
+   ],
+   "url": "https://docs.google.com/forms/d/e/1FAIpQLSfVjG6R4gdzCjUj72W9wuNLdYSz_BaStS6gVJK0ENl2eH6TDQ/viewform",
+   "info_url": "https://edumap.az/konullu-qebulu-basladi-3"
+  },
+  {
    "id": "ailem-konulluleri",
    "name": "Ailəm könüllüləri",
    "aka": [],
@@ -1850,41 +1920,6 @@
    ],
    "url": "https://www.affa.az/index.php/community/volunteers/1913",
    "info_url": null
-  },
-  {
-   "id": "yarat-konulluleri",
-   "name": "YARAT Könüllüləri",
-   "aka": [],
-   "organizer": "YARAT",
-   "status": "closed",
-   "deadline": null,
-   "season": "Son qəbul: 24 sentyabr – 1 oktyabr 2026.",
-   "title": "YARAT Könüllülük proqramına qoşul",
-   "tagline": "Müasir incəsənət, sərgilər və tədbirlər",
-   "about": "Könüllülər müasir incəsənət təşkilatı YARAT-ın gündəlik işinə qoşulur, tədbirlərdə komandaya kömək edir. Sərgi, kino, teatr, musiqi və dizayn işini içəridən görürlər.",
-   "requirements": [
-    "Ən azı 16 yaş",
-    "3 ay vaxt ayırmaq (qrafik çevikdir)"
-   ],
-   "documents": [],
-   "steps": [
-    "Onlayn forma"
-   ],
-   "benefits": [
-    "3 ayı başa vurana sertifikat"
-   ],
-   "note": "Şərtlər son elandandır, növbəti qəbulda dəyişə bilər.",
-   "city": "Bakı",
-   "regions": null,
-   "online": false,
-   "start_date": null,
-   "end_date": null,
-   "costs": "unknown",
-   "interests": [
-    "culture_arts"
-   ],
-   "url": "https://yarat.az",
-   "info_url": "https://edumap.az/yarat-konulluluk-proqramina-muracietler-aciqdir"
   },
   {
    "id": "baki-zooparki-konulluleri",
