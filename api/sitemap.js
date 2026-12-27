@@ -16,7 +16,7 @@ const LOCAL = [
   'metro-konulluleri', 'neqliyyat-konulluleri', 'mek-konulluleri', 'kardiologiya-konulluleri',
   'abseron-xizi-konulluleri', 'sumqayit-gencler-evi', 'iz-qoy-konulluleri', 'formula-1-konulluleri',
   'formula-1-marsallari', 'qlobal-baki-forumu-konulluleri', 'baki-marafonu-konulluleri', 'gimnastika-konulluleri',
-  'affa-konulluleri', 'yarat-konulluleri', 'baki-zooparki-konulluleri', 'ecohub-konulluleri', 'aukaa-konulluleri',
+  'affa-konulluleri', 'yarat-konulluleri', 'buz-arenasi-konulluleri', 'baki-zooparki-konulluleri', 'ecohub-konulluleri', 'aukaa-konulluleri',
 ];
 
 export default async function handler(req, res) {
